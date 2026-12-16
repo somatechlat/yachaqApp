@@ -9,7 +9,6 @@ import {
   type PairedSession,
 } from '@/auth/token-store';
 import { clearTrustedServerCert, pinServerCert } from '@/auth/trust';
-import { disconnectAgentSocket } from '@/api/socket';
 
 export type SessionStatus = 'unknown' | 'unpaired' | 'paired';
 
@@ -83,6 +82,8 @@ export const useSessionStore = create<SessionState>((set) => ({
   },
 
   signOut: async () => {
+    // Lazy import avoids a module-load cycle (session-store → socket → chat-store).
+    const { disconnectAgentSocket } = await import('@/api/socket');
     disconnectAgentSocket();
     await clearSession();
     await clearTrustedServerCert();

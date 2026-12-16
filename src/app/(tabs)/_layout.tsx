@@ -32,6 +32,7 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="chat" options={{ title: t('tabs.chat') }} />
       <Tabs.Screen name="files" options={{ title: t('tabs.files') }} />
+      <Tabs.Screen name="projects" options={{ title: t('tabs.projects') }} />
       <Tabs.Screen name="settings" options={{ title: t('tabs.settings') }} />
     </Tabs>
   );

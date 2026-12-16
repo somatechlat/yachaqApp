@@ -1,4 +1,5 @@
 export * from './Text';
+export * from './Markdown';
 export * from './HeroText';
 export * from './Eyebrow';
 export * from './IndentBlock';
@@ -11,3 +12,11 @@ export * from './NavHeader';
 export * from './Screen';
 export * from './Settings';
 export * from './YachaqTabBar';
+export * from './Icon';
+export * from './IconTile';
+export * from './Amauta';
+export * from './ListRow';
+export * from './HeroBlock';
+export * from './AppBar';
+export * from './Controls';
+export * from './FeatureCard';

@@ -1,5 +1,4 @@
-import { Redirect } from 'expo-router';
-import { Stack } from 'expo-router';
+import { Redirect, Stack } from 'expo-router';
 
 import { useSessionStore } from '@/state/session-store';
 import { useTheme } from '@/theme';

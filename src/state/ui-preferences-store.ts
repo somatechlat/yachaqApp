@@ -57,6 +57,8 @@ interface UiPreferencesState {
   preferences: UiPreferences;
   hydrated: boolean;
   hydrate: () => Promise<void>;
+  /** Force a re-read from storage (the appbar's refresh control). */
+  refresh: () => Promise<void>;
   /** Shallow-merge a partial update (matches the server's merge-delta semantics). */
   update: (delta: Partial<UiPreferences>) => Promise<void>;
   setControl: (
@@ -96,6 +98,10 @@ export const useUiPreferencesStore = create<UiPreferencesState>((set, get) => ({
   hydrated: false,
   hydrate: async () => {
     if (get().hydrated) return;
+    const preferences = sanitize(await getSecureItem(STORAGE_KEY));
+    set({ preferences, hydrated: true });
+  },
+  refresh: async () => {
     const preferences = sanitize(await getSecureItem(STORAGE_KEY));
     set({ preferences, hydrated: true });
   },

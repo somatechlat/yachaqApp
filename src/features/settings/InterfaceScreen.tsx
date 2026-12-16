@@ -1,4 +1,5 @@
-import { Switch, View } from 'react-native';
+import { router } from 'expo-router';
+import { View } from 'react-native';
 
 import { useT } from '@/i18n';
 import {
@@ -10,25 +11,98 @@ import {
 } from '@/state/ui-preferences-store';
 import { useTheme } from '@/theme';
 import {
-  NavHeader,
-  Pill,
+  AppBar,
+  Eyebrow,
+  IconBtn,
+  IconTile,
   Screen,
-  SettingsChoice,
-  SettingsGroup,
-  SettingsToggleRow,
+  Segment,
+  Toggle,
   YachaqText,
 } from '@/ui';
+import type { IconName } from '@/ui';
 
 /**
- * Interface settings — the exact `ui_preferences` surface (mockup:
+ * Interface settings — the `ui_preferences` surface (mockup:
  * Yachaq-App-Design/settings-interface.html). Every control writes to the
- * `ui_preferences` store, which mirrors the server settings key field-for-field,
- * so these values sync between web and app (design doc §"ui_preferences").
+ * `ui_preferences` store (persisted on-device). The appbar's control is a real
+ * re-read from storage; the status pill is honest about where the values live
+ * (they sync to the server once that layer lands — no false "synced" claim).
  */
+
+/** The brand status pill (dot + mono label). */
+function StatusPill({ label }: { label: string }) {
+  const theme = useTheme();
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: theme.rem * 0.4,
+        alignSelf: 'flex-start',
+        height: 32,
+        paddingHorizontal: theme.rem * 0.9,
+        borderRadius: theme.radius.pill,
+        backgroundColor: theme.colors.brandSoft,
+        borderWidth: theme.space.hairline,
+        borderColor: theme.colors.brandLine,
+      }}
+    >
+      <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: theme.colors.brand }} />
+      <YachaqText role="pill" color={theme.colors.brand}>
+        {label}
+      </YachaqText>
+    </View>
+  );
+}
+
+/** Behaviour row: brand icon tile, title over subtitle, trailing toggle. */
+function BehaviourRow({
+  icon,
+  title,
+  subtitle,
+  value,
+  onChange,
+  last,
+}: {
+  icon: IconName;
+  title: string;
+  subtitle: string;
+  value: boolean;
+  onChange: (value: boolean) => void;
+  last?: boolean;
+}) {
+  const theme = useTheme();
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: theme.rem * 1.05,
+        paddingVertical: theme.rem * 1.1,
+        paddingHorizontal: theme.rem * 1.15,
+        borderBottomWidth: last ? 0 : theme.space.hairline,
+        borderBottomColor: theme.colors.border,
+      }}
+    >
+      <IconTile name={icon} size={38} />
+      <View style={{ flex: 1, gap: 2, minWidth: 0 }}>
+        <YachaqText role="body" weight={600} size={theme.rem * 0.96}>
+          {title}
+        </YachaqText>
+        <YachaqText role="body" muted size={theme.rem * 0.82}>
+          {subtitle}
+        </YachaqText>
+      </View>
+      <Toggle value={value} onChange={onChange} accessibilityLabel={title} />
+    </View>
+  );
+}
+
 export function InterfaceScreen() {
   const theme = useTheme();
   const t = useT();
-  const { preferences, update, setControl } = useUiPreferencesStore();
+  const { preferences, update, setControl, refresh } = useUiPreferencesStore();
 
   const controlRows: { key: keyof ControlVisibility; label: string }[] = [
     { key: 'projectSelector', label: t('settings.interface.v.project') },
@@ -40,153 +114,168 @@ export function InterfaceScreen() {
 
   return (
     <Screen>
-      <NavHeader title={t('settings.interface.eyebrow')} />
-      <View style={{ marginTop: theme.space.gutter * 0.7 }}>
-        <Pill variant="brand" label={t('settings.interface.synced')} />
-      </View>
-
-      {/* Theme */}
-      <View style={{ marginTop: theme.space.gutter * 1.6, gap: theme.space.gutter * 0.6 }}>
-        <YachaqText role="eyebrow" tracking={0.2} muted>
-          {t('settings.interface.theme')}
-        </YachaqText>
-        <SettingsChoice<ThemeSetting>
-          options={[
-            { value: 'dark', label: t('settings.interface.theme.dark') },
-            { value: 'light', label: t('settings.interface.theme.light') },
-            { value: 'auto', label: t('settings.interface.theme.auto') },
-          ]}
-          selected={preferences.theme}
-          onSelect={(themeValue) => void update({ theme: themeValue })}
-        />
-      </View>
-
-      {/* Chat width */}
-      <View style={{ marginTop: theme.space.gutter * 1.4, gap: theme.space.gutter * 0.6 }}>
-        <YachaqText role="eyebrow" tracking={0.2} muted>
-          {t('settings.interface.chatwidth')}
-        </YachaqText>
-        <SettingsChoice<ChatWidth>
-          options={[
-            { value: 'min', label: t('settings.interface.w.min') },
-            { value: 'wide', label: t('settings.interface.w.wide') },
-            { value: '2x', label: t('settings.interface.w.2x') },
-            { value: 'full', label: t('settings.interface.w.full') },
-          ]}
-          selected={preferences.chatWidth}
-          onSelect={(width) => void update({ chatWidth: width })}
-        />
-      </View>
-
-      {/* Detail level */}
-      <View style={{ marginTop: theme.space.gutter * 1.4, gap: theme.space.gutter * 0.6 }}>
-        <YachaqText role="eyebrow" tracking={0.2} muted>
-          {t('settings.interface.detail')}
-        </YachaqText>
-        <SettingsChoice<DetailLevel>
-          options={[
-            { value: 'no', label: t('settings.interface.d.no') },
-            { value: 'list', label: t('settings.interface.d.list') },
-            { value: 'step', label: t('settings.interface.d.step') },
-            { value: 'all', label: t('settings.interface.d.all') },
-          ]}
-          selected={preferences.detail}
-          onSelect={(detail) => void update({ detail })}
-        />
-      </View>
-
-      {/* Behaviour */}
-      <View style={{ marginTop: theme.space.gutter * 1.6 }}>
-        <SettingsGroup label={t('settings.interface.behaviour')}>
-          <SettingsToggleRow
-            title={t('settings.interface.speech')}
-            subtitle={t('settings.interface.speech.sub')}
-            value={preferences.speech}
-            onValueChange={(value) => void update({ speech: value })}
+      <AppBar
+        left={<IconBtn name="back" onPress={() => router.back()} accessibilityLabel={t('common.back')} />}
+        title={t('settings.interface.eyebrow')}
+        right={
+          <IconBtn
+            name="sync"
+            onPress={() => void refresh()}
+            accessibilityLabel={t('settings.interface.refresh')}
           />
-          <SettingsToggleRow
-            title={t('settings.interface.utility')}
-            subtitle={t('settings.interface.utility.sub')}
-            value={preferences.utilityMessages}
-            onValueChange={(value) => void update({ utilityMessages: value })}
-          />
-          <SettingsToggleRow
-            title={t('settings.interface.toolargs')}
-            subtitle={t('settings.interface.toolargs.sub')}
-            value={preferences.toolArguments}
-            onValueChange={(value) => void update({ toolArguments: value })}
-            last
-          />
-        </SettingsGroup>
-      </View>
+        }
+      />
 
-      {/* Control visibility — mobile / desktop matrix */}
-      <View style={{ marginTop: theme.space.gutter * 1.6, gap: theme.space.gutter * 0.6 }}>
-        <YachaqText role="eyebrow" tracking={0.2} muted>
-          {t('settings.interface.visibility')}
-        </YachaqText>
-        <View
-          style={{
-            borderWidth: theme.space.hairline,
-            borderColor: theme.colors.border,
-            borderRadius: theme.radius.card,
-            backgroundColor: theme.colors.card,
-            overflow: 'hidden',
-          }}
-        >
+      <View style={{ paddingHorizontal: theme.space.gutter, gap: theme.rem * 1.45 }}>
+        <StatusPill label={t('settings.interface.synced')} />
+
+        {/* Theme */}
+        <View style={{ gap: theme.rem * 0.55 }}>
+          <Eyebrow label={t('settings.interface.theme')} />
+          <Segment<ThemeSetting>
+            options={[
+              { value: 'dark', label: t('settings.interface.theme.dark') },
+              { value: 'light', label: t('settings.interface.theme.light') },
+              { value: 'auto', label: t('settings.interface.theme.auto') },
+            ]}
+            value={preferences.theme}
+            onChange={(value) => void update({ theme: value })}
+            accessibilityLabel={t('settings.interface.theme')}
+          />
+        </View>
+
+        {/* Chat width */}
+        <View style={{ gap: theme.rem * 0.55 }}>
+          <Eyebrow label={t('settings.interface.chatwidth')} />
+          <Segment<ChatWidth>
+            options={[
+              { value: 'min', label: t('settings.interface.w.min') },
+              { value: 'wide', label: t('settings.interface.w.wide') },
+              { value: '2x', label: t('settings.interface.w.2x') },
+              { value: 'full', label: t('settings.interface.w.full') },
+            ]}
+            value={preferences.chatWidth}
+            onChange={(value) => void update({ chatWidth: value })}
+            accessibilityLabel={t('settings.interface.chatwidth')}
+          />
+        </View>
+
+        {/* Detail level */}
+        <View style={{ gap: theme.rem * 0.55 }}>
+          <Eyebrow label={t('settings.interface.detail')} />
+          <Segment<DetailLevel>
+            options={[
+              { value: 'no', label: t('settings.interface.d.no') },
+              { value: 'list', label: t('settings.interface.d.list') },
+              { value: 'step', label: t('settings.interface.d.step') },
+              { value: 'all', label: t('settings.interface.d.all') },
+            ]}
+            value={preferences.detail}
+            onChange={(value) => void update({ detail: value })}
+            accessibilityLabel={t('settings.interface.detail')}
+          />
+        </View>
+
+        {/* Behaviour */}
+        <View style={{ gap: theme.rem * 0.55 }}>
+          <Eyebrow label={t('settings.interface.behaviour')} />
           <View
             style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              paddingHorizontal: theme.space.gutter * 0.9,
-              paddingVertical: theme.space.gutter * 0.5,
-              borderBottomWidth: theme.space.hairline,
-              borderBottomColor: theme.colors.border,
+              borderWidth: theme.space.hairline,
+              borderColor: theme.colors.border,
+              borderRadius: theme.radius.card,
+              backgroundColor: theme.colors.card,
+              overflow: 'hidden',
             }}
           >
-            <View style={{ flex: 1 }} />
-            <YachaqText role="pill" muted style={{ width: theme.rem * 4, textAlign: 'center' }}>
-              {t('settings.interface.v.mobile')}
-            </YachaqText>
-            <YachaqText role="pill" muted style={{ width: theme.rem * 4, textAlign: 'center' }}>
-              {t('settings.interface.v.desktop')}
-            </YachaqText>
+            <BehaviourRow
+              icon="speech"
+              title={t('settings.interface.speech')}
+              subtitle={t('settings.interface.speech.sub')}
+              value={preferences.speech}
+              onChange={(value) => void update({ speech: value })}
+            />
+            <BehaviourRow
+              icon="align"
+              title={t('settings.interface.utility')}
+              subtitle={t('settings.interface.utility.sub')}
+              value={preferences.utilityMessages}
+              onChange={(value) => void update({ utilityMessages: value })}
+            />
+            <BehaviourRow
+              icon="data"
+              title={t('settings.interface.toolargs')}
+              subtitle={t('settings.interface.toolargs.sub')}
+              value={preferences.toolArguments}
+              onChange={(value) => void update({ toolArguments: value })}
+              last
+            />
           </View>
-          {controlRows.map((row, index) => (
+        </View>
+
+        {/* Control visibility — mobile / desktop matrix */}
+        <View style={{ gap: theme.rem * 0.55 }}>
+          <Eyebrow label={t('settings.interface.visibility')} />
+          <View
+            style={{
+              borderWidth: theme.space.hairline,
+              borderColor: theme.colors.border,
+              borderRadius: theme.radius.card,
+              backgroundColor: theme.colors.card,
+              overflow: 'hidden',
+            }}
+          >
+            {/* header */}
             <View
-              key={row.key}
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
-                paddingHorizontal: theme.space.gutter * 0.9,
-                paddingVertical: theme.space.gutter * 0.55,
-                borderBottomWidth: index === controlRows.length - 1 ? 0 : theme.space.hairline,
+                paddingHorizontal: theme.rem * 1.15,
+                paddingVertical: theme.rem * 0.7,
+                borderBottomWidth: theme.space.hairline,
                 borderBottomColor: theme.colors.border,
               }}
             >
-              <YachaqText role="body" size={theme.rem * 0.9} style={{ flex: 1 }}>
-                {row.label}
+              <View style={{ flex: 1 }} />
+              <YachaqText role="code" muted size={theme.rem * 0.62} style={{ width: theme.rem * 3.6, textAlign: 'center' }}>
+                {t('settings.interface.v.mobile')}
               </YachaqText>
-              <View style={{ width: theme.rem * 4, alignItems: 'center' }}>
-                <Switch
-                  value={preferences.controlVisibility[row.key].mobile}
-                  onValueChange={(value) => void setControl(row.key, 'mobile', value)}
-                  trackColor={{ false: theme.colors.border, true: theme.colors.brand }}
-                  thumbColor={theme.raw.white}
-                  ios_backgroundColor={theme.colors.border}
-                />
-              </View>
-              <View style={{ width: theme.rem * 4, alignItems: 'center' }}>
-                <Switch
-                  value={preferences.controlVisibility[row.key].desktop}
-                  onValueChange={(value) => void setControl(row.key, 'desktop', value)}
-                  trackColor={{ false: theme.colors.border, true: theme.colors.brand }}
-                  thumbColor={theme.raw.white}
-                  ios_backgroundColor={theme.colors.border}
-                />
-              </View>
+              <YachaqText role="code" muted size={theme.rem * 0.62} style={{ width: theme.rem * 3.6, textAlign: 'center' }}>
+                {t('settings.interface.v.desktop')}
+              </YachaqText>
             </View>
-          ))}
+            {controlRows.map((row, index) => (
+              <View
+                key={row.key}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  paddingHorizontal: theme.rem * 1.15,
+                  paddingVertical: theme.rem * 0.7,
+                  borderBottomWidth: index === controlRows.length - 1 ? 0 : theme.space.hairline,
+                  borderBottomColor: theme.colors.border,
+                }}
+              >
+                <YachaqText role="body" size={theme.rem * 0.86} style={{ flex: 1 }}>
+                  {row.label}
+                </YachaqText>
+                <View style={{ width: theme.rem * 3.6, alignItems: 'center', transform: [{ scale: 0.8 }] }}>
+                  <Toggle
+                    value={preferences.controlVisibility[row.key].mobile}
+                    onChange={(value) => void setControl(row.key, 'mobile', value)}
+                    accessibilityLabel={`${row.label} (${t('settings.interface.v.mobile')})`}
+                  />
+                </View>
+                <View style={{ width: theme.rem * 3.6, alignItems: 'center', transform: [{ scale: 0.8 }] }}>
+                  <Toggle
+                    value={preferences.controlVisibility[row.key].desktop}
+                    onChange={(value) => void setControl(row.key, 'desktop', value)}
+                    accessibilityLabel={`${row.label} (${t('settings.interface.v.desktop')})`}
+                  />
+                </View>
+              </View>
+            ))}
+          </View>
         </View>
       </View>
     </Screen>

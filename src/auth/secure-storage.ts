@@ -12,6 +12,23 @@ export interface SecureItemOptions {
 const DEFAULT_PROMPT = 'Yachaq — desbloquea para acceder a tu sesión';
 
 /**
+ * Auth-gated accesses are serialized on a single chain. Only one biometric /
+ * device-credential prompt may be in flight at a time; overlapping prompts make
+ * the Keystore reject the second with "Authentication is already in progress".
+ * Non-auth accesses are not gated and run immediately.
+ */
+let authChain: Promise<unknown> = Promise.resolve();
+
+function runAuthGated<T>(op: () => Promise<T>): Promise<T> {
+  const run = authChain.then(op, op);
+  authChain = run.then(
+    () => undefined,
+    () => undefined,
+  );
+  return run;
+}
+
+/**
  * Native secure storage: expo-secure-store over the Android Keystore /
  * iOS Keychain (design doc §2, "Secrets").
  */
@@ -19,7 +36,8 @@ export async function getSecureItem(
   key: string,
   options: SecureItemOptions = {},
 ): Promise<string | null> {
-  return SecureStore.getItemAsync(key, toOptions(options));
+  const read = () => SecureStore.getItemAsync(key, toOptions(options));
+  return options.requireAuthentication ? runAuthGated(read) : read();
 }
 
 export async function setSecureItem(
@@ -27,7 +45,12 @@ export async function setSecureItem(
   value: string,
   options: SecureItemOptions = {},
 ): Promise<void> {
-  await SecureStore.setItemAsync(key, value, toOptions(options));
+  const write = () => SecureStore.setItemAsync(key, value, toOptions(options));
+  if (options.requireAuthentication) {
+    await runAuthGated(write);
+  } else {
+    await write();
+  }
 }
 
 export async function deleteSecureItem(key: string): Promise<void> {

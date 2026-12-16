@@ -2,9 +2,11 @@ import { useContext, type ReactNode } from 'react';
 import {
   Animated,
   Text,
+  View,
   type StyleProp,
   type TextProps,
   type TextStyle,
+  type ViewStyle,
 } from 'react-native';
 
 import {
@@ -21,6 +23,7 @@ import {
   wordmarkStyle,
 } from '@/theme';
 import { CardBrandContext } from './CardBrandContext';
+import { Amauta } from './Amauta';
 
 export type TextRole =
   | 'display'
@@ -139,28 +142,43 @@ function roleStyle(
 
 export interface WordmarkProps {
   size?: number;
-  /** On a brand-coloured ground (hero): `YACHAQ` white, `.AI` ink. */
+  /** On a brand-coloured ground (hero): `YACHAQ` white, `.AI` ink, mark white. */
   onBrandGround?: boolean;
-  style?: StyleProp<TextStyle>;
+  /** Hide the leading amauta mark (when the mark is shown separately). */
+  hideMark?: boolean;
+  style?: StyleProp<ViewStyle>;
 }
 
 /**
- * The wordmark is set in type (BRANDING.md, "Logo"): `YACHAQ` in ink + `.AI` in
- * brand, uppercase with tight tracking. The product name in prose is "Yachaq".
+ * The brand lockup (BRANDING.md, "Logo"): the *amauta* mark + `YACHAQ` in ink +
+ * `.AI` in brand. The mark is the Yachaq logo — it leads the wordmark wherever a
+ * brand mark is required. The product name in prose is "Yachaq".
  */
-export function Wordmark({ size, onBrandGround = false, style }: WordmarkProps) {
+export function Wordmark({
+  size,
+  onBrandGround = false,
+  hideMark = false,
+  style,
+}: WordmarkProps) {
   const theme = useTheme();
   const fontSize = size ?? 1.25 * theme.rem;
   const main = onBrandGround ? theme.colors.heroText : theme.colors.text;
   const accent = onBrandGround ? theme.raw.ink : theme.colors.brand;
   return (
-    <Text
+    <View
       accessibilityLabel="Yachaq"
-      style={[wordmarkStyle(fontSize), { color: main }, style]}
-      allowFontScaling={false}
+      style={[{ flexDirection: 'row', alignItems: 'center', gap: fontSize * 0.5 }, style]}
     >
-      YACHAQ
-      <Text style={[wordmarkStyle(fontSize), { color: accent }]}>.AI</Text>
-    </Text>
+      {!hideMark ? (
+        <Amauta size={fontSize * 1.18} onBrandGround={onBrandGround} />
+      ) : null}
+      <Text
+        style={[wordmarkStyle(fontSize), { color: main }]}
+        allowFontScaling={false}
+      >
+        YACHAQ
+        <Text style={[wordmarkStyle(fontSize), { color: accent }]}>.AI</Text>
+      </Text>
+    </View>
   );
 }

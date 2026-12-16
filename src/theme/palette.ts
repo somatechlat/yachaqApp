@@ -1,14 +1,17 @@
 import {
+  bgWarm,
   borderDark,
-  borderLight,
+  borderWarm,
   brand,
   cardDark,
-  cardLight,
+  cardWarm,
+  chatTokens,
   ink,
+  inkWarm,
   mutedDark,
-  mutedLight,
-  mutedLightAlt,
-  surfaceAlt,
+  mutedWarm,
+  subtleWarm,
+  surfaceWarm,
   white,
 } from './tokens';
 
@@ -36,6 +39,10 @@ export interface Palette {
   readonly brand: string;
   /** Text on brand fills. */
   readonly onBrand: string;
+  /** Translucent brand tint for icon tiles and soft chips (brand/12%). */
+  readonly brandSoft: string;
+  /** Translucent brand border for soft chips (brand/28%). */
+  readonly brandLine: string;
   /** Card fill when pressed (always brand). */
   readonly cardPressed: string;
   /** Hairline border of a pressed card. */
@@ -52,21 +59,39 @@ export interface Palette {
   readonly heroBorder: string;
   /** Translucent hero pills (white/20 on the site). */
   readonly heroPillFill: string;
+  /** Chat: agent (AI) bubble fill. */
+  readonly messageBg: string;
+  /** Chat: panel / sheet / tool-card surface. */
+  readonly panel: string;
+  /** Chat: composer input fill. */
+  readonly input: string;
+  /** Chat: translucent brand chip / badge fill. */
+  readonly chip: string;
+  /** Chat: warm strong accent (✓ timeline, highlights). */
+  readonly strong: string;
+  /** Chat: inline / fenced code background. */
+  readonly codeBg: string;
+  /** Chat: user bubble gradient `[start, end]` (OpenAI-style). */
+  readonly userGradient: readonly [string, string];
+  /** Chat: text on the user (brand) bubble. */
+  readonly onUser: string;
 }
 
 export type ColorScheme = 'light' | 'dark';
 
 export const lightPalette: Palette = {
   scheme: 'light',
-  background: white,
-  text: ink,
-  muted: mutedLight,
-  subtle: mutedLightAlt,
-  card: cardLight,
-  border: borderLight,
-  surfaceAlt,
+  background: bgWarm,
+  text: inkWarm,
+  muted: mutedWarm,
+  subtle: subtleWarm,
+  card: cardWarm,
+  border: borderWarm,
+  surfaceAlt: surfaceWarm,
   brand,
   onBrand: white,
+  brandSoft: 'rgba(255,77,0,0.10)',
+  brandLine: 'rgba(255,77,0,0.24)',
   cardPressed: brand,
   borderPressed: brand,
   onCardPressed: white,
@@ -75,6 +100,14 @@ export const lightPalette: Palette = {
   heroMuted: 'rgba(255,255,255,0.85)',
   heroBorder: 'rgba(255,255,255,0.3)',
   heroPillFill: 'rgba(255,255,255,0.2)',
+  messageBg: chatTokens.aiBubbleLight,
+  panel: chatTokens.panelLight,
+  input: chatTokens.inputLight,
+  chip: chatTokens.chipLight,
+  strong: chatTokens.strongLight,
+  codeBg: chatTokens.codeBgLight,
+  userGradient: chatTokens.userGradient,
+  onUser: chatTokens.onUser,
 } as const;
 
 export const darkPalette: Palette = {
@@ -88,6 +121,8 @@ export const darkPalette: Palette = {
   surfaceAlt: cardDark,
   brand,
   onBrand: white,
+  brandSoft: 'rgba(255,77,0,0.12)',
+  brandLine: 'rgba(255,77,0,0.28)',
   cardPressed: brand,
   borderPressed: brand,
   onCardPressed: white,
@@ -96,6 +131,14 @@ export const darkPalette: Palette = {
   heroMuted: 'rgba(255,255,255,0.85)',
   heroBorder: 'rgba(255,255,255,0.3)',
   heroPillFill: 'rgba(255,255,255,0.2)',
+  messageBg: chatTokens.aiBubbleDark,
+  panel: chatTokens.panelDark,
+  input: chatTokens.inputDark,
+  chip: chatTokens.chipDark,
+  strong: chatTokens.strongDark,
+  codeBg: chatTokens.codeBgDark,
+  userGradient: chatTokens.userGradient,
+  onUser: chatTokens.onUser,
 } as const;
 
 export function paletteFor(scheme: ColorScheme): Palette {

@@ -41,7 +41,7 @@ export function Eyebrow({ label, tracking = 0.5, onHero = false, children, style
         }}
       />
       {children ?? (
-        <YachaqText role="eyebrow" tracking={tracking} color={colour}>
+        <YachaqText role="eyebrow" tracking={tracking} color={colour} style={{ flexShrink: 1 }}>
           {label}
         </YachaqText>
       )}

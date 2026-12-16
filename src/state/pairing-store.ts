@@ -4,7 +4,7 @@ import type { DevicePublicKeyJwk } from '../../modules/yachaq-device-keys';
 import { pairExchange } from '@/api/client';
 import { currentDeviceInfo } from '@/api/device-info';
 import { DEFAULT_SCOPES, parseQrPayload } from '@/api/types';
-import { DeviceKeyError, generateDeviceKey } from '@/auth/device-keys';
+import { DeviceKeyError, deleteDeviceKey, generateDeviceKey } from '@/auth/device-keys';
 import { computeKeyBinding } from '@/auth/key-binding';
 import {
   initialPairingState,
@@ -99,7 +99,21 @@ export const usePairingStore = create<PairingStoreState>((set, get) => {
 
       let publicKey: DevicePublicKeyJwk;
       try {
-        const key = await generateDeviceKey({ requireUserAuth: true });
+        // Replace any device key left by an earlier attempt so we always bind
+        // the exchange to a freshly generated key (§4.2). Ignore delete errors:
+        // there may be no prior key.
+        await deleteDeviceKey().catch(() => undefined);
+        // A companion that syncs over Socket.IO + many API calls must sign
+        // programmatically in the background. Gating _every_ signature behind a
+        // fingerprint (`requireUserAuth: true` → per-op Keystore auth) makes the
+        // sync client unusable and surfaces as "Call to function 'sign' has been
+        // rejected" on any missed prompt. So the key is generated WITHOUT
+        // per-operation user auth: it is still an Android Keystore
+        // hardware-backed (TEE/StrongBox), non-extractable key — the private key
+        // never leaves the secure element — but it signs on demand. Access
+        // control belongs at the app layer (device lock / app lock), not
+        // per-request. See modules/yachaq-device-keys generateKeyPair.
+        const key = await generateDeviceKey({ requireUserAuth: false });
         publicKey = key.publicKey;
       } catch (error) {
         fail(...deviceKeyFailure(error));

@@ -78,10 +78,11 @@ export function Button({
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'center',
+          gap: theme.rem * 0.5,
           backgroundColor: background,
           borderRadius: theme.radius.pill,
-          paddingVertical: 0.95 * theme.rem,
-          paddingHorizontal: 1.25 * theme.rem,
+          height: 52,
+          paddingHorizontal: 1.5 * theme.rem,
           opacity: interactive ? 1 : 0.5,
           ...border,
         }}
@@ -89,7 +90,7 @@ export function Button({
         {busy ? (
           <ActivityIndicator color={colour} size="small" />
         ) : (
-          <YachaqText role="pill" color={colour} letterSpacing={0.08 * 11}>
+          <YachaqText role="body" weight={700} size={theme.rem * 1.08} color={colour}>
             {label}
           </YachaqText>
         )}

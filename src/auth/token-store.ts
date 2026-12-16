@@ -28,16 +28,28 @@ export interface PairedSession {
 const SESSION_KEY = 'yachaq.session.v1';
 
 let cached: PairedSession | null | undefined;
+/** In-flight read, so concurrent callers share one biometric prompt. */
+let inFlight: Promise<PairedSession | null> | null = null;
 
 export async function loadSession(): Promise<PairedSession | null> {
   if (cached !== undefined) {
     return cached;
   }
-  const raw = await getSecureItem(SESSION_KEY, {
-    requireAuthentication: isBiometricLockEnabled(),
-  });
-  cached = parseSession(raw);
-  return cached;
+  if (inFlight !== null) {
+    return inFlight;
+  }
+  inFlight = (async () => {
+    try {
+      const raw = await getSecureItem(SESSION_KEY, {
+        requireAuthentication: isBiometricLockEnabled(),
+      });
+      cached = parseSession(raw);
+      return cached;
+    } finally {
+      inFlight = null;
+    }
+  })();
+  return inFlight;
 }
 
 export async function saveSession(session: PairedSession): Promise<void> {

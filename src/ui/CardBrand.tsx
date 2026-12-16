@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   Animated,
   Easing,
@@ -39,7 +39,9 @@ export function CardBrand({
   style,
 }: CardBrandProps) {
   const theme = useTheme();
-  const progress = useRef(new Animated.Value(0)).current;
+  // Lazy useState initializer (not useRef) so the Animated.Value is created once
+  // without reading a ref during render — StrictMode-safe and lint-clean.
+  const [progress] = useState(() => new Animated.Value(0));
 
   const animateTo = (value: number) => {
     Animated.timing(progress, {

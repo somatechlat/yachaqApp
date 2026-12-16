@@ -9,6 +9,12 @@ import {
   JetBrainsMono_400Regular,
   JetBrainsMono_700Bold,
 } from '@expo-google-fonts/jetbrains-mono';
+import {
+  PlayfairDisplay_400Regular,
+  PlayfairDisplay_600SemiBold,
+  PlayfairDisplay_700Bold,
+  PlayfairDisplay_800ExtraBold,
+} from '@expo-google-fonts/playfair-display';
 import type { FontFamilyDefinition, FontSource } from 'expo-font';
 import { Platform } from 'react-native';
 
@@ -76,6 +82,15 @@ export const yachaqFontFamilies: FontFamilyDefinition[] = [
     fontDefinitions: [
       { path: JetBrainsMono_400Regular, weight: 400 },
       { path: JetBrainsMono_700Bold, weight: 700 },
+    ],
+  },
+  {
+    fontFamily: 'Playfair Display',
+    fontDefinitions: [
+      { path: PlayfairDisplay_400Regular, weight: 400 },
+      { path: PlayfairDisplay_600SemiBold, weight: 600 },
+      { path: PlayfairDisplay_700Bold, weight: 700 },
+      { path: PlayfairDisplay_800ExtraBold, weight: 800 },
     ],
   },
 ];

@@ -29,12 +29,11 @@ export const heroSize = (viewportWidth: number): number =>
 
 export function heroStyle(fontSize: number): TextStyle {
   return {
-    fontFamily: fontFamily.display,
-    fontWeight: '900',
+    fontFamily: fontFamily.hero,
+    fontWeight: '600',
     fontSize,
-    lineHeight: 0.85 * fontSize,
-    letterSpacing: -0.06 * fontSize,
-    textTransform: 'uppercase',
+    lineHeight: 1.02 * fontSize,
+    letterSpacing: -0.015 * fontSize,
   };
 }
 
@@ -89,17 +88,22 @@ export function leadStyle(fontSize: number = leadSizeMin): TextStyle {
   };
 }
 
-export const eyebrowSize = 11;
-export const eyebrowSizeSmall = 10;
+export const eyebrowSize = 10;
+export const eyebrowSizeSmall = 9;
 
-/** Eyebrow / label — Inter 900, 10–11px, UPPERCASE, tracking 0.2em–0.5em. */
+/**
+ * Eyebrow / label — JetBrains Mono 700, ~10px, UPPERCASE, tracking 0.18em.
+ * The app-design mockups set every label/eyebrow/pill in mono (not Inter); the
+ * mono + wide tracking is the signature metadata treatment. Paired with the
+ * 34px brand rule in `<Eyebrow>`.
+ */
 export function eyebrowStyle(
   fontSize: number = eyebrowSize,
-  trackingEm: number = 0.5,
+  trackingEm: number = 0.18,
 ): TextStyle {
   return {
-    fontFamily: fontFamily.body,
-    fontWeight: '900',
+    fontFamily: fontFamily.mono,
+    fontWeight: '700',
     fontSize,
     lineHeight: 1.2 * fontSize,
     letterSpacing: trackingEm * fontSize,
@@ -107,14 +111,14 @@ export function eyebrowStyle(
   };
 }
 
-/** Pill / badge — Inter 900, 10–11px, UPPERCASE, tracking 0.12em, radius 999px. */
+/** Pill / badge — JetBrains Mono 700, ~10px, UPPERCASE, tracking 0.06em, radius 999px. */
 export function pillStyle(fontSize: number = eyebrowSize): TextStyle {
   return {
-    fontFamily: fontFamily.body,
-    fontWeight: '900',
+    fontFamily: fontFamily.mono,
+    fontWeight: '700',
     fontSize,
     lineHeight: 1.2 * fontSize,
-    letterSpacing: 0.12 * fontSize,
+    letterSpacing: 0.06 * fontSize,
     textTransform: 'uppercase',
   };
 }
@@ -136,18 +140,18 @@ export function codeStyle(fontSize: number = 0.9 * rem, weight: MonoWeight = 400
  */
 export function wordmarkStyle(fontSize: number = 1.25 * rem): TextStyle {
   return {
-    fontFamily: fontFamily.display,
-    fontWeight: '900',
+    fontFamily: fontFamily.hero,
+    fontWeight: '600',
     fontSize,
     lineHeight: fontSize,
-    letterSpacing: -0.04 * fontSize,
+    letterSpacing: 0.01 * fontSize,
     textTransform: 'uppercase',
   };
 }
 
 /** The whole scale as plain sizes, for tests and reference. */
 export const typeScale = {
-  hero: { family: fontFamily.display, weight: 900, lineHeight: 0.85, tracking: -0.06, uppercase: true },
+  hero: { family: fontFamily.hero, weight: 600, lineHeight: 1.02, tracking: -0.015 },
   sectionHeading: { family: fontFamily.display, weight: 900, size: sectionHeadingSize, tracking: -0.04, uppercase: true },
   cardHeading: { family: fontFamily.body, weight: 900, size: 1.25 * rem, tracking: -0.02, uppercase: true },
   body: { family: fontFamily.body, weight: 400, size: rem, lineHeight: 1.65 },

@@ -2,14 +2,17 @@ import type { ReactNode } from 'react';
 import { Pressable, Switch, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useTheme } from '@/theme';
+import { Eyebrow } from './Eyebrow';
+import { Icon, type IconName } from './Icon';
+import { IconTile } from './IconTile';
 import { YachaqText } from './Text';
 
 /**
  * Settings building blocks (mockups: Yachaq-App-Design/settings-*.html).
  *
- * The brand carries no icon set (BRANDING.md), so the row language is purely
- * typographic: an uppercase title, a muted subtitle, and a trailing control —
- * separated by hairlines inside a card. Group headers use the eyebrow rule.
+ * Rows lead with a brand-tinted icon tile, then an uppercase title over a muted
+ * subtitle, with a trailing value / chevron — separated by hairlines inside a
+ * card. Group headers use the mono eyebrow with its brand rule.
  */
 
 export interface SettingsGroupProps {
@@ -22,10 +25,8 @@ export interface SettingsGroupProps {
 export function SettingsGroup({ label, children, style }: SettingsGroupProps) {
   const theme = useTheme();
   return (
-    <View style={[{ gap: theme.space.gutter * 0.6 }, style]}>
-      <YachaqText role="eyebrow" tracking={0.2} muted>
-        {label}
-      </YachaqText>
+    <View style={[{ gap: theme.space.gutter * 0.55 }, style]}>
+      <Eyebrow label={label} />
       <View
         style={{
           borderWidth: theme.space.hairline,
@@ -68,7 +69,7 @@ function RowTexts({ title, subtitle }: { title: string; subtitle?: string }) {
   const theme = useTheme();
   return (
     <View style={{ flex: 1, gap: 2 }}>
-      <YachaqText role="card" size={theme.rem * 0.95} weight={600}>
+      <YachaqText role="body" size={theme.rem * 0.96} weight={600}>
         {title}
       </YachaqText>
       {subtitle ? (
@@ -84,33 +85,39 @@ export interface SettingsNavRowProps {
   title: string;
   subtitle?: string;
   value?: string;
+  icon?: IconName;
   onPress: () => void;
   danger?: boolean;
   last?: boolean;
 }
 
-/** Navigable row → a sub-screen. Trailing shows a value and a chevron. */
-export function SettingsNavRow({ title, subtitle, value, onPress, danger, last }: SettingsNavRowProps) {
+/** Navigable row → a sub-screen. Leading icon tile, trailing value and chevron. */
+export function SettingsNavRow({ title, subtitle, value, icon, onPress, danger, last }: SettingsNavRowProps) {
   const theme = useTheme();
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      style={({ pressed }) => [{ backgroundColor: pressed ? theme.colors.surfaceAlt : 'transparent' }]}
+      accessibilityLabel={title}
+      style={({ pressed }) => [{ backgroundColor: pressed ? theme.colors.brandSoft : 'transparent' }]}
     >
       <RowShell style={last ? { borderBottomWidth: 0 } : undefined}>
+        {icon ? <IconTile name={icon} size={38} /> : null}
         <RowTexts title={title} subtitle={subtitle} />
         {value ? (
           <YachaqText role="body" size={theme.rem * 0.82} muted>
             {value}
           </YachaqText>
         ) : null}
-        <YachaqText role="body" color={danger ? theme.colors.brand : theme.colors.muted}>
-          {'›'}
-        </YachaqText>
+        <ChevronIcon danger={danger} />
       </RowShell>
     </Pressable>
   );
+}
+
+function ChevronIcon({ danger }: { danger?: boolean }) {
+  const theme = useTheme();
+  return <Icon name="chevron" size={22} color={danger ? theme.colors.brand : theme.colors.muted} />;
 }
 
 export interface SettingsToggleRowProps {

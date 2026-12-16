@@ -1,109 +1,117 @@
 import { create } from 'zustand';
 
-import { deleteSecureItem, getSecureItem, setSecureItem } from '@/auth/secure-storage';
+import {
+  fetchApiKeys,
+  fetchModelConfig,
+  selectModelPreset,
+  setProviderApiKey,
+  type ModelConfigSnapshot,
+} from '@/api/model-config';
+import { describeApiFailure, type ApiFailure } from '@/api/errors';
 
 /**
- * Model configuration & provider API keys (mockup:
- * Yachaq-App-Design/settings-models.html).
+ * Model configuration state — backed entirely by the paired agent's live
+ * `_model_config` plugin. There is **no** hardcoded model list here: the active
+ * model, presets, and provider key status all come from
+ * `POST /api/plugins/_model_config/*`. Screens must render these real values or
+ * an honest empty/error state.
  *
- * SECURITY (design doc §"Secrets", SECRETS.md): an API key is written to secure
- * hardware storage exactly once and never read back for display. The store keeps
- * only non-secret metadata — a masked hint (last 4), a `keyPresent` flag, and
- * the model/config values. `getSecureItem` is used solely to confirm presence
- * when hydrating; the plaintext is never surfaced to the UI or the log.
+ * SECURITY: provider API keys are never held or displayed by the app. The agent
+ * reports only a boolean "has key" per provider; setting a key writes it to the
+ * agent's `.env` and the app forgets the plaintext immediately.
  */
 
-export type ProviderId = 'openai' | 'anthropic' | 'openrouter';
-
-export interface ProviderMeta {
-  id: ProviderId;
-  label: string;
-  /** Non-secret display hint: "sk-········4f2a" — derived at write time. */
-  hint: string | null;
-  keyPresent: boolean;
-}
-
-export interface ModelConfig {
-  provider: ProviderId;
-  model: string;
-  temperature: number;
-  contextWindow: string;
-  tools: number;
-}
+export type LoadStatus = 'idle' | 'loading' | 'ready' | 'error';
 
 interface ModelsState {
-  /** Active chat/agent model configuration. */
-  config: ModelConfig;
-  providers: ProviderMeta[];
-  hydrated: boolean;
-  hydrate: () => Promise<void>;
-  /** Write-only: stores the secret in hardware, records a masked hint. */
-  setKey: (id: ProviderId, secret: string) => Promise<void>;
-  removeKey: (id: ProviderId) => Promise<void>;
-  setConfig: (delta: Partial<ModelConfig>) => void;
+  /** Real model configuration from the agent; `null` until loaded. */
+  snapshot: ModelConfigSnapshot | null;
+  status: LoadStatus;
+  /** Localized-ready failure (localize via `describeApiFailure` at the view). */
+  failure: ApiFailure | null;
+  /** True while a select/save action is in flight (for button spinners). */
+  busy: boolean;
+
+  /** Load the real configuration (and provider key status) from the agent. */
+  load: () => Promise<void>;
+  /** Re-fetch, ignoring the `ready` guard (used by pull-to-refresh / retry). */
+  reload: () => Promise<void>;
+  /** Select a preset on the agent, then refresh. */
+  selectPreset: (name: string) => Promise<void>;
+  /** Write a provider API key to the agent, then refresh key status. */
+  setKey: (provider: string, secret: string) => Promise<void>;
 }
 
-const PROVIDERS: ProviderMeta[] = [
-  { id: 'openai', label: 'OpenAI', hint: null, keyPresent: false },
-  { id: 'anthropic', label: 'Anthropic', hint: null, keyPresent: false },
-  { id: 'openrouter', label: 'OpenRouter', hint: null, keyPresent: false },
-];
+async function loadSnapshot(): Promise<
+  { snapshot: ModelConfigSnapshot } | { failure: ApiFailure }
+> {
+  const config = await fetchModelConfig();
+  if (!config.ok) return { failure: config.failure };
 
-const metaKey = (id: ProviderId) => `yachaq.key_meta.${id}`;
-const secretKey = (id: ProviderId) => `yachaq.secret.${id}`;
-
-/** Masked hint like "sk-········4f2a" — never reveals the secret body. */
-function maskHint(secret: string): string {
-  const last4 = secret.slice(-4);
-  const prefix = secret.slice(0, 3);
-  return `${prefix}${'·'.repeat(8)}${last4}`;
+  // Merge the authoritative per-provider key status from `api_keys`, which is
+  // the surface the web UI reads. If it fails we still show config (keys fall
+  // back to `config.apiKeyStatus`), so the screen degrades gracefully.
+  const keys = await fetchApiKeys();
+  const snapshot: ModelConfigSnapshot = {
+    ...config.value,
+    apiKeyStatus: keys.ok ? { ...config.value.apiKeyStatus, ...keys.value.hasKey } : config.value.apiKeyStatus,
+    chatProviders:
+      config.value.chatProviders.length > 0
+        ? config.value.chatProviders
+        : keys.ok
+          ? Object.entries(keys.value.labels).map(([value, label]) => ({ value, label }))
+          : [],
+  };
+  return { snapshot };
 }
 
 export const useModelsStore = create<ModelsState>((set, get) => ({
-  config: {
-    provider: 'openai',
-    model: 'gpt-5',
-    temperature: 0.2,
-    contextWindow: '128k',
-    tools: 4,
+  snapshot: null,
+  status: 'idle',
+  failure: null,
+  busy: false,
+
+  load: async () => {
+    if (get().status === 'loading' || get().status === 'ready') return;
+    await get().reload();
   },
-  providers: PROVIDERS,
-  hydrated: false,
-  hydrate: async () => {
-    if (get().hydrated) return;
-    const providers = await Promise.all(
-      PROVIDERS.map(async (provider): Promise<ProviderMeta> => {
-        const rawMeta = await getSecureItem(metaKey(provider.id));
-        const present = (await getSecureItem(secretKey(provider.id))) !== null;
-        let hint: string | null = null;
-        try {
-          hint = rawMeta ? ((JSON.parse(rawMeta) as { hint?: string }).hint ?? null) : null;
-        } catch {
-          hint = null;
-        }
-        return { ...provider, hint, keyPresent: present };
-      }),
-    );
-    set({ providers, hydrated: true });
+
+  reload: async () => {
+    set({ status: 'loading', failure: null });
+    const result = await loadSnapshot();
+    if ('snapshot' in result) {
+      set({ snapshot: result.snapshot, status: 'ready', failure: null });
+    } else {
+      set({ snapshot: null, status: 'error', failure: result.failure });
+    }
   },
-  setKey: async (id, secret) => {
-    await setSecureItem(secretKey(id), secret);
-    const hint = maskHint(secret);
-    await setSecureItem(metaKey(id), JSON.stringify({ hint }));
-    set({
-      providers: get().providers.map((provider) =>
-        provider.id === id ? { ...provider, hint, keyPresent: true } : provider,
-      ),
-    });
+
+  selectPreset: async (name) => {
+    if (get().busy) return;
+    set({ busy: true });
+    const res = await selectModelPreset(name);
+    if (!res.ok) {
+      set({ busy: false, failure: res.failure });
+      return;
+    }
+    await get().reload();
+    set({ busy: false });
   },
-  removeKey: async (id) => {
-    await deleteSecureItem(secretKey(id));
-    await deleteSecureItem(metaKey(id));
-    set({
-      providers: get().providers.map((provider) =>
-        provider.id === id ? { ...provider, hint: null, keyPresent: false } : provider,
-      ),
-    });
+
+  setKey: async (provider, secret) => {
+    if (get().busy) return;
+    set({ busy: true });
+    const res = await setProviderApiKey(provider, secret);
+    if (!res.ok) {
+      set({ busy: false, failure: res.failure });
+      return;
+    }
+    await get().reload();
+    set({ busy: false });
   },
-  setConfig: (delta) => set({ config: { ...get().config, ...delta } }),
 }));
+
+/** Localized failure text helper for views. */
+export function modelsErrorText(failure: ApiFailure | null, fallback: string): string {
+  return failure ? describeApiFailure(failure) : fallback;
+}

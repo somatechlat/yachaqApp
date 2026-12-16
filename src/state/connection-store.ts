@@ -4,7 +4,7 @@ export type ConnectionStatus = 'idle' | 'connecting' | 'connected' | 'disconnect
 
 export interface ConnectionEvent {
   id: number;
-  kind: 'connect' | 'disconnect' | 'error';
+  kind: 'connect' | 'disconnect' | 'error' | 'event';
   detail: string;
   at: number;
 }

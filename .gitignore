@@ -28,6 +28,10 @@ yarn-error.*
 
 # macOS
 .DS_Store
+
+# Design verification captures (regenerate from the gallery HTML) and generated previews
+design/shots/
+design/_preview-light.html
 *.pem
 
 # local env files

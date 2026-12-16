@@ -20,6 +20,49 @@ export const mutedLightAlt = '#666666';
 export const mutedDark = 'rgba(255,255,255,0.55)';
 export const surfaceAlt = '#fafafa';
 
+/* Warm light scheme (yachaq.org "Knowledge Sovereignty" palette):
+   cream page, white cards, warm ink text — the approved elegant look. */
+export const bgWarm = '#faf6f2';
+export const cardWarm = '#ffffff';
+export const borderWarm = 'rgba(120,80,55,0.10)';
+export const mutedWarm = '#6f635a';
+export const subtleWarm = '#a3968b';
+export const surfaceWarm = '#fdf3ef';
+export const inkWarm = '#1a1410';
+
+/**
+ * Chat-surface tokens (source: the live `manari.yachaq.ai` chat-redesign +
+ * Yachaq-App-Design mocks). These refine the base palette for the conversation
+ * UI so bubbles, tool cards and the composer match the agent's own web chat.
+ */
+export const chatTokens = {
+  /** Conversation background — deep near-black (`#0c0c0e`). */
+  bgDark: '#0c0c0e',
+  bgLight: '#fafafa',
+  /** Agent (AI) bubble fill — the "message card" surface. */
+  aiBubbleDark: '#1a1a20',
+  aiBubbleLight: '#ffffff',
+  /** Panel / sheet / tool-card surface. */
+  panelDark: '#141418',
+  panelLight: '#ffffff',
+  /** Composer input fill. */
+  inputDark: '#1c1c22',
+  inputLight: '#ffffff',
+  /** Gradient for the user bubble (OpenAI-style). */
+  userGradient: ['#ff4d00', '#d94000'] as const,
+  /** Translucent brand chip (badges, active pills). */
+  chipDark: 'rgba(255,77,0,0.12)',
+  chipLight: 'rgba(255,77,0,0.08)',
+  /** Warm "strong" accent for the ✓ timeline and highlights. */
+  strongDark: '#ff7a33',
+  strongLight: '#d94000',
+  /** Inline/fenced code background. */
+  codeBgDark: '#141418',
+  codeBgLight: '#f4f4f5',
+  /** Text on the user (brand) bubble. */
+  onUser: '#ffffff',
+} as const;
+
 /** The raw token table from BRANDING.md, exported for tests and docs. */
 export const colorTokens = {
   brand,
@@ -42,6 +85,8 @@ export type ColorToken = keyof typeof colorTokens;
 export const fontFamily = {
   /** Display / headings — Geist 400, 700, 900. */
   display: 'Geist',
+  /** Elegant editorial headlines (hero, wordmark) — Playfair Display. */
+  hero: 'Playfair Display',
   /** Body / UI — Inter 400, 500, 600, 700, 900. */
   body: 'Inter',
   /** Code / mono — JetBrains Mono 400, 700. */
