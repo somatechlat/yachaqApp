@@ -1,0 +1,29 @@
+/*
+ * YACHAQ web layer (BRANDING.md). Everything else is styled from the token
+ * system in `src/theme`; this file only carries what has to live in CSS:
+ * the brand scrollbar and the selection colours from yachaq.ai.
+ */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #ff4d00 transparent;
+}
+
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #ff4d00;
+  border-radius: 999px;
+}
+
+::selection {
+  background: #ff4d00;
+  color: #ffffff;
+}

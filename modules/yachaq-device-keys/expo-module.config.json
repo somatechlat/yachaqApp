@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["YachaqDeviceKeysModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.yachaqdevicekeys.YachaqDeviceKeysModule"]
+  }
+}
