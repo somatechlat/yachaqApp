@@ -1,1 +1,1 @@
-export { AgentScreen as default } from '@/features/settings/AgentScreen';
+export { AgentConfigScreen as default } from '@/features/settings/AgentConfigScreen';

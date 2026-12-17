@@ -1,15 +1,16 @@
 import type { DevicePublicKeyJwk } from '../../modules/yachaq-device-keys';
-import { isBiometricLockEnabled } from './security-prefs';
+import { ensureAppUnlocked } from './app-lock';
 import { deleteSecureItem, getSecureItem, setSecureItem } from './secure-storage';
 
 /**
- * Paired-session persistence (design doc §4.2 response). Lives in
- * `expo-secure-store` (Android Keystore / iOS Keychain) with
- * `WHEN_UNLOCKED_THIS_DEVICE_ONLY`, and with `requireAuthentication` following
- * the security preference (on by default) so opening the session asks for the
- * user's biometric / device credential (threat model, §3). Tokens are read once
- * into memory and kept there, so the prompt happens at hydration and at
- * refresh-token rotation — never per request.
+ * Paired-session persistence (design doc §4.2 response). The token blob lives
+ * in `expo-secure-store` (Android Keystore / iOS Keychain) with
+ * `WHEN_UNLOCKED_THIS_DEVICE_ONLY`. Access is gated **once per app open** by the
+ * app-layer lock (`app-lock.ts`), not by per-operation Keystore auth: on Android
+ * `requireAuthentication` would re-prompt on every token-refresh write (a nag),
+ * so the session is stored without it and `ensureAppUnlocked()` supplies the one
+ * prompt at first read. Tokens are then held in memory, so nothing prompts again
+ * for the rest of the run.
  *
  * The device **public** key is stored alongside the tokens so the Device screen
  * can show it; the private key never leaves the hardware (§3).
@@ -28,7 +29,7 @@ export interface PairedSession {
 const SESSION_KEY = 'yachaq.session.v1';
 
 let cached: PairedSession | null | undefined;
-/** In-flight read, so concurrent callers share one biometric prompt. */
+/** In-flight read, so concurrent callers share one load. */
 let inFlight: Promise<PairedSession | null> | null = null;
 
 export async function loadSession(): Promise<PairedSession | null> {
@@ -40,9 +41,11 @@ export async function loadSession(): Promise<PairedSession | null> {
   }
   inFlight = (async () => {
     try {
-      const raw = await getSecureItem(SESSION_KEY, {
-        requireAuthentication: isBiometricLockEnabled(),
-      });
+      // One biometric gate per open. If refused, leave `cached` undefined so a
+      // later attempt re-prompts; callers surface "locked", not "unpaired".
+      const unlocked = await ensureAppUnlocked();
+      if (!unlocked) return null;
+      const raw = await getSecureItem(SESSION_KEY);
       cached = parseSession(raw);
       return cached;
     } finally {
@@ -53,9 +56,9 @@ export async function loadSession(): Promise<PairedSession | null> {
 }
 
 export async function saveSession(session: PairedSession): Promise<void> {
-  await setSecureItem(SESSION_KEY, JSON.stringify(session), {
-    requireAuthentication: isBiometricLockEnabled(),
-  });
+  // No `requireAuthentication`: writes must never prompt (the nag). The blob is
+  // still Keystore/Keychain-encrypted at rest; access is gated by the app lock.
+  await setSecureItem(SESSION_KEY, JSON.stringify(session));
   cached = session;
 }
 

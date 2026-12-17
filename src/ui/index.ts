@@ -13,7 +13,8 @@ export * from './Screen';
 export * from './Settings';
 export * from './YachaqTabBar';
 export * from './Icon';
-export * from './IconTile';
+export * from './IconTile'
+export * from './EmptyState';
 export * from './Amauta';
 export * from './ListRow';
 export * from './HeroBlock';

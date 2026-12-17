@@ -11,7 +11,6 @@ import {
 } from '@/state/ui-preferences-store';
 import { useTheme } from '@/theme';
 import {
-  AppBar,
   Eyebrow,
   IconBtn,
   IconTile,
@@ -114,19 +113,36 @@ export function InterfaceScreen() {
 
   return (
     <Screen>
-      <AppBar
-        left={<IconBtn name="back" onPress={() => router.back()} accessibilityLabel={t('common.back')} />}
-        title={t('settings.interface.eyebrow')}
-        right={
-          <IconBtn
-            name="sync"
-            onPress={() => void refresh()}
-            accessibilityLabel={t('settings.interface.refresh')}
-          />
-        }
-      />
+      {/* Top bar (mock `.topbar`): back + title + re-read action. */}
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: theme.rem * 0.8,
+          paddingHorizontal: theme.rem * 0.95,
+          paddingTop: theme.rem * 0.8,
+          paddingBottom: theme.rem * 0.8,
+        }}
+      >
+        <IconBtn
+          name="back"
+          onPress={() => router.back()}
+          accessibilityLabel={t('common.back')}
+          style={{ width: 36, height: 36, borderRadius: theme.radius.card }}
+        />
+        <YachaqText role="body" weight={700} size={theme.rem * 1.25}>
+          {t('settings.interface.eyebrow')}
+        </YachaqText>
+        <View style={{ flex: 1 }} />
+        <IconBtn
+          name="sync"
+          onPress={() => void refresh()}
+          accessibilityLabel={t('settings.interface.refresh')}
+          style={{ width: 36, height: 36, borderRadius: theme.radius.card }}
+        />
+      </View>
 
-      <View style={{ paddingHorizontal: theme.space.gutter, gap: theme.rem * 1.45 }}>
+      <View style={{ paddingHorizontal: theme.rem * 1.05, gap: theme.rem * 1.45 }}>
         <StatusPill label={t('settings.interface.synced')} />
 
         {/* Theme */}

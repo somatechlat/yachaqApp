@@ -11,18 +11,30 @@ import {
   type SnapshotContext,
   type SnapshotV1,
 } from '@/api/chat';
+import { transcribeWavUri } from '@/api/chat-media';
 import type { ApiFailure } from '@/api/errors';
 import { apiFailure } from '@/api/errors';
+import { sendMessageWithAttachments } from '@/features/chat/attachments/attachmentsApi';
+import type { PendingAttachment } from '@/features/chat/attachments/types';
 import { useSessionStore } from '@/state/session-store';
 
 /**
  * Real chat state — the conversation is the connected agent's own log.
  *
  * Every message rendered comes from a real `SnapshotV1` (`/api/poll` or
- * `state_push`): logs are merged by their stable `no` and shown in order. There
- * are no optimistic bubbles, no simulated turns, and no fabricated content — a
- * send is reflected only when the agent reports it back in a snapshot. Real
+ * `state_push`): logs are merged by their stable `no` and shown in order. Real
  * server states (paused, model-not-configured, failures) are surfaced as-is.
+ *
+ * The one deliberate addition to the log mirror is the **pending message**:
+ * the moment a send is dispatched, the exact payload being sent (the real local
+ * attachment files and the real text) is rendered as an optimistic bubble, and
+ * it retires as soon as the agent reports the real user turn in a snapshot (the
+ * log item carries the same `message_id` — `helpers/message_queue.py::
+ * log_user_message`). Nothing in it is invented: it is the very bytes and text
+ * travelling to the agent. Voice notes are transcribed first (real Whisper) so
+ * the note's bubble carries its transcript as the message text; a failed
+ * transcription never blocks the send — the note is sent and honestly shows
+ * "Sin transcripción" with a real retry.
  */
 
 function newMessageId(): string {
@@ -32,11 +44,42 @@ function newMessageId(): string {
 
 export type ChatStatus = 'idle' | 'loading' | 'ready' | 'error';
 
+/** Real Whisper state of a pending voice note's transcript. */
+export interface PendingVoiceState {
+  status: 'running' | 'done' | 'failed';
+  /** Real transcription phase: model warm-up vs. actual transcription. */
+  phase: 'preparing' | 'transcribing';
+  /** The real Whisper transcript (empty until produced). */
+  transcript: string;
+}
+
+/** One optimistic bubble: the exact real payload in flight to the agent. */
+export interface PendingMessage {
+  /** Local React key. */
+  key: string;
+  /** The real `message_id` sent to the agent (matches the logged user turn). */
+  messageId: string;
+  /** The real text sent (the voice note's transcript when transcribed). */
+  text: string;
+  /** The real local files sent with the message. */
+  attachments: PendingAttachment[];
+  /** Voice-note transcription state (`null` for non-voice messages). */
+  voice: PendingVoiceState | null;
+  /** Lifecycle of the real network send. */
+  sendState: 'sending' | 'sent' | 'failed';
+  /** Real transport failure when `sendState === 'failed'`. */
+  error: ApiFailure | null;
+  /** User turns already in the log at send time (drives optimistic retire). */
+  userCountAtSend: number;
+}
+
 interface ChatState {
   /** Active agent context id (real ctxid from `chat_create` / snapshot). */
   contextId: string | null;
   /** Real agent log items, merged and ordered by `no`. */
   messages: AgentLogItem[];
+  /** Optimistic bubbles for real payloads in flight (see module docs). */
+  pendingMessages: PendingMessage[];
   /** Other contexts the agent reports (for the picker). */
   contexts: SnapshotContext[];
   paused: boolean;
@@ -52,7 +95,9 @@ interface ChatState {
   sync: () => Promise<void>;
   /** Merge a real snapshot (from `/api/poll` or `state_push`) into state. */
   mergeSnapshot: (snapshot: SnapshotV1) => void;
-  send: (text: string) => Promise<void>;
+  send: (text: string, attachments?: PendingAttachment[]) => Promise<void>;
+  /** Re-dispatch a failed pending send (same real payload). */
+  retrySend: (key: string) => Promise<void>;
   startNewChat: () => Promise<void>;
   /** Switch the active conversation to another real context and load its log. */
   switchChat: (contextId: string) => Promise<void>;
@@ -67,9 +112,103 @@ function sortedMessages(logByNo: Map<number, AgentLogItem>): AgentLogItem[] {
   return [...logByNo.values()].sort((a, b) => a.no - b.no);
 }
 
+/* ------------------------------------------------------- pending lifecycle */
+
+function patchPending(messageId: string, patch: (pending: PendingMessage) => PendingMessage): void {
+  useChatStore.setState((state) => ({
+    pendingMessages: state.pendingMessages.map((item) =>
+      item.messageId === messageId ? patch(item) : item,
+    ),
+  }));
+}
+
+function normalizeAttachmentName(name: string): string {
+  const segments = name.split('/').filter((segment) => segment !== '');
+  return (segments[segments.length - 1] ?? '').toLowerCase();
+}
+
+/**
+ * Whether the agent's real user turn for this pending payload has arrived.
+ * Primary key is the real `message_id` the agent logs (`id`); the content /
+ * attachment-name comparison is a safety net for the same real payload.
+ */
+function isRealTurnFor(pending: PendingMessage, item: AgentLogItem): boolean {
+  if (item.type !== 'user') return false;
+  if (item.id !== null && item.id === pending.messageId) return true;
+  if (pending.text !== '' && item.content === pending.text) return true;
+  if (pending.text === '') {
+    const raw = item.kvps === null ? undefined : item.kvps.attachments;
+    if (Array.isArray(raw)) {
+      const logged = raw
+        .filter((name): name is string => typeof name === 'string')
+        .map(normalizeAttachmentName);
+      const local = pending.attachments.map((attachment) => normalizeAttachmentName(attachment.name));
+      return local.length > 0 && local.some((name) => logged.includes(name));
+    }
+  }
+  return false;
+}
+
+/**
+ * Retire optimistic bubbles whose real user turn the agent has now reported
+ * (`message_id` match within the turns that appeared after the send). Sent
+ * pendings whose turn has not arrived yet stay until it does.
+ */
+function retireConfirmedPendings(messages: AgentLogItem[], pendings: PendingMessage[]): PendingMessage[] {
+  const userItems = messages.filter((item) => item.type === 'user');
+  const consumed = new Set<number>();
+  const remaining: PendingMessage[] = [];
+  for (const pending of pendings) {
+    if (pending.sendState !== 'sent') {
+      remaining.push(pending);
+      continue;
+    }
+    const candidates = userItems.slice(pending.userCountAtSend);
+    const hit = candidates.find((item) => !consumed.has(item.no) && isRealTurnFor(pending, item));
+    if (hit !== undefined) {
+      consumed.add(hit.no);
+      continue;
+    }
+    remaining.push(pending);
+  }
+  return remaining;
+}
+
+/**
+ * Deliver one real payload over the real transport (multipart when it carries
+ * files) and mark the optimistic bubble accordingly. Failures are kept on the
+ * bubble (with a real retry) and surfaced through the store's real error state.
+ */
+async function deliverPending(pending: PendingMessage): Promise<void> {
+  const ctxid = useChatStore.getState().contextId;
+  if (ctxid === null) return;
+
+  const result =
+    pending.attachments.length > 0
+      ? await sendMessageWithAttachments({
+          text: pending.text,
+          context: ctxid,
+          messageId: pending.messageId,
+          attachments: pending.attachments,
+        })
+      : await sendMessage(pending.text, ctxid, pending.messageId);
+
+  if (!result.ok) {
+    patchPending(pending.messageId, (item) => ({ ...item, sendState: 'failed', error: result.failure }));
+    useChatStore.setState({ status: 'error', error: result.failure });
+    return;
+  }
+  if (result.value.modelNotConfigured) {
+    useChatStore.setState({ modelNotConfigured: true });
+  }
+  patchPending(pending.messageId, (item) => ({ ...item, sendState: 'sent', error: null }));
+  await useChatStore.getState().sync();
+}
+
 export const useChatStore = create<ChatState>((set, get) => ({
   contextId: null,
   messages: [],
+  pendingMessages: [],
   contexts: [],
   paused: false,
   modelNotConfigured: false,
@@ -120,9 +259,11 @@ export const useChatStore = create<ChatState>((set, get) => ({
     for (const item of snapshot.logs) {
       merged.set(item.no, item);
     }
+    const messages = sortedMessages(merged);
     set({
       contextId: snapshot.context !== '' ? snapshot.context : contextId,
-      messages: sortedMessages(merged),
+      messages,
+      pendingMessages: retireConfirmedPendings(messages, get().pendingMessages),
       contexts: snapshot.contexts ?? get().contexts,
       paused: snapshot.paused,
       status: 'ready',
@@ -133,18 +274,19 @@ export const useChatStore = create<ChatState>((set, get) => ({
   },
 
   /**
-   * Send a real message to the agent, then sync so the user turn and the
-   * agent's work appear from real snapshot data.
+   * Send a real message (with optional real file attachments). The exact
+   * payload renders as a pending bubble immediately; a voice note is
+   * transcribed first (real Whisper) so the note carries its transcript, and a
+   * failed transcription never blocks the send.
    */
-  send: async (text: string) => {
+  send: async (text, attachments) => {
     const trimmed = text.trim();
-    if (trimmed === '') return;
-    const { contextId } = get();
-
+    const files = attachments ?? [];
+    if (trimmed === '' && files.length === 0) return;
     set({ sending: true, error: null });
 
     // Ensure there is a real context to send to.
-    let ctxid = contextId;
+    let ctxid = get().contextId;
     if (ctxid === null) {
       const created = await createChat();
       if (!created.ok) {
@@ -155,19 +297,71 @@ export const useChatStore = create<ChatState>((set, get) => ({
       set({ contextId: ctxid });
     }
 
-    const result = await sendMessage(trimmed, ctxid, newMessageId());
-    if (!result.ok) {
-      set({ sending: false, status: 'error', error: result.failure });
-      return;
+    const messageId = newMessageId();
+    const voice = files.find(
+      (file) => file.kind === 'voice' || file.mimeType.startsWith('audio/'),
+    );
+    // The transcript becomes the message text when the note is all there is —
+    // so the bubble shows "player + transcript" exactly as the agent logged it.
+    const transcribeFirst = voice !== undefined && trimmed === '';
+
+    const pending: PendingMessage = {
+      key: messageId,
+      messageId,
+      text: transcribeFirst ? '' : trimmed,
+      attachments: files,
+      voice: transcribeFirst ? { status: 'running', phase: 'preparing', transcript: '' } : null,
+      sendState: 'sending',
+      error: null,
+      userCountAtSend: get().messages.filter((item) => item.type === 'user').length,
+    };
+    set({ pendingMessages: [...get().pendingMessages, pending] });
+
+    let outgoingText = trimmed;
+    if (transcribeFirst && voice !== undefined) {
+      // Real WAV → the agent's real `_whisper_stt` plugin. On any failure the
+      // note is still sent (text empty is fine) and the bubble honestly shows
+      // "Sin transcripción" with a real retry.
+      let transcript = '';
+      try {
+        const result = await transcribeWavUri(voice.uri, ctxid, {
+          // Honest phases: the model warm-up is slow on first use — the bubble
+          // says which real step is happening instead of a dead spinner.
+          onPhase: (phase) =>
+            patchPending(messageId, (item) => ({
+              ...item,
+              voice: item.voice === null ? null : { ...item.voice, phase },
+            })),
+        });
+        if (result.ok && result.value.success) transcript = result.value.text.trim();
+      } catch {
+        // Honest failure state below — never a fabricated transcript.
+      }
+      if (transcript !== '') {
+        outgoingText = transcript;
+        patchPending(messageId, (item) => ({
+          ...item,
+          text: transcript,
+          voice: { status: 'done', phase: 'transcribing', transcript },
+        }));
+      } else {
+        patchPending(messageId, (item) => ({
+          ...item,
+          voice: { status: 'failed', phase: 'transcribing', transcript: '' },
+        }));
+      }
     }
 
-    if (result.value.modelNotConfigured) {
-      set({ sending: false, modelNotConfigured: true });
-    }
-
-    // Pull the real user log entry + agent progress back from the server.
-    await get().sync();
+    await deliverPending({ ...pending, text: outgoingText });
     set({ sending: false });
+  },
+
+  /** Re-dispatch a failed send with the same real payload. */
+  retrySend: async (key) => {
+    const pending = get().pendingMessages.find((item) => item.key === key && item.sendState === 'failed');
+    if (pending === undefined) return;
+    set({ pendingMessages: get().pendingMessages.filter((item) => item.key !== key) });
+    await get().send(pending.text, pending.attachments);
   },
 
   /** Start a fresh agent context and load its (empty) real log. */
@@ -181,6 +375,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
     set({
       contextId: created.value,
       messages: [],
+      pendingMessages: [],
       paused: false,
       modelNotConfigured: false,
       _logByNo: new Map(),
@@ -195,6 +390,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
     set({
       contextId,
       messages: [],
+      pendingMessages: [],
       paused: false,
       modelNotConfigured: false,
       status: 'loading',
@@ -228,6 +424,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
     }
     set({
       messages: [],
+      pendingMessages: [],
       paused: false,
       modelNotConfigured: false,
       _logByNo: new Map(),
@@ -240,6 +437,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
     set({
       contextId: null,
       messages: [],
+      pendingMessages: [],
       contexts: [],
       paused: false,
       modelNotConfigured: false,

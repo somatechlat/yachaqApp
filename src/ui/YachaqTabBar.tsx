@@ -7,14 +7,15 @@ import { YachaqText } from './Text';
 
 /**
  * The app tab bar (mockups' `.tabbar` / `.tab`): a Material glyph over a mono
- * UPPERCASE label per tab, the active one in brand. Four tabs — chat, files,
- * projects, settings — mirroring the app-design mockups exactly.
+ * UPPERCASE label per tab, the active one in brand. Five tabs — Inicio, Chats,
+ * Archivos, Agente, Ajustes — mirroring the app-design mockups exactly.
  */
 
 const TAB_ICON: Record<string, IconName> = {
-  chat: 'chat',
+  home: 'home',
+  chats: 'chat',
   files: 'files',
-  projects: 'projects',
+  agent: 'agent',
   settings: 'settings',
 };
 

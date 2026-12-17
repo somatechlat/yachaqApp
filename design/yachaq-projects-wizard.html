@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YACHAQ.AI — Proyectos: asistente de creación (light + dark)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* brand: unified Yachaq orange (merged #FF4D00 app + #F04E23 web) */
+    --brand:#FF4D00; --brand-warm:#F04E23; --brand-strong:#ff7a33; --brand-deep:#d94000;
+    --grad:linear-gradient(135deg,#FF6A2C,#E13A12);
+    /* type: Playfair (elegant display) · Geist/Inter (UI) · JetBrains Mono (labels/code) */
+    --serif:'Playfair Display',Georgia,serif;
+    --display:Geist,Inter,sans-serif; --body:Inter,system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+    --r-card:13.6px; --r-plan:18px; --r-sm:9px; --pill:999px;
+    --ok:#22B46E; --warn:#D9534F;
+  }
+  [data-theme="dark"]{
+    --bg:#0b0b0c; --fg:#ffffff; --muted:rgba(255,255,255,0.55); --subtle:rgba(255,255,255,0.38);
+    --card:rgba(255,255,255,0.035); --card2:rgba(255,255,255,0.06); --border:rgba(255,255,255,0.09);
+    --tile:rgba(255,255,255,0.06); --input:rgba(255,255,255,0.05);
+    --chip:rgba(255,77,0,0.14); --chip-ink:#ff8a4d; --chip-gray:rgba(255,255,255,0.07); --chip-gray-ink:rgba(255,255,255,0.55);
+    --seg-bg:rgba(255,255,255,0.05); --seg-on:var(--brand);
+    --shadow:0 18px 50px rgba(0,0,0,0.55); --logo:var(--logo-white); --logo-color:#ffffff;
+  }
+  [data-theme="light"]{
+    --bg:#faf6f2; --fg:#1a1410; --muted:#6f635a; --subtle:#a3968b;
+    --card:#ffffff; --card2:#fdf3ef; --border:rgba(120,80,55,0.10);
+    --tile:#f6ece6; --input:#f6ece6;
+    --chip:rgba(255,77,0,0.10); --chip-ink:#c9430c; --chip-gray:#f0e7df; --chip-gray-ink:#8a7a6e;
+    --seg-bg:#f1e7df; --seg-on:var(--brand);
+    --shadow:0 18px 44px rgba(120,60,30,0.14); --logo:var(--logo-ink); --logo-color:#241a14;
+  }
+  *{box-sizing:border-box; -webkit-font-smoothing:antialiased}
+  html,body{margin:0}
+  body{background:var(--bg); color:var(--fg); font-family:var(--display); padding:26px 20px 70px; transition:background .3s,color .3s}
+
+  /* ===== theme toggle ===== */
+  .themectl{position:fixed; top:16px; right:16px; z-index:999; display:flex; align-items:center; gap:4px;
+    background:var(--card2); border:1px solid var(--border); border-radius:var(--pill); padding:5px; box-shadow:var(--shadow); backdrop-filter:blur(14px)}
+  .themectl .lg{width:22px; height:22px; margin:0 4px 0 6px}
+  .themectl button{border:0; cursor:pointer; font-family:var(--body); font-size:12px; font-weight:600; color:var(--muted);
+    background:transparent; padding:7px 15px; border-radius:var(--pill); letter-spacing:.01em}
+  .themectl button.on{background:var(--brand); color:#fff}
+  [data-theme="dark"] #btnDark{background:var(--brand); color:#fff}
+  [data-theme="dark"] #btnLight{background:transparent; color:var(--muted)}
+  [data-theme="light"] #btnLight{background:var(--brand); color:#fff}
+  [data-theme="light"] #btnDark{background:transparent; color:var(--muted)}
+
+  .doc-head{max-width:1340px; margin:0 auto 8px}
+  .doc-head .wm{display:flex; align-items:center; gap:13px; margin-bottom:16px}
+  .doc-head .wm .lg{width:46px; height:46px}
+  .doc-head .wm .wordmark{font-family:var(--serif); font-size:29px; font-weight:600; letter-spacing:.01em}
+  .doc-head .wm .wordmark .ai{color:var(--brand); font-family:var(--display); font-weight:800; letter-spacing:.01em}
+  .doc-head h1{font-family:var(--serif); font-size:27px; font-weight:600; letter-spacing:-.01em; margin:0 0 7px}
+  .doc-head .sub{font-family:var(--body); font-size:13.5px; color:var(--muted); max-width:920px; line-height:1.6}
+  .doc-head .sub b{color:var(--fg)}
+
+  /* logo: amauta mark rendered as a mask so it auto-recolors with the theme */
+  .logo{width:100%; height:100%; object-fit:contain; display:block}
+  /* on brand/orange surfaces the mark is always the white amauta */
+
+  .strip{display:flex; gap:13px; flex-wrap:wrap; align-items:flex-end; margin:18px 0 34px}
+  .sw{display:flex; flex-direction:column; gap:6px; font-family:var(--mono); font-size:9px; color:var(--subtle); letter-spacing:.04em}
+  .sw .chip{width:58px; height:42px; border-radius:11px; border:1px solid var(--border)}
+
+  .sec{max-width:1340px; margin:0 auto}
+  .sec h2{font-size:16px; font-weight:700; letter-spacing:-.01em; margin:38px 0 3px}
+  .sec .desc{font-family:var(--body); font-size:12px; color:var(--muted); margin:0 0 15px}
+  .rail{display:flex; gap:22px; overflow-x:auto; padding:6px 2px 20px; scroll-snap-type:x mandatory}
+  .rail::-webkit-scrollbar{height:8px}
+  .rail::-webkit-scrollbar-thumb{background:var(--card2); border-radius:8px}
+  .cell{scroll-snap-align:start; flex:0 0 auto}
+  .cell .cap{font-family:var(--body); font-size:11.5px; font-weight:600; color:var(--fg); margin:0 0 8px; display:flex; align-items:center; gap:8px}
+  .cell .cap .n{background:var(--brand); color:#fff; font-family:var(--mono); font-size:9px; padding:3px 8px; border-radius:999px; letter-spacing:.03em}
+
+  /* ===== phone frame ===== */
+  .phone{width:342px; height:722px; background:var(--bg); border:1.5px solid var(--border); border-radius:36px; overflow:hidden; position:relative; box-shadow:var(--shadow)}
+  .pt{position:absolute; top:0; left:0; right:0; height:25px; display:flex; align-items:center; justify-content:space-between; padding:0 17px; font-family:var(--mono); font-size:9px; color:var(--fg); z-index:5; letter-spacing:.02em}
+  .pt .dots{letter-spacing:1.5px; opacity:.7}
+  .sbar{position:absolute; bottom:6px; left:50%; transform:translateX(-50%); width:112px; height:4px; border-radius:999px; background:var(--fg); opacity:.28; z-index:6}
+  .scr{position:absolute; top:25px; left:0; right:0; bottom:0; overflow:hidden}
+  .scroll{position:absolute; inset:0; overflow:hidden}
+
+  /* ===== top / appbar ===== */
+  .topbar{display:flex; align-items:center; gap:11px; padding:11px 13px}
+  .topbar .lead{font-family:var(--mono); font-size:9px; letter-spacing:.12em; text-transform:uppercase; color:var(--subtle)}
+  .topbar .ttl{font-family:var(--display); font-size:17px; font-weight:700; letter-spacing:-.015em}
+  .topbar .glyph{width:34px; height:34px; border-radius:11px; background:var(--tile); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; overflow:hidden; flex:0 0 auto}
+  .topbar .glyph.brand{background:var(--brand); border-color:var(--brand)}
+  .topbar .glyph.brand .logo{width:78%; height:78%}
+  .topbar .glyph .logo{width:80%; height:80%}
+  .spacer{flex:1}
+  .iconbtn{width:36px; height:36px; border-radius:11px; background:var(--card); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; color:var(--fg); flex:0 0 auto}
+  .iconbtn.brand{background:var(--brand); border-color:var(--brand); color:#fff}
+  .ico{width:19px; height:19px; display:block}
+
+  /* ===== hero ===== */
+  .hero{background:var(--card); border:1px solid var(--border); border-radius:var(--r-plan); padding:17px}
+  .hero.brand{background:var(--grad); border-color:transparent; color:#fff}
+  .hero .kick{font-family:var(--mono); font-size:8.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--brand); font-weight:500}
+  .hero.brand .kick{color:rgba(255,255,255,0.85)}
+  .hero h3{font-family:var(--serif); font-size:21px; font-weight:600; letter-spacing:-.01em; line-height:1.12; margin:7px 0 5px}
+  .hero.brand h3{color:#fff; font-size:30px; line-height:1.02; font-weight:600; letter-spacing:-.015em}
+  .hero p{font-family:var(--body); font-size:11.5px; color:var(--muted); margin:0; line-height:1.55}
+  .hero.brand p{color:rgba(255,255,255,0.9)}
+
+  /* ===== list ===== */
+  .sect-lbl{font-family:var(--mono); font-size:8.5px; letter-spacing:.15em; text-transform:uppercase; color:var(--subtle); font-weight:500; margin:16px 0 8px}
+  .list{border:1px solid var(--border); border-radius:var(--r-card); overflow:hidden; background:var(--card)}
+  .row{display:flex; align-items:center; gap:11px; padding:12px 13px}
+  .row + .row{border-top:1px solid var(--border)}
+  .row .row-ico{width:35px; height:35px; border-radius:10px; background:var(--tile); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; color:var(--fg); flex:0 0 auto}
+  .row .row-ico.brand{background:var(--chip); border-color:transparent; color:var(--chip-ink)}
+  .row .t{font-family:var(--body); font-size:12.5px; font-weight:600; color:var(--fg)}
+  .row .d{font-family:var(--body); font-size:10.5px; color:var(--muted); margin-top:1px; line-height:1.4}
+  .row .chev{color:var(--subtle); margin-left:auto}
+  .row .grow{flex:1; min-width:0}
+
+  /* ===== controls ===== */
+  .seg{display:flex; background:var(--seg-bg); border:1px solid var(--border); border-radius:var(--pill); padding:4px; gap:4px}
+  .seg div{flex:1; text-align:center; font-family:var(--body); font-size:11px; font-weight:600; color:var(--muted); padding:8px 0; border-radius:var(--pill); cursor:default}
+  .seg div.on{background:var(--seg-on); color:#fff}
+  .toggle{width:46px; height:27px; border-radius:999px; background:var(--card2); border:1px solid var(--border); position:relative; margin-left:auto; flex:0 0 auto}
+  .toggle::after{content:''; position:absolute; top:2px; left:2px; width:21px; height:21px; border-radius:50%; background:#fff; transition:.2s; box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .toggle.on{background:var(--brand); border-color:var(--brand)}
+  .toggle.on::after{left:21px}
+  .pill{display:inline-flex; align-items:center; gap:6px; border:1px solid var(--border); background:var(--card); border-radius:var(--pill); padding:5px 11px; font-family:var(--mono); font-size:8.5px; letter-spacing:.11em; text-transform:uppercase; color:var(--muted)}
+  .pill.brand{background:var(--chip); color:var(--chip-ink); border-color:transparent}
+  .pill .dot{width:7px; height:7px; border-radius:50%; background:currentColor}
+  .chip{display:inline-flex; align-items:center; gap:5px; background:var(--chip); color:var(--chip-ink); font-family:var(--body); font-size:10px; font-weight:600; padding:5px 10px; border-radius:999px}
+  .chip.gray{background:var(--chip-gray); color:var(--chip-gray-ink)}
+  .btn{display:flex; align-items:center; justify-content:center; gap:8px; font-family:var(--display); font-weight:600; font-size:13.5px; border-radius:13px; padding:13px; border:1px solid transparent}
+  .btn.pri{background:var(--brand); color:#fff}
+  .btn.ghost{background:transparent; border-color:var(--border); color:var(--fg)}
+  .btn.dark{background:#fff; color:#0b0b0c}
+  .search{display:flex; align-items:center; gap:9px; background:var(--input); border:1px solid var(--border); border-radius:var(--pill); padding:11px 14px}
+  .search input{border:0; outline:0; font-family:var(--body); font-size:12px; color:var(--fg); width:100%; background:transparent}
+  .search input::placeholder{color:var(--subtle)}
+  .field{display:flex; align-items:center; gap:10px; background:var(--input); border:1px solid var(--border); border-radius:var(--r-card); padding:11px 14px}
+  .field .flabel{font-family:var(--mono); font-size:8px; letter-spacing:.13em; text-transform:uppercase; color:var(--subtle)}
+  .field .fval{font-family:var(--body); font-size:12px; color:var(--fg)}
+
+  /* metrics */
+  .metrics{display:flex; gap:8px}
+  .metric{flex:1; background:var(--card); border:1px solid var(--border); border-radius:var(--r-card); padding:12px 10px; text-align:center}
+  .metric .v{font-family:var(--display); font-size:19px; font-weight:800; letter-spacing:-.02em}
+  .metric .k{font-family:var(--mono); font-size:8px; letter-spacing:.13em; text-transform:uppercase; color:var(--subtle); margin-top:3px}
+
+  /* ===== chat ===== */
+  .msg{display:flex; gap:9px; margin-bottom:12px}
+  .msg.me{flex-direction:row-reverse}
+  .av{width:28px; height:28px; border-radius:9px; flex:0 0 auto; display:flex; align-items:center; justify-content:center; overflow:hidden; font-weight:800; font-size:11px}
+  .av.ai{background:var(--tile); border:1px solid var(--border)}
+  .av.ai .logo{width:82%; height:82%}
+  .av.me{background:var(--brand); color:#fff}
+  .bubble{max-width:240px; padding:10px 12px; border-radius:15px; font-family:var(--body); font-size:12px; line-height:1.55}
+  .bubble.me{background:var(--brand); color:#fff; border-bottom-right-radius:5px}
+  .bubble.ai{background:var(--card); border:1px solid var(--border); color:var(--fg); border-bottom-left-radius:5px}
+  .bubble.ai b{color:var(--fg)}
+  .bubble.ai code{font-family:var(--mono); font-size:10.5px; background:var(--chip); color:var(--chip-ink); padding:1px 5px; border-radius:5px}
+  .codeblk{margin:8px 0 2px; background:#0e0e11; border:1px solid var(--border); border-radius:11px; overflow:hidden}
+  [data-theme="light"] .codeblk{background:#141418}
+  .codeblk .ch{display:flex; justify-content:space-between; padding:6px 10px; font-family:var(--mono); font-size:8px; color:#8b8b96; border-bottom:1px solid #24242c; letter-spacing:.06em}
+  .codeblk pre{margin:0; padding:9px 10px; font-family:var(--mono); font-size:9.5px; line-height:1.6; color:#e9e9ee}
+  .codeblk .k{color:#ff8a4d} .codeblk .s{color:#7fd6a0}
+  .tool{border:1px solid var(--border); border-radius:var(--r-card); background:var(--card); margin-bottom:12px; overflow:hidden}
+  .tool .th{display:flex; align-items:center; gap:8px; padding:10px 12px; font-family:var(--mono); font-size:8.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted)}
+  .tool .th .ok{color:var(--brand)}
+  .tool .th .cnt{margin-left:auto; font-family:var(--mono); font-size:8px; color:var(--chip-ink); background:var(--chip); padding:2px 7px; border-radius:999px}
+  .step{display:flex; gap:8px; padding:8px 12px; border-top:1px solid var(--border); font-family:var(--body); font-size:10.5px; color:var(--muted)}
+  .step .dot{width:6px; height:6px; border-radius:50%; background:var(--brand); margin-top:5px; flex:0 0 auto}
+  .step .dot.done{background:var(--subtle)}
+  .step b{color:var(--fg)}
+
+  .composer{position:absolute; bottom:0; left:0; right:0; background:var(--bg); border-top:1px solid var(--border); padding:11px 11px 13px}
+  .composer .inrow{display:flex; align-items:flex-end; gap:8px}
+  .composer .in{flex:1; background:var(--input); border:1px solid var(--border); border-radius:20px; padding:11px 14px; font-family:var(--body); font-size:12px; color:var(--subtle)}
+  .composer .round{width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex:0 0 auto}
+  .composer .plus{background:var(--card); border:1px solid var(--border); color:var(--fg); font-size:17px; font-weight:600}
+  .composer .mic{background:var(--card); border:1px solid var(--border); color:var(--fg)}
+  .composer .send{background:var(--brand); color:#fff}
+
+  /* tabs */
+  .tabbar{position:absolute; bottom:0; left:0; right:0; height:64px; background:var(--bg); border-top:1px solid var(--border); display:flex; align-items:flex-start; justify-content:space-around; padding:10px 8px 0}
+  .tab{display:flex; flex-direction:column; align-items:center; gap:3px; color:var(--subtle)}
+  .tab.on{color:var(--brand)}
+  .tab .lab{font-family:var(--mono); font-size:8px; font-weight:500; letter-spacing:.1em}
+  .fab{position:absolute; right:16px; bottom:80px; width:52px; height:52px; border-radius:17px; background:var(--brand); color:#fff; display:flex; align-items:center; justify-content:center; box-shadow:0 10px 26px rgba(255,77,0,0.4)}
+
+  .footnote{max-width:1340px; margin:40px auto 0; font-family:var(--body); font-size:11.5px; color:var(--muted); line-height:1.7; border-top:1px solid var(--border); padding-top:18px}
+  .footnote b{color:var(--fg)}
+</style>
+</head>
+<body>
+
+<div class="themectl">
+  <div class="lg"><img class="logo" src="assets/yachaq-logo-white.png" alt="Yachaq"></div>
+  <button id="btnDark" class="on" onclick="setTheme('dark')">Oscuro</button>
+  <button id="btnLight" onclick="setTheme('light')">Claro</button>
+</div>
+
+<div class="doc-head">
+  <div class="wm">
+    <div class="lg"><img class="logo" src="assets/yachaq-logo-white.png" alt="Yachaq"></div>
+    <div class="wordmark">YACHAQ<span class="ai">.AI</span></div>
+  </div>
+  <h1>Proyectos — asistente de creación (light + dark)</h1>
+  <div class="sub">Maquetas del módulo <b>Proyectos</b> con los campos y acciones que el agente realmente soporta (<code>POST /api/projects</code>: <b>list · create · clone · update · delete · activate · deactivate</b>). Cada campo de estos mockups corresponde a un campo real del proyecto (<code>title, description, instructions, include_agents_md, color, git_url, file_structure</code>). Aprueba o corrige aquí y luego replico exacto en Expo.</div>
+</div>
+
+<!-- ============================================================= -->
+<div class="sec">
+  <h2>1 · Proyectos — inicio</h2>
+  <p class="desc">Lista real de proyectos (<code>action: list</code>) y estado vacío honesto. Punto de entrada desde Inicio y Ajustes.</p>
+</div>
+<div class="sec"><div class="rail">
+
+  <div class="cell"><div class="cap"><span class="n">1.1</span> Mis proyectos</div>
+    <div class="phone"><div class="pt"><span>9:41</span><span class="dots">▪▪▪ ▮</span></div>
+      <div class="scr">
+        <div class="topbar">
+          <div class="glyph"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div>
+          <div class="ttl">Proyectos</div>
+          <div class="spacer"></div>
+          <div class="iconbtn brand"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg></div>
+        </div>
+        <div style="padding:8px 14px">
+          <div class="hero" style="padding:15px">
+            <div class="kick">Espacios de trabajo</div>
+            <h3 style="font-size:19px">Un lugar para cada tema</h3>
+            <p>Cada proyecto tiene sus archivos, sus instrucciones y su propio contexto para el agente.</p>
+            <div class="btn pri" style="margin-top:12px">Crear proyecto</div>
+          </div>
+          <div class="sect-lbl">Tus proyectos</div>
+          <div class="list">
+            <div class="row"><div class="row-ico brand" style="font-size:13px; font-weight:800">V</div><div class="grow"><div class="t">Ventas 2026</div><div class="d">14 elementos · Instrucciones definidas</div></div><div class="chip">en uso</div></div>
+            <div class="row"><div class="row-ico" style="background:rgba(34,180,110,0.15); color:#22B46E; border-color:transparent; font-size:13px; font-weight:800">I</div><div class="grow"><div class="t">Investigación de mercado</div><div class="d">Clonado de git · rama main</div></div><div class="chev">›</div></div>
+            <div class="row"><div class="row-ico" style="font-size:13px; font-weight:800">P</div><div class="grow"><div class="t">Personal</div><div class="d">3 elementos · Creado hoy</div></div><div class="chev">›</div></div>
+          </div>
+          <div class="sect-lbl">Acciones</div>
+          <div class="list">
+            <div class="row"><div class="row-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12a8 8 0 0 1-11.3 7.3L3 21l1.7-6.7A8 8 0 1 1 21 12z"/></svg></div><div class="grow"><div class="t">Importar desde Git</div><div class="d">Clonar un repositorio existente</div></div><div class="chev">›</div></div>
+          </div>
+        </div>
+      </div><div class="sbar"></div></div>
+  </div>
+
+  <div class="cell"><div class="cap"><span class="n">1.2</span> Estado vacío</div>
+    <div class="phone"><div class="pt"><span>9:41</span><span class="dots">▪▪▪ ▮</span></div>
+      <div class="scr">
+        <div class="topbar">
+          <div class="glyph"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div>
+          <div class="ttl">Proyectos</div>
+          <div class="spacer"></div>
+        </div>
+        <div style="padding:60px 22px 0; text-align:center">
+          <div class="row-ico brand" style="width:56px; height:56px; border-radius:17px; margin:0 auto 14px"><svg class="ico" style="width:26px; height:26px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div>
+          <div style="font-family:var(--serif); font-size:21px; font-weight:600">Aún no hay proyectos</div>
+          <div style="font-family:var(--body); font-size:12px; color:var(--muted); margin-top:7px; line-height:1.6">Los proyectos que crees con tu agente aparecerán aquí.</div>
+          <div class="btn pri" style="margin-top:18px">Crear proyecto</div>
+          <div class="btn ghost" style="margin-top:9px">Importar desde Git</div>
+        </div>
+      </div><div class="sbar"></div></div>
+  </div>
+
+</div></div>
+
+<!-- ============================================================= -->
+<div class="sec">
+  <h2>2 · Asistente de creación — 3 pasos</h2>
+  <p class="desc">Campos reales de <code>BasicProjectData</code> (<code>action: create</code>). Solo lo que el agente entiende de verdad: identidad, instrucciones y estructura de archivos.</p>
+</div>
+<div class="sec"><div class="rail">
+
+  <div class="cell"><div class="cap"><span class="n">2.1</span> Paso 1 · Identidad</div>
+    <div class="phone"><div class="pt"><span>9:41</span><span class="dots">▪▪▪ ▮</span></div>
+      <div class="scr">
+        <div class="topbar">
+          <div class="iconbtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg></div>
+          <div class="ttl">Nuevo proyecto</div>
+          <div class="spacer"></div>
+          <div class="lead">PASO 1 · 3</div>
+        </div>
+        <div style="padding:8px 14px">
+          <div class="seg"><div class="on">Identidad</div><div>Instrucciones</div><div>Archivos</div></div>
+          <div class="sect-lbl">Nombre</div>
+          <div class="field" style="display:block">
+            <div class="flabel">Nombre (carpeta)</div>
+            <div class="fval" style="margin-top:5px; font-family:var(--mono); font-size:11px">ventas-2026</div>
+          </div>
+          <div class="field" style="display:block; margin-top:8px">
+            <div class="flabel">Título</div>
+            <div class="fval" style="margin-top:5px">Ventas 2026</div>
+          </div>
+          <div class="field" style="display:block; margin-top:8px; min-height:86px">
+            <div class="flabel">Descripción</div>
+            <div class="fval" style="margin-top:5px; color:var(--subtle)">Seguimiento comercial y reportes trimestrales…</div>
+          </div>
+          <div class="sect-lbl">Color</div>
+          <div style="display:flex; gap:9px">
+            <div style="width:32px; height:32px; border-radius:50%; background:#FF4D00; border:2px solid #fff; box-shadow:0 0 0 2px var(--brand)"></div>
+            <div style="width:32px; height:32px; border-radius:50%; background:#22B46E"></div>
+            <div style="width:32px; height:32px; border-radius:50%; background:#3B82F6"></div>
+            <div style="width:32px; height:32px; border-radius:50%; background:#A855F7"></div>
+            <div style="width:32px; height:32px; border-radius:50%; background:#D9534F"></div>
+            <div style="width:32px; height:32px; border-radius:50%; background:#F59E0B"></div>
+          </div>
+          <div class="btn pri" style="margin-top:18px">Continuar</div>
+        </div>
+      </div><div class="sbar"></div></div>
+  </div>
+
+  <div class="cell"><div class="cap"><span class="n">2.2</span> Paso 2 · Instrucciones</div>
+    <div class="phone"><div class="pt"><span>9:41</span><span class="dots">▪▪▪ ▮</span></div>
+      <div class="scr">
+        <div class="topbar">
+          <div class="iconbtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg></div>
+          <div class="ttl">Nuevo proyecto</div>
+          <div class="spacer"></div>
+          <div class="lead">PASO 2 · 3</div>
+        </div>
+        <div style="padding:8px 14px">
+          <div class="seg"><div>Identidad</div><div class="on">Instrucciones</div><div>Archivos</div></div>
+          <div class="sect-lbl">Instrucciones para el agente</div>
+          <div class="field" style="display:block; min-height:150px">
+            <div class="fval" style="color:var(--subtle); line-height:1.6">En este proyecto trabajamos reportes de ventas. Usa siempre la plantilla oficial y guarda los resultados en /informes…</div>
+          </div>
+          <div class="sect-lbl">Comportamiento</div>
+          <div class="list">
+            <div class="row"><div class="grow"><div class="t">Incluir AGENTS.md</div><div class="d">El agente lee las instrucciones del repositorio</div></div><div class="toggle on"></div></div>
+          </div>
+          <div style="font-family:var(--mono); font-size:8px; letter-spacing:.1em; text-transform:uppercase; color:var(--subtle); margin-top:10px">Campo real · include_agents_md</div>
+          <div class="btn pri" style="margin-top:16px">Continuar</div>
+        </div>
+      </div><div class="sbar"></div></div>
+  </div>
+
+  <div class="cell"><div class="cap"><span class="n">2.3</span> Paso 3 · Estructura de archivos</div>
+    <div class="phone"><div class="pt"><span>9:41</span><span class="dots">▪▪▪ ▮</span></div>
+      <div class="scr">
+        <div class="topbar">
+          <div class="iconbtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg></div>
+          <div class="ttl">Nuevo proyecto</div>
+          <div class="spacer"></div>
+          <div class="lead">PASO 3 · 3</div>
+        </div>
+        <div style="padding:8px 14px">
+          <div class="seg"><div>Identidad</div><div>Instrucciones</div><div class="on">Archivos</div></div>
+          <div class="sect-lbl">Estructura para el agente</div>
+          <div class="list">
+            <div class="row"><div class="grow"><div class="t">Mostrar estructura al agente</div><div class="d">El árbol de archivos se inyecta en cada conversación</div></div><div class="toggle on"></div></div>
+          </div>
+          <div class="sect-lbl">Límites</div>
+          <div style="display:flex; gap:8px">
+            <div class="field" style="display:block; flex:1"><div class="flabel">Profundidad</div><div class="fval" style="margin-top:4px">4</div></div>
+            <div class="field" style="display:block; flex:1"><div class="flabel">Máx. archivos</div><div class="fval" style="margin-top:4px">200</div></div>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:8px">
+            <div class="field" style="display:block; flex:1"><div class="flabel">Carpetas</div><div class="fval" style="margin-top:4px">50</div></div>
+            <div class="field" style="display:block; flex:1"><div class="flabel">Líneas</div><div class="fval" style="margin-top:4px">2000</div></div>
+          </div>
+          <div class="sect-lbl">Exclusiones (gitignore)</div>
+          <div class="field" style="display:block">
+            <div class="fval" style="font-family:var(--mono); font-size:10.5px">node_modules, .git, *.tmp</div>
+          </div>
+          <div class="btn pri" style="margin-top:16px">Crear proyecto</div>
+        </div>
+      </div><div class="sbar"></div></div>
+  </div>
+
+</div></div>
+
+<!-- ============================================================= -->
+<div class="sec">
+  <h2>3 · Confirmación y gestión</h2>
+  <p class="desc">Al crear: resumen real y activación del proyecto en el chat (<code>action: activate</code>, <code>context_id</code>). Detalle con acciones reales: editar, activar/desactivar, eliminar.</p>
+</div>
+<div class="sec"><div class="rail">
+
+  <div class="cell"><div class="cap"><span class="n">3.1</span> Proyecto creado</div>
+    <div class="phone"><div class="pt"><span>9:41</span><span class="dots">▪▪▪ ▮</span></div>
+      <div class="scr">
+        <div class="topbar">
+          <div class="spacer"></div>
+          <div class="iconbtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6L6 18M6 6l12 12"/></svg></div>
+        </div>
+        <div style="padding:36px 18px 0; text-align:center">
+          <div class="row-ico brand" style="width:56px; height:56px; border-radius:17px; margin:0 auto 14px"><svg class="ico" style="width:26px; height:26px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg></div>
+          <div style="font-family:var(--serif); font-size:22px; font-weight:600">Proyecto creado</div>
+          <div style="font-family:var(--body); font-size:12px; color:var(--muted); margin-top:6px">Todo listo para trabajar con tu agente.</div>
+        </div>
+        <div style="padding:18px 14px 0">
+          <div class="list">
+            <div class="row"><div class="grow"><div class="t">Ventas 2026</div><div class="d" style="font-family:var(--mono); font-size:9px">/usr/projects/ventas-2026</div></div><div class="pill brand"><span class="dot"></span>nuevo</div></div>
+            <div class="row"><div class="grow"><div class="t">Instrucciones</div><div class="d">Definidas · AGENTS.md incluido</div></div><div class="chip">ok</div></div>
+            <div class="row"><div class="grow"><div class="t">Estructura de archivos</div><div class="d">Profundidad 4 · 200 archivos</div></div><div class="chip">ok</div></div>
+          </div>
+          <div class="btn pri" style="margin-top:16px">Usar en este chat</div>
+          <div class="btn ghost" style="margin-top:9px">Ver archivos del proyecto</div>
+          <div class="btn" style="margin-top:9px; background:transparent; color:var(--muted); border:0; font-size:12px">Listo</div>
+        </div>
+      </div><div class="sbar"></div></div>
+  </div>
+
+  <div class="cell"><div class="cap"><span class="n">3.2</span> Detalle del proyecto</div>
+    <div class="phone"><div class="pt"><span>9:41</span><span class="dots">▪▪▪ ▮</span></div>
+      <div class="scr">
+        <div class="topbar">
+          <div class="iconbtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg></div>
+          <div class="ttl">Ventas 2026</div>
+          <div class="spacer"></div>
+          <div class="pill brand"><span class="dot"></span>en uso</div>
+        </div>
+        <div style="padding:8px 14px">
+          <div class="hero" style="padding:15px">
+            <div class="kick">Proyecto</div>
+            <h3 style="font-size:19px">Ventas 2026</h3>
+            <p>Seguimiento comercial y reportes trimestrales.</p>
+            <div style="margin-top:10px; display:flex; gap:7px"><span class="chip">14 elementos</span><span class="chip gray">git: main</span><span class="chip gray">limpio</span></div>
+          </div>
+          <div class="sect-lbl">Trabajo</div>
+          <div class="list">
+            <div class="row"><div class="row-ico brand"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div><div class="grow"><div class="t">Archivos del proyecto</div><div class="d">Abre en Archivos, limitado a este proyecto</div></div><div class="chev">›</div></div>
+            <div class="row"><div class="row-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="grow"><div class="t">Usar en este chat</div><div class="d">El agente trabaja dentro del proyecto</div></div><div class="chev">›</div></div>
+          </div>
+          <div class="sect-lbl">Gestión</div>
+          <div class="list">
+            <div class="row"><div class="row-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></div><div class="grow"><div class="t">Editar</div><div class="d">Nombre, instrucciones y estructura</div></div><div class="chev">›</div></div>
+            <div class="row"><div class="row-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></div><div class="grow"><div class="t">Duplicar</div><div class="d">Copia el proyecto y sus ajustes</div></div><div class="chev">›</div></div>
+            <div class="row"><div class="row-ico" style="color:#D9534F"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></div><div class="grow"><div class="t" style="color:#D9534F">Eliminar proyecto</div><div class="d">Requiere confirmación</div></div><div class="chev">›</div></div>
+          </div>
+        </div>
+      </div><div class="sbar"></div></div>
+  </div>
+
+  <div class="cell"><div class="cap"><span class="n">3.3</span> Importar desde Git</div>
+    <div class="phone"><div class="pt"><span>9:41</span><span class="dots">▪▪▪ ▮</span></div>
+      <div class="scr">
+        <div class="topbar">
+          <div class="iconbtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg></div>
+          <div class="ttl">Importar desde Git</div>
+          <div class="spacer"></div>
+        </div>
+        <div style="padding:8px 14px">
+          <div class="hero" style="padding:15px">
+            <div class="kick">Clonar repositorio</div>
+            <h3 style="font-size:19px">Trae tu trabajo existente</h3>
+            <p>El agente clona el repositorio y lo convierte en un proyecto con archivos, instrucciones y estructura propias.</p>
+          </div>
+          <div class="sect-lbl">Repositorio</div>
+          <div class="field" style="display:block">
+            <div class="flabel">URL del repositorio</div>
+            <div class="fval" style="margin-top:5px; font-family:var(--mono); font-size:10.5px">https://github.com/equipo/ventas.git</div>
+          </div>
+          <div class="field" style="display:block; margin-top:8px">
+            <div class="flabel">Token de acceso (opcional)</div>
+            <div class="fval" style="margin-top:5px; letter-spacing:3px">••••••••••••••••</div>
+          </div>
+          <div class="btn pri" style="margin-top:16px">Clonar y crear proyecto</div>
+          <div class="btn ghost" style="margin-top:9px">Cancelar</div>
+        </div>
+      </div><div class="sbar"></div></div>
+  </div>
+
+</div></div>
+
+<div class="footnote">
+  <b>8 pantallas · 1 módulo · light + dark.</b> Campos y acciones 100% alineados con el esquema real del servidor (<code>BasicProjectData</code>, <code>FileStructureInjectionSettings</code>, <code>GitStatusData</code> en <code>helpers/projects.py</code>; acciones <code>list/create/clone/update/delete/activate/deactivate</code> en <code>api/projects.py</code>). Nada inventado: lo que no existe en el agente no aparece aquí.<br>
+  <b>Referencia única antes de codificar:</b> aprueba o corrige aquí y luego replico exacto en Expo.
+</div>
+
+<script>
+  function applyLogos(t){
+    var white='assets/yachaq-logo-white.png', ink='assets/yachaq-logo-ink.png';
+    document.querySelectorAll('img.logo').forEach(function(el){
+      var onBrand = el.closest('.hero.brand, .glyph.brand, .btn.dark, .bubble.me, .composer .send');
+      el.src = (t==='dark' || onBrand) ? white : ink;
+    });
+  }
+  function setTheme(t){
+    document.documentElement.dataset.theme = t;
+    document.getElementById('btnDark').classList.toggle('on', t==='dark');
+    document.getElementById('btnLight').classList.toggle('on', t==='light');
+    applyLogos(t);
+  }
+  setTheme('dark');
+</script>
+</body>
+</html>

@@ -55,12 +55,24 @@ export function localizeApiFailure(failure: ApiFailure, locale: Locale): string 
 }
 
 /** Extract the `{ ok: false, error: { code, message } }` envelope. */
-export function failureFromPayload(value: unknown, status: number): ApiFailure | null {
+export function failureFromPayload(
+  value: unknown,
+  status: number,
+  rawText = '',
+): ApiFailure | null {
   const body = parseApiErrorBody(value);
   if (body === null) {
-    return status >= 400
-      ? apiFailure(status >= 500 ? 'server_error' : 'bad_request', `HTTP ${status}`, status)
-      : null;
+    if (status < 400) return null;
+    // Non-envelope error body (e.g. a 500 traceback as text): keep the server's
+    // real text as the log/detail line, bounded and whitespace-normalized. The
+    // UI headline stays localized (`localizeApiFailure`); this detail is only
+    // the sanctioned small secondary line (`describeApiFailure`).
+    const detail = rawText.replace(/\s+/g, ' ').trim().slice(0, 400);
+    return apiFailure(
+      status >= 500 ? 'server_error' : 'bad_request',
+      detail === '' ? `HTTP ${status}` : detail,
+      status,
+    );
   }
   return apiFailure(body.error.code, body.error.message, status);
 }

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 
 import type { DevicePublicKeyJwk } from '../../modules/yachaq-device-keys';
+import { isAppLocked, resetAppLock } from '@/auth/app-lock';
 import { deleteDeviceKey } from '@/auth/device-keys';
 import {
   clearSession,
@@ -10,7 +11,7 @@ import {
 } from '@/auth/token-store';
 import { clearTrustedServerCert, pinServerCert } from '@/auth/trust';
 
-export type SessionStatus = 'unknown' | 'unpaired' | 'paired';
+export type SessionStatus = 'unknown' | 'unpaired' | 'paired' | 'locked';
 
 export interface CommitPairingParams {
   serverUrl: string;
@@ -31,11 +32,13 @@ interface SessionState {
   serverCertSha256: string | null;
   publicKey: DevicePublicKeyJwk | null;
   hydrate: () => Promise<void>;
+  /** Re-prompt the app lock and re-hydrate (used by the "Unlock" action). */
+  unlock: () => Promise<void>;
   commitPairing: (params: CommitPairingParams) => Promise<void>;
   signOut: () => Promise<void>;
 }
 
-export const useSessionStore = create<SessionState>((set) => ({
+export const useSessionStore = create<SessionState>((set, get) => ({
   status: 'unknown',
   serverUrl: null,
   deviceId: null,
@@ -46,7 +49,9 @@ export const useSessionStore = create<SessionState>((set) => ({
   hydrate: async () => {
     const session = await loadSession();
     if (session === null) {
-      set({ status: 'unpaired' });
+      // Distinguish a locked device (paired, but the prompt was refused) from a
+      // genuinely unpaired one, so the UI never claims "not paired" falsely.
+      set({ status: isAppLocked() ? 'locked' : 'unpaired' });
       return;
     }
     set({
@@ -57,6 +62,11 @@ export const useSessionStore = create<SessionState>((set) => ({
       serverCertSha256: session.serverCertSha256,
       publicKey: session.publicKey,
     });
+  },
+
+  unlock: async () => {
+    resetAppLock();
+    await get().hydrate();
   },
 
   commitPairing: async (params) => {

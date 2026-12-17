@@ -1,0 +1,80 @@
+import { useState } from 'react';
+import { View } from 'react-native';
+import { router } from 'expo-router';
+
+import { useT } from '@/i18n';
+import { useSessionStore } from '@/state/session-store';
+import { useTheme } from '@/theme';
+import { Amauta, Button, Screen, YachaqText } from '@/ui';
+
+/**
+ * Locked state — the paired device is unlocked with one biometric / device
+ * credential prompt per app open (see `auth/app-lock.ts`). Shown instead of the
+ * pairing screen when the session exists but the prompt was refused, so the UI
+ * never falsely claims "not paired".
+ */
+export function LockScreen() {
+  const theme = useTheme();
+  const t = useT();
+  const unlock = useSessionStore((s) => s.unlock);
+  const [error, setError] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  return (
+    <Screen>
+      <View
+        style={{
+          flex: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          paddingHorizontal: theme.space.gutter,
+          gap: theme.rem * 1.1,
+        }}
+      >
+        <Amauta size={theme.rem * 4} />
+        <YachaqText role="eyebrow" tracking={0.24} muted>
+          {t('lock.eyebrow')}
+        </YachaqText>
+        <YachaqText
+          role="display"
+          style={{ fontSize: theme.rem * 2.1, textAlign: 'center' }}
+        >
+          {t('lock.title')}
+        </YachaqText>
+        <YachaqText
+          role="body"
+          muted
+          style={{ textAlign: 'center', maxWidth: theme.rem * 19, lineHeight: theme.rem * 1.5 }}
+        >
+          {t('lock.body')}
+        </YachaqText>
+
+        {error ? (
+          <YachaqText role="body" accent style={{ textAlign: 'center' }}>
+            {t('lock.denied')}
+          </YachaqText>
+        ) : null}
+
+        <View style={{ alignSelf: 'stretch', marginTop: theme.rem * 0.6 }}>
+          <Button
+            label={t('lock.cta')}
+            variant="primary"
+            disabled={busy}
+            onPress={async () => {
+              setBusy(true);
+              setError(false);
+              await unlock();
+              if (useSessionStore.getState().status === 'paired') {
+                router.replace('/chat');
+                return;
+              }
+              // Still locked → surface a retry message.
+              setError(true);
+              setBusy(false);
+            }}
+          />
+        </View>
+      </View>
+    </Screen>
+  );
+}

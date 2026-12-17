@@ -121,7 +121,8 @@ async function request<T>(
     return { ok: false, failure: apiFailure('network_error', describeError(error)) };
   }
 
-  const payload = await readJson(response);
+  const rawText = await response.text().catch(() => '');
+  const payload = parseJsonText(rawText);
 
   if (response.status === 401 && auth === 'session' && !isRetry) {
     const refreshed = await refreshSession();
@@ -133,7 +134,7 @@ async function request<T>(
 
   if (!response.ok) {
     const failure =
-      failureFromPayload(payload, response.status) ??
+      failureFromPayload(payload, response.status, rawText) ??
       apiFailure('server_error', `HTTP ${response.status}`, response.status);
     logFailure(failure);
     return { ok: false, failure };
@@ -248,8 +249,7 @@ export function pairExchange(
 
 /* -------------------------------------------------------------------- helpers */
 
-async function readJson(response: Response): Promise<unknown> {
-  const text = await response.text().catch(() => '');
+function parseJsonText(text: string): unknown {
   if (text === '') return null;
   try {
     return JSON.parse(text) as unknown;

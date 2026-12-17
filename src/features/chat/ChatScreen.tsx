@@ -10,31 +10,87 @@ import {
   View,
   type ScrollViewInstance,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { AgentLogItem, LogItemType } from '@/api/chat';
 import { connectAgentSocket, requestState } from '@/api/socket';
 import { describeApiFailure, localizeApiFailure } from '@/api/errors';
 import { useT, useLocaleStore } from '@/i18n';
-import { useChatStore } from '@/state/chat-store';
+import { useChatStore, type PendingMessage } from '@/state/chat-store';
+import { humanConversationName } from '@/state/conversations-store';
 import { useSessionStore } from '@/state/session-store';
 import { useUiPreferencesStore, type DetailLevel } from '@/state/ui-preferences-store';
 import { useTheme } from '@/theme';
 import { rem } from '@/theme/tokens';
-import { Button, Icon, IconBtn, Markdown, Screen, YachaqText } from '@/ui';
-import type { IconName } from '@/ui';
+import {
+  Amauta,
+  Button,
+  Card,
+  Icon,
+  IconBtn,
+  Screen,
+  SettingsChoice,
+  SettingsGroup,
+  SettingsToggleRow,
+  YachaqText,
+} from '@/ui';
+import {
+  AttachmentsMenu,
+  AttachmentTray,
+  type PendingAttachment,
+} from './attachments';
+import { useHistoryPreviews } from './historyPreviews';
+import {
+  attachmentFromPending,
+  attachmentsFromItem,
+  ImageViewer,
+  MessageMedia,
+  type MessageAttachment,
+} from './media';
+import { useVoiceDictation, VoiceDictationBar } from './VoiceDictation';
 
 /**
  * Chat tab — the live conversation with the connected agent. Every message is a
  * real `AgentLogItem` from the agent's own log (`/api/poll` / `state_push`);
- * nothing here is mocked or optimistic. Rendering follows the agent's web-UI
- * semantics: the human turn and the agent's prose are bubbles; the thinking +
- * tool work is grouped into a collapsible "work" card whose visibility is
- * governed by the shared `ui_preferences.detail` level (Ninguno → Completo).
- * Replies render as real Markdown; the title is the context's human-readable
- * name. Chat lifecycle (new / switch / reset / delete) hits the real endpoints.
+ * nothing here is mocked or optimistic. Rendering follows mainstream AI-chat
+ * semantics by default (SIMPLE MODE): just the human turn and the agent's real
+ * prose as bubbles. The thinking + tool work — the collapsible "work" card with
+ * steps and real tool args — is hidden until the user opts in via
+ * "Mostrar trabajo del agente" (`ui_preferences.detail` ≠ 'no') and is then
+ * governed by the shared detail level (Resumen → Completo). Replies render as
+ * real Markdown; the title is the context's human-readable name. The composer's
+ * mic does real turn-based dictation (WAV → the agent's Whisper plugin → the
+ * draft input). Chat lifecycle (new / switch / reset / delete) hits the real
+ * endpoints.
  */
 
 const POLL_INTERVAL_MS = 2500;
+
+/** Human Spanish labels for the raw log-type tokens (`item.type`). */
+const LOG_TYPE_LABELS: Record<LogItemType, string> = {
+  agent: 'Razonamiento',
+  browser: 'Explorador',
+  code_exe: 'Ejecución de código',
+  subagent: 'Subagente',
+  error: 'Error',
+  hint: 'Sugerencia',
+  info: 'Información',
+  progress: 'Progreso',
+  response: 'Respuesta',
+  tool: 'Herramienta',
+  mcp: 'Herramienta externa',
+  input: 'Entrada',
+  user: 'Mensaje',
+  util: 'Utilidad',
+  warning: 'Aviso',
+};
+
+/** Human Spanish labels for the real tool-argument keys (`item.kvps`). */
+const KVPS_LABELS: Record<string, string> = {
+  tool_name: 'Herramienta',
+  tool_args: 'Argumentos',
+  args: 'Argumentos',
+};
 
 /** Log types that form the agent's "work" (thinking + tool) group. */
 const PROCESS_TYPES: ReadonlySet<LogItemType> = new Set<LogItemType>([
@@ -51,22 +107,6 @@ const PROCESS_TYPES: ReadonlySet<LogItemType> = new Set<LogItemType>([
   'input',
   'response',
 ]);
-
-function stepIcon(type: LogItemType): IconName {
-  switch (type) {
-    case 'code_exe':
-    case 'browser':
-      return 'terminal';
-    case 'tool':
-      return 'edit';
-    case 'mcp':
-      return 'models';
-    case 'subagent':
-      return 'agent';
-    default:
-      return 'info';
-  }
-}
 
 type Block =
   | { kind: 'user'; item: AgentLogItem }
@@ -114,70 +154,186 @@ function deriveBlocks(messages: AgentLogItem[], showUtility: boolean): Block[] {
   return blocks;
 }
 
-/** Round-square initial avatar (flat, per the design system). */
-function Avatar({ label, brand }: { label: string; brand: boolean }) {
+/** AI avatar — the amauta mark on a tile (mock `.av.ai`). */
+function AiAvatar() {
   const theme = useTheme();
   return (
     <View
       style={{
-        width: 30,
-        height: 30,
+        width: 28,
+        height: 28,
         borderRadius: 9,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: brand ? theme.colors.background : theme.colors.chip,
+        overflow: 'hidden',
+        backgroundColor: theme.colors.card,
         borderWidth: 1,
         borderColor: theme.colors.border,
       }}
     >
-      <YachaqText role="pill" size={rem * 0.62} color={theme.colors.brand}>
-        {label}
+      <Amauta size={20} />
+    </View>
+  );
+}
+
+/** Human avatar — brand fill with the "TÚ" mark (mock `.av.me`). */
+function UserAvatar() {
+  const theme = useTheme();
+  return (
+    <View
+      style={{
+        width: 28,
+        height: 28,
+        borderRadius: 9,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: theme.colors.brand,
+      }}
+    >
+      <YachaqText role="pill" size={rem * 0.62} color={theme.colors.onUser}>
+        TÚ
       </YachaqText>
     </View>
   );
 }
 
-function UserBubble({ item }: { item: AgentLogItem }) {
+/** Optimistic bubble for a real payload in flight (see `chat-store` docs). */
+function PendingBubble({
+  pending,
+  onOpenImage,
+  onRetry,
+}: {
+  pending: PendingMessage;
+  onOpenImage: (attachment: MessageAttachment) => void;
+  onRetry: (key: string) => void;
+}) {
   const theme = useTheme();
+  const t = useT();
+  const locale = useLocaleStore((state) => state.locale);
+  const attachments = pending.attachments.map(attachmentFromPending);
+
   return (
-    <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: rem * 0.6, marginTop: rem * 0.9 }}>
+    <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: rem * 0.65, marginTop: rem * 0.9 }}>
       <View
         style={{
           maxWidth: '82%',
           backgroundColor: theme.colors.brand,
           borderColor: theme.colors.brand,
           borderWidth: 1,
-          borderRadius: 18,
-          borderBottomRightRadius: 6,
-          paddingHorizontal: rem * 0.95,
-          paddingVertical: rem * 0.7,
+          borderRadius: 15,
+          borderBottomRightRadius: 5,
+          paddingHorizontal: rem * 0.88,
+          paddingVertical: rem * 0.73,
+          gap: rem * 0.45,
         }}
       >
-        <Markdown content={item.content} color={theme.colors.onUser} size={rem * 0.92} />
+        <MessageMedia
+          attachments={attachments}
+          text={pending.text}
+          tone="user"
+          transcribePhase={pending.voice?.status === 'running' ? pending.voice.phase : null}
+          onOpenImage={onOpenImage}
+        />
+
+        {/* Honest send lifecycle: real progress text, real failure + retry. */}
+        {pending.sendState === 'sending' ? (
+          <YachaqText role="code" size={rem * 0.66} color={theme.colors.onUser}>
+            {t('chat.sending')}
+          </YachaqText>
+        ) : null}
+        {pending.sendState === 'failed' && pending.error !== null ? (
+          <View style={{ gap: rem * 0.25 }}>
+            <YachaqText role="body" size={rem * 0.78} color={theme.colors.onUser}>
+              {localizeApiFailure(pending.error, locale)}
+            </YachaqText>
+            <YachaqText role="code" size={rem * 0.64} color={theme.colors.onUser}>
+              {describeApiFailure(pending.error)}
+            </YachaqText>
+            <Pressable
+              onPress={() => onRetry(pending.key)}
+              accessibilityRole="button"
+              accessibilityLabel={t('common.retry')}
+              hitSlop={8}
+              style={{ minHeight: 36, justifyContent: 'center' }}
+            >
+              <YachaqText role="body" weight={700} size={rem * 0.82} color={theme.colors.onUser}>
+                {t('common.retry')}
+              </YachaqText>
+            </Pressable>
+          </View>
+        ) : null}
       </View>
-      <Avatar label="TÚ" brand={false} />
+      <UserAvatar />
     </View>
   );
 }
 
-function AgentBubble({ item }: { item: AgentLogItem }) {
+function UserBubble({
+  item,
+  onOpenImage,
+}: {
+  item: AgentLogItem;
+  onOpenImage: (attachment: MessageAttachment) => void;
+}) {
   const theme = useTheme();
+  const attachments = attachmentsFromItem(item);
+  if (attachments.length === 0 && item.content === '') return null;
   return (
-    <View style={{ flexDirection: 'row', gap: rem * 0.6, marginTop: rem * 0.9 }}>
-      <Avatar label="YZ" brand />
+    <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: rem * 0.65, marginTop: rem * 0.9 }}>
+      <View
+        style={{
+          maxWidth: '82%',
+          backgroundColor: theme.colors.brand,
+          borderColor: theme.colors.brand,
+          borderWidth: 1,
+          borderRadius: 15,
+          borderBottomRightRadius: 5,
+          paddingHorizontal: rem * 0.88,
+          paddingVertical: rem * 0.73,
+        }}
+      >
+        <MessageMedia
+          attachments={attachments}
+          text={item.content}
+          tone="user"
+          onOpenImage={onOpenImage}
+        />
+      </View>
+      <UserAvatar />
+    </View>
+  );
+}
+
+function AgentBubble({
+  item,
+  onOpenImage,
+}: {
+  item: AgentLogItem;
+  onOpenImage: (attachment: MessageAttachment) => void;
+}) {
+  const theme = useTheme();
+  const attachments = attachmentsFromItem(item);
+  return (
+    <View style={{ flexDirection: 'row', gap: rem * 0.65, marginTop: rem * 0.9 }}>
+      <AiAvatar />
       <View
         style={{
           maxWidth: '84%',
           backgroundColor: theme.colors.messageBg,
           borderWidth: 1,
           borderColor: theme.colors.border,
-          borderRadius: 18,
-          borderBottomLeftRadius: 6,
-          paddingHorizontal: rem * 0.95,
-          paddingVertical: rem * 0.7,
+          borderRadius: 15,
+          borderBottomLeftRadius: 5,
+          paddingHorizontal: rem * 0.88,
+          paddingVertical: rem * 0.73,
         }}
       >
-        {item.content !== '' ? <Markdown content={item.content} size={rem * 0.92} /> : null}
+        <MessageMedia
+          attachments={attachments}
+          text={item.content}
+          tone="agent"
+          onOpenImage={onOpenImage}
+        />
       </View>
     </View>
   );
@@ -190,66 +346,93 @@ function StepDetail({ item, showArgs }: { item: AgentLogItem; showArgs: boolean 
     showArgs && item.kvps !== null
       ? Object.entries(item.kvps)
           .filter(([key]) => key === 'tool_name' || key === 'tool_args' || key === 'args')
-          .map(([key, value]) => `${key}: ${String(value)}`)
+          .map(([key, value]) => `${KVPS_LABELS[key] ?? key}: ${String(value)}`)
           .join('\n')
       : '';
   const body = [args, item.content].filter((text) => text !== '').join('\n');
 
   return (
-    <Pressable onPress={() => setOpen((value) => !value)} style={{ marginTop: rem * 0.4 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: rem * 0.5 }}>
-        <Icon name={stepIcon(item.type)} size={13} color={theme.colors.muted} />
-        <YachaqText role="code" muted size={rem * 0.68} numberOfLines={1} style={{ flex: 1 }}>
-          {item.heading || item.type}
+    <Pressable
+      onPress={() => setOpen((value) => !value)}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        gap: rem * 0.55,
+        paddingHorizontal: rem * 0.85,
+        paddingVertical: rem * 0.58,
+        borderTopWidth: 1,
+        borderTopColor: theme.colors.border,
+      }}
+    >
+      <View
+        style={{
+          width: 6,
+          height: 6,
+          borderRadius: 3,
+          backgroundColor: theme.colors.brand,
+          marginTop: rem * 0.38,
+          flexShrink: 0,
+        }}
+      />
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <YachaqText role="body" weight={600} muted size={rem * 0.78} numberOfLines={open ? undefined : 1}>
+          {item.heading || LOG_TYPE_LABELS[item.type] || item.type}
         </YachaqText>
-        <Icon name="chevron" size={14} color={theme.colors.muted} />
+        {open && body !== '' ? (
+          <YachaqText role="code" muted size={rem * 0.68} style={{ marginTop: rem * 0.3 }}>
+            {body}
+          </YachaqText>
+        ) : null}
       </View>
-      {open && body !== '' ? (
-        <YachaqText role="code" muted size={rem * 0.68} style={{ marginTop: rem * 0.35 }}>
-          {body}
-        </YachaqText>
-      ) : null}
+      <Icon name="chevron" size={13} color={theme.colors.subtle} />
     </Pressable>
   );
 }
 
-/** The grouped agent "work" card — collapsible, governed by the detail level. */
+/** The grouped agent "work" card (mock `.tool`) — collapsible, detail-governed. */
 function ProcessCard({ items, detail, showArgs }: { items: AgentLogItem[]; detail: DetailLevel; showArgs: boolean }) {
   const theme = useTheme();
   const [open, setOpen] = useState(detail === 'all');
 
   const visible = items;
-  const summary = `Trabajo del agente · ${items.length} ${items.length === 1 ? 'paso' : 'pasos'}`;
 
   return (
     <View
       style={{
-        marginTop: rem * 0.9,
-        marginLeft: 30 + rem * 0.6,
+        marginTop: rem * 0.85,
         borderWidth: 1,
         borderColor: theme.colors.border,
-        borderRadius: 14,
-        backgroundColor: theme.colors.panel,
+        borderRadius: theme.radius.card,
+        backgroundColor: theme.colors.card,
         overflow: 'hidden',
       }}
     >
       <Pressable
         onPress={() => setOpen((value) => !value)}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: rem * 0.5, paddingHorizontal: rem * 0.7, paddingVertical: rem * 0.55 }}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: rem * 0.5, paddingHorizontal: rem * 0.85, paddingVertical: rem * 0.7 }}
       >
-        <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: theme.colors.strong }} />
-        <YachaqText role="code" muted size={rem * 0.66} style={{ flex: 1 }}>
-          {summary}
+        <Icon name="settings" size={15} color={theme.colors.brand} />
+        <YachaqText role="pill" color={theme.colors.brand}>
+          Trabajo del agente
         </YachaqText>
-        <Icon name="chevron" size={14} color={theme.colors.muted} />
-      </Pressable>
-      {open ? (
-        <View style={{ paddingHorizontal: rem * 0.7, paddingBottom: rem * 0.6, borderTopWidth: 1, borderTopColor: theme.colors.border }}>
-          {visible.map((item) => (
-            <StepDetail key={item.no} item={item} showArgs={showArgs} />
-          ))}
+        <View
+          style={{
+            marginLeft: 'auto',
+            backgroundColor: theme.colors.chip,
+            borderRadius: 999,
+            paddingHorizontal: rem * 0.5,
+            paddingVertical: rem * 0.12,
+          }}
+        >
+          <YachaqText role="pill" size={rem * 0.58} color={theme.colors.brand}>
+            {`${items.length} ${items.length === 1 ? 'paso' : 'pasos'}`}
+          </YachaqText>
         </View>
-      ) : null}
+        <Icon name="chevron" size={14} color={theme.colors.subtle} />
+      </Pressable>
+      {open
+        ? visible.map((item) => <StepDetail key={item.no} item={item} showArgs={showArgs} />)
+        : null}
     </View>
   );
 }
@@ -277,17 +460,20 @@ function ChatsSheet({
 }) {
   const theme = useTheme();
   const t = useT();
+  const insets = useSafeAreaInsets();
   const contexts = useChatStore((state) => state.contexts);
   const contextId = useChatStore((state) => state.contextId);
   const switchChat = useChatStore((state) => state.switchChat);
   const deleteChat = useChatStore((state) => state.deleteChat);
   const resetChat = useChatStore((state) => state.resetChat);
   const startNewChat = useChatStore((state) => state.startNewChat);
+  // Real last-message previews (human text + media indicators) per conversation.
+  const previews = useHistoryPreviews(contexts.map((ctx) => ctx.id));
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)' }} onPress={onClose}>
-        <View style={{ marginTop: 'auto', backgroundColor: theme.colors.panel, borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: rem * 1, maxHeight: '80%' }}>
+        <View style={{ marginTop: 'auto', backgroundColor: theme.colors.panel, borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: rem * 1, paddingBottom: Math.max(insets.bottom, rem * 1), maxHeight: '80%' }}>
           <View style={{ alignItems: 'center', marginBottom: rem * 0.8 }}>
             <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: theme.colors.border }} />
           </View>
@@ -302,7 +488,7 @@ function ChatsSheet({
               onClose();
             }}
           />
-          <ScrollView style={{ marginTop: rem * 0.8 }}>
+          <ScrollView style={{ marginTop: rem * 0.8, flexShrink: 1 }}>
             {contexts.map((ctx) => (
               <View
                 key={ctx.id}
@@ -323,8 +509,13 @@ function ChatsSheet({
                   }}
                 >
                   <YachaqText role="body" numberOfLines={1} color={ctx.id === contextId ? theme.colors.brand : theme.colors.text}>
-                    {ctx.name}
+                    {humanConversationName(ctx.name, ctx.id)}
                   </YachaqText>
+                  {(previews[ctx.id]?.preview ?? null) !== null ? (
+                    <YachaqText role="body" muted size={rem * 0.76} numberOfLines={1} style={{ marginTop: 2 }}>
+                      {previews[ctx.id]?.preview ?? ''}
+                    </YachaqText>
+                  ) : null}
                 </Pressable>
                 <IconBtn name="sync" onPress={() => void resetChat(ctx.id)} accessibilityLabel="Reiniciar" />
                 <IconBtn name="close" onPress={() => void deleteChat(ctx.id)} accessibilityLabel="Eliminar" />
@@ -339,23 +530,28 @@ function ChatsSheet({
   );
 }
 
+/**
+ * Chat settings — the mobile-useful subset of the web chat settings, in plain
+ * language: the simple/detailed view ("Mostrar trabajo del agente"), reading
+ * replies aloud, and an "Avanzado" drawer for the technical dials. Every row
+ * keeps its real `useUiPreferencesStore.update` wiring (the `ui_preferences`
+ * merge delta) — nothing is decorative.
+ */
 function PreferencesSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const theme = useTheme();
   const t = useT();
+  const insets = useSafeAreaInsets();
   const preferences = useUiPreferencesStore((state) => state.preferences);
   const update = useUiPreferencesStore((state) => state.update);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
 
-  const levels: { value: DetailLevel; label: string }[] = [
-    { value: 'no', label: 'Ninguno' },
-    { value: 'list', label: 'Resumen' },
-    { value: 'step', label: 'Detalle' },
-    { value: 'all', label: 'Completo' },
-  ];
+  // Simple mode ⇔ `detail === 'no'`: the work card is opt-in.
+  const showAgentWork = preferences.detail !== 'no';
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)' }} onPress={onClose}>
-        <View style={{ marginTop: 'auto', backgroundColor: theme.colors.panel, borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: rem * 1 }}>
+        <View style={{ marginTop: 'auto', backgroundColor: theme.colors.panel, borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: rem * 1, paddingBottom: Math.max(insets.bottom, rem * 1) }}>
           <View style={{ alignItems: 'center', marginBottom: rem * 0.8 }}>
             <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: theme.colors.border }} />
           </View>
@@ -363,63 +559,83 @@ function PreferencesSheet({ visible, onClose }: { visible: boolean; onClose: () 
           <YachaqText role="code" muted size={rem * 0.68} style={{ marginTop: rem * 0.3 }}>
             {t('chat.prefs.subtitle')}
           </YachaqText>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: rem * 0.5, marginTop: rem * 0.8 }}>
-            {levels.map((level) => {
-              const active = preferences.detail === level.value;
-              return (
-                <Pressable
-                  key={level.value}
-                  onPress={() => void update({ detail: level.value })}
-                  style={{
-                    paddingHorizontal: rem * 0.8,
-                    paddingVertical: rem * 0.5,
-                    borderRadius: 999,
-                    borderWidth: 1,
-                    borderColor: active ? theme.colors.brand : theme.colors.border,
-                    backgroundColor: active ? theme.colors.chip : 'transparent',
-                  }}
-                >
-                  <YachaqText role="pill" size={rem * 0.66} color={active ? theme.colors.brand : theme.colors.muted}>
-                    {level.label}
-                  </YachaqText>
-                </Pressable>
-              );
-            })}
-          </View>
 
-          <Toggle label="Mensajes de utilidad" value={preferences.utilityMessages} onChange={(v) => void update({ utilityMessages: v })} />
-          <Toggle label="Argumentos de herramientas" value={preferences.toolArguments} onChange={(v) => void update({ toolArguments: v })} />
-          <Toggle label="Leer respuestas en voz alta" value={preferences.speech} onChange={(v) => void update({ speech: v })} />
+          <ScrollView style={{ marginTop: rem * 0.8, flexShrink: 1 }} showsVerticalScrollIndicator={false}>
+            <SettingsGroup label="Conversación">
+              <SettingsToggleRow
+                title="Mostrar trabajo del agente"
+                subtitle="Ver los pasos, herramientas y argumentos que el agente usó en cada respuesta."
+                value={showAgentWork}
+                onValueChange={(value) => void update({ detail: value ? 'step' : 'no' })}
+              />
+              <SettingsToggleRow
+                last
+                title="Leer respuestas en voz alta"
+                subtitle="El agente lee cada respuesta en voz alta."
+                value={preferences.speech}
+                onValueChange={(value) => void update({ speech: value })}
+              />
+            </SettingsGroup>
 
-          <Button label={t('chat.close')} onPress={onClose} />
+            <Pressable
+              onPress={() => setAdvancedOpen((value) => !value)}
+              accessibilityRole="button"
+              accessibilityLabel="Avanzado"
+              style={{ flexDirection: 'row', alignItems: 'center', gap: rem * 0.5, marginTop: rem * 0.9, paddingVertical: rem * 0.55 }}
+            >
+              <YachaqText role="pill" color={theme.colors.muted} style={{ flex: 1 }}>
+                Avanzado
+              </YachaqText>
+              <View style={{ transform: [{ rotate: advancedOpen ? '90deg' : '0deg' }] }}>
+                <Icon name="chevron" size={15} color={theme.colors.subtle} />
+              </View>
+            </Pressable>
+
+            {advancedOpen ? (
+              <SettingsGroup label="Avanzado" style={{ marginTop: rem * 0.4 }}>
+                {showAgentWork ? (
+                  <View
+                    style={{
+                      paddingHorizontal: theme.space.gutter * 0.9,
+                      paddingVertical: theme.space.gutter * 0.8,
+                      gap: rem * 0.5,
+                      borderBottomWidth: theme.space.hairline,
+                      borderBottomColor: theme.colors.border,
+                    }}
+                  >
+                    <YachaqText role="body" size={rem * 0.96} weight={600}>
+                      Nivel de detalle
+                    </YachaqText>
+                    <SettingsChoice<DetailLevel>
+                      options={[
+                        { value: 'list', label: 'Resumen' },
+                        { value: 'step', label: 'Detalle' },
+                        { value: 'all', label: 'Completo' },
+                      ]}
+                      selected={preferences.detail}
+                      onSelect={(value) => void update({ detail: value })}
+                    />
+                  </View>
+                ) : null}
+                <SettingsToggleRow
+                  title="Mensajes de utilidad"
+                  value={preferences.utilityMessages}
+                  onValueChange={(value) => void update({ utilityMessages: value })}
+                />
+                <SettingsToggleRow
+                  last
+                  title="Argumentos de herramientas"
+                  value={preferences.toolArguments}
+                  onValueChange={(value) => void update({ toolArguments: value })}
+                />
+              </SettingsGroup>
+            ) : null}
+          </ScrollView>
+
+          <Button label={t('chat.close')} onPress={onClose} style={{ marginTop: rem * 0.8 }} />
         </View>
       </Pressable>
     </Modal>
-  );
-}
-
-function Toggle({ label, value, onChange }: { label: string; value: boolean; onChange: (value: boolean) => void }) {
-  const theme = useTheme();
-  return (
-    <Pressable
-      onPress={() => onChange(!value)}
-      style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: rem * 0.7 }}
-    >
-      <YachaqText role="body" style={{ flex: 1 }}>{label}</YachaqText>
-      <View
-        style={{
-          width: 46,
-          height: 28,
-          borderRadius: 14,
-          padding: 3,
-          backgroundColor: value ? theme.colors.brand : theme.colors.border,
-          justifyContent: 'center',
-          alignItems: value ? 'flex-end' : 'flex-start',
-        }}
-      >
-        <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: theme.colors.onUser }} />
-      </View>
-    </Pressable>
   );
 }
 
@@ -431,6 +647,7 @@ export function ChatScreen() {
   const serverUrl = useSessionStore((state) => state.serverUrl);
 
   const messages = useChatStore((state) => state.messages);
+  const pendingMessages = useChatStore((state) => state.pendingMessages);
   const contexts = useChatStore((state) => state.contexts);
   const contextId = useChatStore((state) => state.contextId);
   const paused = useChatStore((state) => state.paused);
@@ -440,23 +657,43 @@ export function ChatScreen() {
   const modelNotConfigured = useChatStore((state) => state.modelNotConfigured);
   const sync = useChatStore((state) => state.sync);
   const send = useChatStore((state) => state.send);
+  const retrySend = useChatStore((state) => state.retrySend);
 
   const preferences = useUiPreferencesStore((state) => state.preferences);
 
   const [draft, setDraft] = useState('');
   const [chatsOpen, setChatsOpen] = useState(false);
   const [prefsOpen, setPrefsOpen] = useState(false);
+  const [attachOpen, setAttachOpen] = useState(false);
+  const [pending, setPending] = useState<PendingAttachment[]>([]);
+  const [attachError, setAttachError] = useState<string | null>(null);
+  // Full-screen image viewer (in-screen Modal) — real attachment or closed.
+  const [viewerAttachment, setViewerAttachment] = useState<MessageAttachment | null>(null);
   const scrollRef = useRef<ScrollViewInstance>(null);
 
-  const title = useMemo(
-    () => contexts.find((ctx) => ctx.id === contextId)?.name ?? t('chat.empty.title'),
-    [contexts, contextId, t],
-  );
+  // Bottom safe area (Android nav bar / iOS home indicator) — the composer and
+  // the sheets must clear it; the screen scaffold deliberately doesn't.
+  const insets = useSafeAreaInsets();
+
+  // Real turn-based voice dictation: WAV → agent's Whisper → draft.
+  const dictation = useVoiceDictation({
+    ctxid: contextId,
+    onTranscript: (text) => setDraft((prev) => (prev.trim() === '' ? text : `${prev.trim()} ${text}`)),
+  });
+
+  const title = useMemo(() => {
+    const ctx = contexts.find((entry) => entry.id === contextId);
+    return ctx === undefined ? t('chat.empty.title') : humanConversationName(ctx.name, ctx.id);
+  }, [contexts, contextId, t]);
 
   const blocks = useMemo(
     () => deriveBlocks(messages, preferences.utilityMessages),
     [messages, preferences.utilityMessages],
   );
+
+  // SIMPLE MODE: the work card / steps / tool args render only when the user
+  // opted in ("Mostrar trabajo del agente" → `detail` ≠ 'no').
+  const showAgentWork = preferences.detail !== 'no';
 
   useFocusEffect(
     useCallback(() => {
@@ -481,17 +718,30 @@ export function ChatScreen() {
 
   const onSend = useCallback(() => {
     const text = draft.trim();
-    if (text === '' || sending) return;
+    const files = pending;
+    if ((text === '' && files.length === 0) || sending) return;
     setDraft('');
-    void send(text);
-  }, [draft, sending, send]);
+    setPending([]);
+    void send(text, files);
+  }, [draft, pending, sending, send]);
+
+  const canSend = !sending && (draft.trim() !== '' || pending.length > 0);
 
   if (sessionStatus !== 'paired') {
     return (
       <Screen>
-        <View style={{ padding: theme.space.gutter, gap: rem * 1.2 }}>
-          <YachaqText role="card">{t('chat.not_paired.title')}</YachaqText>
-          <YachaqText muted>{t('chat.not_paired.lead')}</YachaqText>
+        <View style={{ padding: theme.space.gutter, gap: rem * 1.0 }}>
+          <Card plan style={{ gap: rem * 0.35, padding: rem * 1.25 }}>
+            <YachaqText role="eyebrow" size={8.5} tracking={0.16} accent>
+              {t('chat.eyebrow')}
+            </YachaqText>
+            <YachaqText role="display" size={rem * 1.55}>
+              {t('chat.not_paired.title')}
+            </YachaqText>
+            <YachaqText role="body" muted size={rem * 0.85} style={{ lineHeight: rem * 1.35 }}>
+              {t('chat.not_paired.lead')}
+            </YachaqText>
+          </Card>
           <Button label={t('welcome.cta')} onPress={() => router.push('/pair/welcome')} />
         </View>
       </Screen>
@@ -500,52 +750,75 @@ export function ChatScreen() {
 
   return (
     <Screen scroll={false}>
-      {/* Header: real chat title + live state + lifecycle & preferences actions. */}
+      {/* Header (mock `.topbar`): glyph + real chat title + live state + actions. */}
       <View
         style={{
           flexDirection: 'row',
           alignItems: 'center',
-          gap: rem * 0.6,
-          paddingHorizontal: theme.space.gutter,
-          paddingTop: rem * 0.6,
-          paddingBottom: rem * 0.7,
+          gap: rem * 0.8,
+          paddingHorizontal: rem * 0.95,
+          paddingTop: rem * 0.8,
+          paddingBottom: rem * 0.8,
           borderBottomWidth: 1,
           borderBottomColor: theme.colors.border,
         }}
       >
-        <IconBtn name="menu" onPress={() => setChatsOpen(true)} accessibilityLabel="Conversaciones" />
+        <View
+          style={{
+            width: 34,
+            height: 34,
+            borderRadius: 11,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: theme.colors.card,
+            borderWidth: theme.space.hairline,
+            borderColor: theme.colors.border,
+          }}
+        >
+          <Amauta size={22} />
+        </View>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <YachaqText role="card" size={rem * 1.0} numberOfLines={1}>
+          <YachaqText role="body" weight={700} size={rem * 0.96} numberOfLines={1}>
             {title}
           </YachaqText>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 2 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 1 }}>
             <View
               style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 5,
-                height: 20,
-                paddingHorizontal: 8,
-                borderRadius: 999,
-                backgroundColor: theme.colors.chip,
-                borderWidth: 1,
-                borderColor: theme.colors.border,
+                width: 5,
+                height: 5,
+                borderRadius: 3,
+                backgroundColor: paused ? theme.colors.subtle : theme.colors.brand,
               }}
+            />
+            <YachaqText
+              role="eyebrow"
+              size={8.5}
+              tracking={0.12}
+              color={paused ? theme.colors.subtle : theme.colors.brand}
             >
-              <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: theme.colors.brand }} />
-              <YachaqText role="pill" size={rem * 0.6} color={theme.colors.brand}>
-                {paused ? t('chat.paused') : t('chat.live')}
-              </YachaqText>
-            </View>
+              {paused ? t('chat.paused') : t('chat.live')}
+            </YachaqText>
           </View>
         </View>
-        <IconBtn name="settings" onPress={() => setPrefsOpen(true)} accessibilityLabel={t('chat.prefs.title')} />
+        <IconBtn
+          name="menu"
+          onPress={() => setChatsOpen(true)}
+          accessibilityLabel="Conversaciones"
+          style={{ width: 36, height: 36, borderRadius: theme.radius.card }}
+        />
+        <IconBtn
+          name="settings"
+          onPress={() => setPrefsOpen(true)}
+          accessibilityLabel={t('chat.prefs.title')}
+          style={{ width: 36, height: 36, borderRadius: theme.radius.card }}
+        />
       </View>
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
           ref={scrollRef}
-          contentContainerStyle={{ paddingHorizontal: theme.space.gutter, paddingTop: rem * 0.6, paddingBottom: rem * 1.2 }}
+          style={{ flex: 1 }}
+          contentContainerStyle={{ paddingHorizontal: rem * 0.9, paddingTop: rem * 0.9, paddingBottom: Math.max(insets.bottom, rem * 1.2) }}
         >
           {status === 'loading' && messages.length === 0 ? (
             <YachaqText role="code" muted style={{ textAlign: 'center', marginTop: rem * 2 }}>
@@ -568,7 +841,7 @@ export function ChatScreen() {
             </View>
           ) : null}
 
-          {blocks.length === 0 && status === 'ready' ? (
+          {blocks.length === 0 && pendingMessages.length === 0 && status === 'ready' ? (
             <View style={{ alignItems: 'center', gap: rem * 0.6, marginTop: rem * 3 }}>
               <YachaqText role="card" style={{ textAlign: 'center' }}>{title}</YachaqText>
               <YachaqText muted style={{ textAlign: 'center', maxWidth: rem * 18 }}>{t('chat.empty.body')}</YachaqText>
@@ -578,18 +851,28 @@ export function ChatScreen() {
               const key = `blk-${index}-${block.kind}`;
               switch (block.kind) {
                 case 'user':
-                  return <UserBubble key={key} item={block.item} />;
+                  return <UserBubble key={key} item={block.item} onOpenImage={setViewerAttachment} />;
                 case 'agent':
-                  return <AgentBubble key={key} item={block.item} />;
+                  return <AgentBubble key={key} item={block.item} onOpenImage={setViewerAttachment} />;
                 case 'process':
-                  return preferences.detail === 'no' ? null : (
+                  return showAgentWork ? (
                     <ProcessCard key={`${key}-${preferences.detail}`} items={block.items} detail={preferences.detail} showArgs={preferences.toolArguments} />
-                  );
+                  ) : null;
                 default:
                   return <NoteRow key={key} item={block.item} />;
               }
             })
           )}
+
+          {/* Real payloads in flight: the exact bytes/text being sent. */}
+          {pendingMessages.map((item) => (
+            <PendingBubble
+              key={item.key}
+              pending={item}
+              onOpenImage={setViewerAttachment}
+              onRetry={(key) => void retrySend(key)}
+            />
+          ))}
 
           {sending ? (
             <YachaqText role="code" muted style={{ textAlign: 'center', marginTop: rem * 0.5 }}>
@@ -598,65 +881,126 @@ export function ChatScreen() {
           ) : null}
         </ScrollView>
 
-        {/* Composer */}
+        {/* Staged attachments (real files/photos/screenshots/voice notes). */}
+        {pending.length > 0 ? (
+          <AttachmentTray
+            attachments={pending}
+            onRemove={(attachment) =>
+              setPending((prev) => prev.filter((item) => item.id !== attachment.id))
+            }
+            style={{ paddingHorizontal: rem * 0.8, paddingTop: rem * 0.6 }}
+          />
+        ) : null}
+        {attachError !== null ? (
+          <View style={{ paddingHorizontal: rem * 0.8, paddingTop: rem * 0.4, gap: 2 }}>
+            {/* Human headline; the real underlying error is kept as the small
+                secondary detail instead of being shown raw as the headline. */}
+            <YachaqText role="body" accent>
+              No se pudo adjuntar el archivo.
+            </YachaqText>
+            <YachaqText role="code" muted size={rem * 0.7}>
+              {attachError}
+            </YachaqText>
+          </View>
+        ) : null}
+
+        {/* Composer (mock `.composer`): round add, pill input, round mic, round brand send.
+            paddingBottom clears the Android nav bar / iOS home indicator. */}
         <View
           style={{
-            flexDirection: 'row',
-            alignItems: 'flex-end',
+            flexDirection: 'column',
+            alignItems: 'stretch',
             gap: rem * 0.55,
-            paddingHorizontal: theme.space.gutter,
-            paddingTop: rem * 0.6,
-            paddingBottom: rem * 0.8,
+            paddingHorizontal: rem * 0.8,
+            paddingTop: rem * 0.8,
+            paddingBottom: Math.max(insets.bottom, rem * 0.95),
             borderTopWidth: 1,
             borderTopColor: theme.colors.border,
           }}
         >
-          <IconBtn name="add" onPress={() => setChatsOpen(true)} accessibilityLabel={t('chat.new')} />
-          <View
-            style={{
-              flex: 1,
-              flexDirection: 'row',
-              alignItems: 'center',
-              backgroundColor: theme.colors.input,
-              borderWidth: 1,
-              borderColor: theme.colors.border,
-              borderRadius: 999,
-              paddingHorizontal: rem * 0.9,
-              minHeight: 44,
-            }}
-          >
-            <TextInput
-              value={draft}
-              onChangeText={setDraft}
-              placeholder={t('chat.composer.placeholder')}
-              placeholderTextColor={theme.colors.muted}
-              multiline
-              style={{ flex: 1, color: theme.colors.text, fontSize: rem * 0.92, paddingVertical: rem * 0.55, maxHeight: 120 }}
-            />
+          <VoiceDictationBar dictation={dictation} />
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: rem * 0.55 }}>
+            <IconBtn name="add" onPress={() => setAttachOpen(true)} accessibilityLabel={t('attach.add')} />
+            <View
+              style={{
+                flex: 1,
+                flexDirection: 'row',
+                alignItems: 'center',
+                backgroundColor: theme.colors.input,
+                borderWidth: 1,
+                borderColor: theme.colors.border,
+                borderRadius: 20,
+                paddingHorizontal: rem * 1.03,
+                minHeight: 42,
+              }}
+            >
+              <TextInput
+                value={draft}
+                onChangeText={setDraft}
+                placeholder={t('chat.composer.placeholder')}
+                placeholderTextColor={theme.colors.muted}
+                multiline
+                style={{ flex: 1, color: theme.colors.text, fontSize: rem * 0.88, paddingVertical: rem * 0.55, maxHeight: 120 }}
+              />
+            </View>
+            {/* Real voice dictation: tap → record → tap → Whisper → draft. */}
+            <Pressable
+              onPress={() => void dictation.toggle()}
+              disabled={dictation.status === 'transcribing'}
+              accessibilityRole="button"
+              accessibilityLabel="Dictar por voz"
+              style={{
+                width: 38,
+                height: 38,
+                borderRadius: 19,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: dictation.status === 'recording' ? theme.colors.brand : theme.colors.card,
+                borderWidth: 1,
+                borderColor: theme.colors.border,
+                opacity: dictation.status === 'transcribing' ? 0.6 : 1,
+              }}
+            >
+              <Icon
+                name="speech"
+                size={18}
+                color={dictation.status === 'recording' ? theme.colors.onBrand : theme.colors.text}
+              />
+            </Pressable>
+            <Pressable
+              onPress={onSend}
+              disabled={!canSend}
+              accessibilityRole="button"
+              accessibilityLabel={t('chat.sending')}
+              style={{
+                width: 38,
+                height: 38,
+                borderRadius: 19,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: !canSend ? theme.colors.input : theme.colors.brand,
+                borderWidth: 1,
+                borderColor: theme.colors.border,
+              }}
+            >
+              <Icon name="send" size={18} color={!canSend ? theme.colors.muted : theme.colors.onBrand} />
+            </Pressable>
           </View>
-          <Pressable
-            onPress={onSend}
-            disabled={draft.trim() === '' || sending}
-            accessibilityRole="button"
-            accessibilityLabel={t('chat.sending')}
-            style={{
-              width: 44,
-              height: 44,
-              borderRadius: 22,
-              alignItems: 'center',
-              justifyContent: 'center',
-              backgroundColor: draft.trim() === '' || sending ? theme.colors.input : theme.colors.brand,
-              borderWidth: 1,
-              borderColor: theme.colors.border,
-            }}
-          >
-            <Icon name="send" size={20} color={draft.trim() === '' || sending ? theme.colors.muted : theme.colors.onBrand} />
-          </Pressable>
         </View>
       </KeyboardAvoidingView>
 
       <ChatsSheet visible={chatsOpen} onClose={() => setChatsOpen(false)} />
       <PreferencesSheet visible={prefsOpen} onClose={() => setPrefsOpen(false)} />
+      <ImageViewer attachment={viewerAttachment} onClose={() => setViewerAttachment(null)} />
+      <AttachmentsMenu
+        visible={attachOpen}
+        onClose={() => setAttachOpen(false)}
+        onAttach={(attachment) => {
+          setAttachError(null);
+          setPending((prev) => [...prev, attachment]);
+        }}
+        onError={(error) => setAttachError(error.message)}
+      />
     </Screen>
   );
 }

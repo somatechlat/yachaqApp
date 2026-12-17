@@ -29,7 +29,7 @@ export class NotPairedError extends Error {
   readonly code = 'ERR_NOT_PAIRED';
 
   constructor() {
-    super('No paired device id — pair the app before signing requests.');
+    super('Sin id de dispositivo vinculado — vincula la app antes de firmar peticiones.');
     this.name = 'NotPairedError';
   }
 }

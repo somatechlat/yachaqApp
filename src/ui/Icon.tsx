@@ -21,6 +21,7 @@ export type IconName =
   | 'send'
   | 'info'
   // tabs
+  | 'home'
   | 'chat'
   | 'files'
   | 'projects'
@@ -60,6 +61,7 @@ const GLYPH: Record<IconName, keyof typeof MaterialIcons.glyphMap> = {
   add: 'add',
   send: 'arrow-upward',
   info: 'info-outline',
+  home: 'home',
   chat: 'chat-bubble-outline',
   files: 'folder-open',
   projects: 'widgets',

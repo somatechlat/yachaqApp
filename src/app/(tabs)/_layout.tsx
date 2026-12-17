@@ -7,8 +7,10 @@ import { useTheme } from '@/theme';
 import { YachaqTabBar } from '@/ui';
 
 /**
- * The paired app (design doc §6): three tabs — live session, workspace,
- * settings. The bar itself is typographic (no icon set in the brand).
+ * The paired app's bottom navigation — the approved mockup's `.tabbar`
+ * exactly: five tabs, INICIO · CHATS · ARCHIVOS · AGENTE · AJUSTES.
+ * Home (Inicio) is the landing; a chat is opened from the Chats list and is a
+ * pushed detail route (`/chat`), not a tab.
  */
 export default function TabsLayout() {
   const theme = useTheme();
@@ -30,9 +32,10 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: theme.colors.background },
       }}
     >
-      <Tabs.Screen name="chat" options={{ title: t('tabs.chat') }} />
+      <Tabs.Screen name="home" options={{ title: t('tabs.home') }} />
+      <Tabs.Screen name="chats" options={{ title: t('tabs.chats') }} />
       <Tabs.Screen name="files" options={{ title: t('tabs.files') }} />
-      <Tabs.Screen name="projects" options={{ title: t('tabs.projects') }} />
+      <Tabs.Screen name="agent" options={{ title: t('tabs.agent') }} />
       <Tabs.Screen name="settings" options={{ title: t('tabs.settings') }} />
     </Tabs>
   );

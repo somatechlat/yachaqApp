@@ -44,6 +44,7 @@ export function Screen({ children, scroll = true, contentStyle, style }: ScreenP
     >
       {scroll ? (
         <ScrollView
+          style={{ flex: 1 }}
           contentContainerStyle={{ flexGrow: 1 }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}

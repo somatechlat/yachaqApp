@@ -12,7 +12,14 @@ export const brand = '#FF4D00';
 export const ink = '#050505';
 export const white = '#FFFFFF';
 export const cardLight = '#f5f5f5';
-export const cardDark = 'rgba(255,255,255,0.03)';
+/**
+ * Opaque dark panel surface (the mock's documented `#141418`, same value as
+ * `chatTokens.panelDark` — "Panel / sheet / tool-card surface"). Solid on every
+ * background: modal sheets must never bleed the content behind them through
+ * (user-reported: the chat upload window read as a confusing see-through
+ * overlay). In-flow it matches the old glass's blended look on the page.
+ */
+export const cardDark = '#141418';
 export const borderLight = 'rgba(0,0,0,0.05)';
 export const borderDark = 'rgba(255,255,255,0.08)';
 export const mutedLight = '#555555';

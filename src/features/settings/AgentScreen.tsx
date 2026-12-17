@@ -1,147 +1,242 @@
-import { useEffect, useState } from 'react';
-import { TextInput, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState, type ReactNode } from 'react';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { listAgentProfiles, resolveAgentProfileId } from '@/api/agent-config';
 import { useT } from '@/i18n';
-import { useAgentProfileStore, type AgentProfile } from '@/state/agent-profile-store';
+import { useConnectionStore, type ConnectionStatus } from '@/state/connection-store';
 import { useTheme } from '@/theme';
-import {
-  Button,
-  Card,
-  NavHeader,
-  Screen,
-  SettingsChoice,
-  SettingsGroup,
-  SettingsToggleRow,
-  SettingsValueRow,
-  YachaqText,
-} from '@/ui';
+import { Amauta, Card, IconBtn, IconTile, ListRow, Screen, YachaqText } from '@/ui';
+import type { IconName } from '@/ui';
+
+/* ---------------------------------------------------------------- mock atoms */
+
+/** Mono section label (mock `.sect-lbl`). */
+function SectLabel({ children, style }: { children: string; style?: StyleProp<ViewStyle> }) {
+  const theme = useTheme();
+  return (
+    <YachaqText role="eyebrow" size={8.5} tracking={0.15} color={theme.colors.subtle} style={style}>
+      {children}
+    </YachaqText>
+  );
+}
+
+/** Dot + mono label on a translucent brand pill (mock `.pill.brand`). */
+function DotPill({ label }: { label: string }) {
+  const theme = useTheme();
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: theme.rem * 0.45,
+        paddingHorizontal: theme.rem * 0.8,
+        paddingVertical: theme.rem * 0.37,
+        borderRadius: theme.radius.pill,
+        backgroundColor: theme.colors.brandSoft,
+        borderWidth: theme.space.hairline,
+        borderColor: theme.colors.brandLine,
+      }}
+    >
+      <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: theme.colors.brand }} />
+      <YachaqText role="pill" color={theme.colors.brand}>
+        {label}
+      </YachaqText>
+    </View>
+  );
+}
+
+/** Hairline list group (mock `.list`). */
+function ListGroup({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const theme = useTheme();
+  return (
+    <View
+      style={[
+        {
+          borderWidth: theme.space.hairline,
+          borderColor: theme.colors.border,
+          borderRadius: theme.radius.card,
+          backgroundColor: theme.colors.card,
+          overflow: 'hidden',
+        },
+        style,
+      ]}
+    >
+      {children}
+    </View>
+  );
+}
+
+/** The real live socket state, in human words. */
+function connectionText(status: ConnectionStatus, t: ReturnType<typeof useT>): string {
+  switch (status) {
+    case 'connected':
+      return t('chat.status.connected');
+    case 'connecting':
+      return t('chat.status.connecting');
+    case 'disconnected':
+      return t('chat.status.disconnected');
+    default:
+      return t('chat.status.idle');
+  }
+}
+
+/** One real destination row of the agent's actions list. */
+interface Entry {
+  icon: IconName;
+  title: string;
+  subtitle: string;
+  href: '/memory' | '/settings/agent' | '/chats' | '/files' | '/knowledge' | '/agenda' | '/voice';
+}
 
 /**
- * Agent profile settings (mockup: Yachaq-App-Design/settings-agent.html).
- * Binds to the local `agent_profile` store: identity, the system prompt, and
- * behaviour flags — all real persisted configuration.
+ * Agente tab — name and status only, plus the clean actions list (design
+ * gallery 5.1, simplified for everyday use). The heavy configuration editors
+ * (system prompt, tool policy, unusable-response budget) moved to the
+ * "Configuración del agente" screen; this tab just routes there and to the
+ * agent's day-to-day surfaces. Every value rendered is real persisted config
+ * or the real live connection state — nothing is mocked.
  */
 export function AgentScreen() {
   const theme = useTheme();
   const t = useT();
-  const { profile, hydrate, update } = useAgentProfileStore();
-  const [editingPrompt, setEditingPrompt] = useState(false);
-  const [promptDraft, setPromptDraft] = useState(profile.systemPrompt);
+  const connectionStatus = useConnectionStore((state) => state.status);
 
-  useEffect(() => {
-    void hydrate();
-  }, [hydrate]);
+  /**
+   * The connected agent's real display name, from the server's own profile
+   * (`resolveAgentProfileId()` + the `agent_editor` catalog's real metadata
+   * title). `null` while loading. Nothing here is invented or device-local:
+   * when the server publishes no profile the label is the honest generic
+   * "Agente", never a fabricated name.
+   */
+  const [agentName, setAgentName] = useState<string | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      let cancelled = false;
+      void (async () => {
+        const resolved = await resolveAgentProfileId();
+        if (cancelled) return;
+        if (!resolved.ok) {
+          setAgentName('Agente');
+          return;
+        }
+        const catalog = await listAgentProfiles();
+        if (cancelled) return;
+        const row = catalog.ok
+          ? catalog.value.find((entry) => entry.id === resolved.value)
+          : undefined;
+        const title = row === undefined ? '' : row.title.trim();
+        // Real profile metadata title; the real profile id is the honest
+        // fallback when the catalog publishes no title.
+        setAgentName(title !== '' ? title : resolved.value);
+      })();
+      return () => {
+        cancelled = true;
+      };
+    }, []),
+  );
+
+  const entries: Entry[] = [
+    {
+      icon: 'data',
+      title: 'Memoria',
+      subtitle: 'Lo que tu agente recuerda',
+      href: '/memory',
+    },
+    {
+      icon: 'agent',
+      title: 'Configuración del agente',
+      subtitle: t('settings.nav.agent.sub'),
+      href: '/settings/agent',
+    },
+    {
+      icon: 'chat',
+      title: t('chat.chats.title'),
+      subtitle: t('chat.chats.subtitle'),
+      href: '/chats',
+    },
+    {
+      icon: 'files',
+      title: t('tabs.files'),
+      subtitle: t('files.eyebrow'),
+      href: '/files',
+    },
+    {
+      icon: 'knowledge',
+      title: t('settings.nav.knowledge'),
+      subtitle: t('settings.nav.knowledge.sub'),
+      href: '/knowledge',
+    },
+    {
+      icon: 'scheduler',
+      title: t('agenda.eyebrow'),
+      subtitle: t('agenda.lead'),
+      href: '/agenda',
+    },
+    {
+      icon: 'speech',
+      title: t('voice.eyebrow'),
+      subtitle: t('voice.lead'),
+      href: '/voice',
+    },
+  ];
 
   return (
     <Screen>
-      <NavHeader title={t('settings.agent.eyebrow')} />
-
-      {/* Identity */}
-      <YachaqText role="eyebrow" tracking={0.2} muted style={{ marginTop: theme.space.gutter * 1.4 }}>
-        {t('settings.agent.identity')}
-      </YachaqText>
-      <View style={{ marginTop: theme.space.gutter * 0.7 }}>
-        <SettingsGroup label={t('settings.agent.identity')}>
-          <SettingsValueRow title={t('settings.agent.name')} value={profile.name} last />
-        </SettingsGroup>
+      {/* Top bar (mock `.topbar`): back + screen title. */}
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: theme.rem * 0.8,
+          paddingHorizontal: theme.rem * 0.95,
+          paddingTop: theme.rem * 0.8,
+          paddingBottom: theme.rem * 0.8,
+        }}
+      >
+        <IconBtn
+          name="back"
+          onPress={() => router.back()}
+          accessibilityLabel={t('common.back')}
+          style={{ width: 36, height: 36, borderRadius: theme.radius.card }}
+        />
+        <YachaqText role="body" weight={700} size={theme.rem * 1.25}>
+          {t('settings.agent.eyebrow')}
+        </YachaqText>
       </View>
 
-      {/* System prompt */}
-      <YachaqText role="eyebrow" tracking={0.2} muted style={{ marginTop: theme.space.gutter * 1.4 }}>
-        {t('settings.agent.prompt')}
-      </YachaqText>
-      <Card style={{ marginTop: theme.space.gutter * 0.7 }}>
-        {editingPrompt ? (
-          <View style={{ gap: theme.space.gutter * 0.6 }}>
-            <TextInput
-              value={promptDraft}
-              onChangeText={setPromptDraft}
-              multiline
-              textAlignVertical="top"
-              style={{
-                minHeight: theme.rem * 9,
-                borderWidth: theme.space.hairline,
-                borderColor: theme.colors.border,
-                borderRadius: theme.radius.card,
-                padding: theme.space.gutter * 0.8,
-                color: theme.colors.text,
-                fontFamily: theme.fonts.mono,
-                fontSize: theme.rem * 0.82,
-                lineHeight: theme.rem * 1.4,
-              }}
-            />
-            <View style={{ flexDirection: 'row', gap: theme.space.gutter * 0.5 }}>
-              <Button label={t('common.cancel')} variant="ghost" onPress={() => setEditingPrompt(false)} />
-              <Button
-                label={t('common.close')}
-                variant="primary"
-                onPress={async () => {
-                  await update({ systemPrompt: promptDraft });
-                  setEditingPrompt(false);
-                }}
-              />
-            </View>
+      <View style={{ paddingHorizontal: theme.rem * 1.05, gap: theme.rem * 1.1 }}>
+        {/* Hero (mock `.hero`): glyph, serif agent name, real live status. */}
+        <Card plan style={{ alignItems: 'center', gap: theme.rem * 0.35, padding: theme.rem * 1.3 }}>
+          <IconTile name="agent" size={62} solid>
+            <Amauta size={34} onBrandGround />
+          </IconTile>
+          <YachaqText role="display" size={theme.rem * 1.55} numberOfLines={1} style={{ marginTop: theme.rem * 0.45 }}>
+            {agentName ?? t('common.loading')}
+          </YachaqText>
+          <YachaqText role="body" muted size={theme.rem * 0.85}>
+            Asistente autónomo
+          </YachaqText>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.rem * 0.5, justifyContent: 'center', marginTop: theme.rem * 0.55 }}>
+            <DotPill label={connectionText(connectionStatus, t)} />
           </View>
-        ) : (
-          <View style={{ gap: theme.space.gutter * 0.7 }}>
-            <YachaqText role="code" muted size={theme.rem * 0.78} style={{ lineHeight: theme.rem * 1.5 }}>
-              {profile.systemPrompt}
-            </YachaqText>
-            <Button
-              label={t('settings.agent.prompt.edit')}
-              variant="ghost"
-              onPress={() => {
-                setPromptDraft(profile.systemPrompt);
-                setEditingPrompt(true);
-              }}
+        </Card>
+
+        {/* Actions — every row is a real route into a real surface. */}
+        <SectLabel>{t('home.quick')}</SectLabel>
+        <ListGroup>
+          {entries.map((entry, index) => (
+            <ListRow
+              key={entry.href}
+              icon={entry.icon}
+              title={entry.title}
+              subtitle={entry.subtitle}
+              divider={index < entries.length - 1}
+              onPress={() => router.push(entry.href)}
             />
-          </View>
-        )}
-      </Card>
-
-      {/* Behaviour */}
-      <YachaqText role="eyebrow" tracking={0.2} muted style={{ marginTop: theme.space.gutter * 1.4 }}>
-        {t('settings.agent.behaviour')}
-      </YachaqText>
-      <View style={{ marginTop: theme.space.gutter * 0.7, gap: theme.space.gutter * 0.9 }}>
-        <SettingsGroup label={t('settings.agent.behaviour')}>
-          <SettingsToggleRow
-            title={t('settings.agent.autocontinue')}
-            subtitle={t('settings.agent.autocontinue.sub')}
-            value={profile.autoContinue}
-            onValueChange={(value) => void update({ autoContinue: value })}
-            last
-          />
-        </SettingsGroup>
-
-        <View style={{ gap: theme.space.gutter * 0.5 }}>
-          <YachaqText role="pill" muted>
-            {t('settings.agent.toolpolicy')}
-          </YachaqText>
-          <SettingsChoice<AgentProfile['toolPolicy']>
-            options={[
-              { value: 'strict', label: t('settings.agent.tp.strict') },
-              { value: 'scoped', label: t('settings.agent.tp.scoped') },
-              { value: 'open', label: t('settings.agent.tp.open') },
-            ]}
-            selected={profile.toolPolicy}
-            onSelect={(toolPolicy) => void update({ toolPolicy })}
-          />
-        </View>
-
-        <View style={{ gap: theme.space.gutter * 0.5 }}>
-          <YachaqText role="pill" muted>
-            {t('settings.agent.maxunusable')}
-          </YachaqText>
-          <SettingsChoice<`${number}`>
-            options={(['1', '2', '3', '4', '5'] as const).map((n) => ({ value: n, label: n }))}
-            selected={String(profile.maxUnusable) as `${number}`}
-            onSelect={(n) => void update({ maxUnusable: Number(n) })}
-          />
-          <YachaqText role="body" muted size={theme.rem * 0.78}>
-            {t('settings.agent.maxunusable.sub')}
-          </YachaqText>
-        </View>
+          ))}
+        </ListGroup>
       </View>
     </Screen>
   );

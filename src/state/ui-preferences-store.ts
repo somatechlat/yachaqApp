@@ -28,6 +28,11 @@ export interface ControlVisibility {
 export interface UiPreferences {
   theme: ThemeSetting;
   chatWidth: ChatWidth;
+  /**
+   * How much of the agent's work (thinking / tool steps) the chat shows.
+   * `'no'` is the simple-mode default: only the human turn and the agent's
+   * prose render — the work card is opt-in ("Mostrar trabajo del agente").
+   */
   detail: DetailLevel;
   speech: boolean;
   utilityMessages: boolean;
@@ -38,7 +43,9 @@ export interface UiPreferences {
 export const UI_PREFERENCES_DEFAULTS: UiPreferences = {
   theme: 'dark',
   chatWidth: 'wide',
-  detail: 'step',
+  // Simple-mode default (Gemini/ChatGPT-style): the work card is hidden until
+  // the user opts in. Setting `detail` to any other level reveals it.
+  detail: 'no',
   speech: false,
   utilityMessages: false,
   toolArguments: true,
