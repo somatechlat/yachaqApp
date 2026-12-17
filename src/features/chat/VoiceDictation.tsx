@@ -5,10 +5,11 @@ import { transcribeWavUri } from '@/api/chat-media';
 import { describeApiFailure, localizeApiFailure } from '@/api/errors';
 import { formatDurationMs } from '@/features/voice/audio';
 import { useLocaleStore, useT } from '@/i18n';
+import { useChatStore } from '@/state/chat-store';
 import { useTheme } from '@/theme';
 import { Icon, YachaqText } from '@/ui';
 
-import { useVoiceRecorder, VoiceLevelMeter } from './attachments';
+import { newAttachmentId, useVoiceRecorder, VoiceLevelMeter } from './attachments';
 
 /**
  * Composer voice dictation — real turn-based speech-to-text.
@@ -17,9 +18,11 @@ import { useVoiceRecorder, VoiceLevelMeter } from './attachments';
  * (level + duration shown are measured from the captured PCM) → stop → the
  * agent's real `_whisper_stt` plugin transcribes it (`transcribeAudio`, with
  * the live `ctxid`) → the transcript is placed in the draft input for review
- * before sending. Failures are real: permission denial, the web platform gap,
- * and API/plugin errors surface as honest text (`localizeApiFailure` /
- * `describeApiFailure`), never a silent or dead button.
+ * before sending. In voice-note mode (`toggle({ sendAsVoiceNote: true })`, the
+ * Home "Usar voz" banner) the recording itself is sent directly to the chat as
+ * a voice note and transcribed in-flight. Failures are real: permission
+ * denial, the web platform gap, and API/plugin errors surface as honest text
+ * (`localizeApiFailure` / `describeApiFailure`), never a silent or dead button.
  */
 
 export type VoiceDictationStatus = 'idle' | 'recording' | 'transcribing';
@@ -38,11 +41,21 @@ export interface VoiceDictation {
   permissionBlocked: boolean;
   /** Open the OS app settings (the honest path out of a permanent denial). */
   openSettings: () => Promise<void>;
-  /** Start recording, or stop + transcribe when already recording. */
-  toggle: () => Promise<void>;
+  /** Start recording; stop sends/transcribes per the toggle's mode. */
+  toggle: (options?: VoiceDictationToggleOptions) => Promise<void>;
   /** Stop and discard the current recording. */
   cancel: () => Promise<void>;
   clearError: () => void;
+}
+
+export interface VoiceDictationToggleOptions {
+  /**
+   * Voice-note mode: on stop the real WAV recording is sent directly to the
+   * chat as a voice note (`chat-store.send` transcribes it in-flight so the
+   * agent answers its content). When omitted, stop transcribes locally and
+   * hands the transcript to the composer's draft (plain dictation).
+   */
+  sendAsVoiceNote?: boolean;
 }
 
 export function useVoiceDictation({
@@ -61,51 +74,76 @@ export function useVoiceDictation({
   const [error, setError] = useState<string | null>(null);
   const [errorDetail, setErrorDetail] = useState<string | null>(null);
   const busyRef = useRef(false);
+  const voiceNoteRef = useRef(false);
 
   const recording = recorder.status === 'recording' || recorder.status === 'starting';
 
-  const toggle = useCallback(async () => {
-    if (busyRef.current) return;
-    busyRef.current = true;
-    setError(null);
-    setErrorDetail(null);
-    try {
-      if (recording) {
-        const clip = await recorder.stop();
-        if (clip === null) return; // recorder holds the honest error (if any)
+  const toggle = useCallback(
+    async (options?: VoiceDictationToggleOptions) => {
+      if (busyRef.current) return;
+      busyRef.current = true;
+      setError(null);
+      setErrorDetail(null);
+      try {
+        if (recording) {
+          const clip = await recorder.stop();
+          if (clip === null) return; // recorder holds the honest error (if any)
 
-        setTranscribing(true);
-        try {
-          // The recorder wrote a real WAV → the agent's real Whisper plugin
-          // through the hardened path (model warm-up + one 5xx retry).
-          const result = await transcribeWavUri(clip.uri, ctxid ?? undefined);
-          if (!result.ok) {
-            setError(localizeApiFailure(result.failure, locale));
-            setErrorDetail(describeApiFailure(result.failure));
+          if (voiceNoteRef.current) {
+            // Voice-note mode (Home "Usar voz"): the recording itself goes to
+            // the chat as a real voice note. `chat-store.send` runs the real
+            // transcribe-then-send flow (transcript = the message the agent
+            // reads) and holds the note honestly if no transcript is produced.
+            voiceNoteRef.current = false;
+            await useChatStore.getState().send('', [
+              {
+                id: newAttachmentId(),
+                kind: 'voice',
+                name: `nota-${Date.now()}.wav`,
+                uri: clip.uri,
+                mimeType: 'audio/wav',
+                size: clip.sizeBytes,
+                durationMs: clip.durationMs,
+              },
+            ]);
             return;
           }
-          const text = result.value.text.trim();
-          if (!result.value.success || text === '') {
-            // Human headline; the plugin's own raw error is the small detail.
+
+          setTranscribing(true);
+          try {
+            // The recorder wrote a real WAV → the agent's real Whisper plugin
+            // through the hardened path (model warm-up + one 5xx retry).
+            const result = await transcribeWavUri(clip.uri, ctxid ?? undefined);
+            if (!result.ok) {
+              setError(localizeApiFailure(result.failure, locale));
+              setErrorDetail(describeApiFailure(result.failure));
+              return;
+            }
+            const text = result.value.text.trim();
+            if (!result.value.success || text === '') {
+              // Human headline; the plugin's own raw error is the small detail.
+              setError('No se pudo transcribir el audio.');
+              setErrorDetail(result.value.error ?? null);
+              return;
+            }
+            onTranscript(text);
+          } catch (caught) {
             setError('No se pudo transcribir el audio.');
-            setErrorDetail(result.value.error ?? null);
-            return;
+            setErrorDetail(caught instanceof Error ? caught.message : String(caught));
+          } finally {
+            setTranscribing(false);
           }
-          onTranscript(text);
-        } catch (caught) {
-          setError('No se pudo transcribir el audio.');
-          setErrorDetail(caught instanceof Error ? caught.message : String(caught));
-        } finally {
-          setTranscribing(false);
+          return;
         }
-        return;
-      }
 
-      await recorder.start(); // `false` leaves a real recorder.error to show
-    } finally {
-      busyRef.current = false;
-    }
-  }, [ctxid, locale, onTranscript, recorder, recording]);
+        voiceNoteRef.current = options?.sendAsVoiceNote === true;
+        await recorder.start(); // `false` leaves a real recorder.error to show
+      } finally {
+        busyRef.current = false;
+      }
+    },
+    [ctxid, locale, onTranscript, recorder, recording],
+  );
 
   const cancel = useCallback(async () => {
     if (busyRef.current) return;

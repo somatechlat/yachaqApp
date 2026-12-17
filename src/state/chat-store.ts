@@ -32,9 +32,10 @@ import { useSessionStore } from '@/state/session-store';
  * log item carries the same `message_id` — `helpers/message_queue.py::
  * log_user_message`). Nothing in it is invented: it is the very bytes and text
  * travelling to the agent. Voice notes are transcribed first (real Whisper) so
- * the note's bubble carries its transcript as the message text; a failed
- * transcription never blocks the send — the note is sent and honestly shows
- * "Sin transcripción" with a real retry.
+ * the note's bubble carries its transcript as the message text — the transcript
+ * is the only way the agent can hear audio, so a failed transcription holds
+ * the note honestly ("Sin transcripción" with a real retry) instead of sending
+ * an empty turn the agent cannot understand.
  */
 
 function newMessageId(): string {
@@ -96,7 +97,7 @@ interface ChatState {
   /** Merge a real snapshot (from `/api/poll` or `state_push`) into state. */
   mergeSnapshot: (snapshot: SnapshotV1) => void;
   send: (text: string, attachments?: PendingAttachment[]) => Promise<void>;
-  /** Re-dispatch a failed pending send (same real payload). */
+  /** Re-dispatch a failed pending send (same real payload; a held voice note re-transcribes first). */
   retrySend: (key: string) => Promise<void>;
   startNewChat: () => Promise<void>;
   /** Switch the active conversation to another real context and load its log. */
@@ -276,8 +277,10 @@ export const useChatStore = create<ChatState>((set, get) => ({
   /**
    * Send a real message (with optional real file attachments). The exact
    * payload renders as a pending bubble immediately; a voice note is
-   * transcribed first (real Whisper) so the note carries its transcript, and a
-   * failed transcription never blocks the send.
+   * transcribed first (real Whisper) and its transcript is the message the
+   * agent receives — the agent has no audio tool, so a note is only delivered
+   * once it carries text the agent can understand. A failed transcription
+   * holds the note honestly with a real retry (never a dead empty send).
    */
   send: async (text, attachments) => {
     const trimmed = text.trim();
@@ -319,9 +322,8 @@ export const useChatStore = create<ChatState>((set, get) => ({
 
     let outgoingText = trimmed;
     if (transcribeFirst && voice !== undefined) {
-      // Real WAV → the agent's real `_whisper_stt` plugin. On any failure the
-      // note is still sent (text empty is fine) and the bubble honestly shows
-      // "Sin transcripción" with a real retry.
+      // Real WAV → the agent's real `_whisper_stt` plugin. The transcript is
+      // the message the agent reads — without it the note is only a file path.
       let transcript = '';
       try {
         const result = await transcribeWavUri(voice.uri, ctxid, {
@@ -338,25 +340,35 @@ export const useChatStore = create<ChatState>((set, get) => ({
         // Honest failure state below — never a fabricated transcript.
       }
       if (transcript !== '') {
-        outgoingText = transcript;
         patchPending(messageId, (item) => ({
           ...item,
           text: transcript,
           voice: { status: 'done', phase: 'transcribing', transcript },
         }));
+        await deliverPending({ ...pending, text: transcript });
       } else {
+        // No dead send: the transcript is the message the agent reads — an
+        // empty turn plus a WAV is a turn it cannot understand. Hold the note
+        // honestly with a real retry (`retrySend` re-runs the real
+        // transcription and delivers on success) instead of shipping a message
+        // nobody can understand.
         patchPending(messageId, (item) => ({
           ...item,
           voice: { status: 'failed', phase: 'transcribing', transcript: '' },
+          sendState: 'failed',
+          error: apiFailure(
+            'transcription_required',
+            'Sin transcripción el agente no puede escuchar la nota. Reintenta la transcripción para enviarla.',
+          ),
         }));
       }
+    } else {
+      await deliverPending({ ...pending, text: outgoingText });
     }
-
-    await deliverPending({ ...pending, text: outgoingText });
     set({ sending: false });
   },
 
-  /** Re-dispatch a failed send with the same real payload. */
+  /** Re-dispatch a failed send with the same real payload (voice notes re-transcribe first). */
   retrySend: async (key) => {
     const pending = get().pendingMessages.find((item) => item.key === key && item.sendState === 'failed');
     if (pending === undefined) return;

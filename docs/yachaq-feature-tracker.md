@@ -29,28 +29,31 @@ never placeholder. Field names come from handler source, never invented.
 | Conversations list (pin/delete/new, human names) | ✅ | `history_get`, `chat_load`, `chat_remove` | `ConversationsScreen.tsx`, `state/conversations-store.ts` |
 | Simple mode vs "trabajo del agente" (steps) + detail levels | ✅ | real tool/thinking log items | `ChatScreen.tsx` `PreferencesSheet`, `ui-preferences-store.ts` |
 | Attachments send: file / photo / screenshot / voice | ✅ | hand-built multipart → `message_async` | `attachments/{AttachmentsMenu,attachmentsApi,pickAttachments}.tsx` |
-| **Image preview in bubble + full-screen viewer** | 🔨 | `downloadWorkDirFile /a0/usr/uploads/<f>` | `features/chat/media/{AttachmentImage,ImageViewer,MessageMedia}.tsx` (written, **not yet wired into ChatScreen**) |
-| **Voice-note player + transcript in bubble** | 🔨 | real `expo-audio` playback + `_whisper_stt/transcribe` | `features/chat/media/VoiceNotePlayer.tsx`, `api/chat-media.ts` |
-| **Human previews (no `{"thoughts":…}` / raw JSON)** | 🔨 | `history_get` transcript (user JSON template + AI JSON envelope → unwrap `user_message`/`text`) | `api/history.ts` (builder fixing both sides) |
-| **Voice-note send flow (transcribe → send → answerable)** | 🔨 | `transcribeAudio` + `message_async` | in-flight builder spec |
+| **Image preview in bubble + full-screen viewer** | ✅ | `downloadWorkDirFile /a0/usr/uploads/<f>` | `features/chat/media/{AttachmentImage,ImageViewer,MessageMedia}.tsx`, `ChatScreen.tsx` |
+| **Voice-note player + transcript in bubble** | ✅ | real `expo-audio` playback + `_whisper_stt/transcribe` | `features/chat/media/VoiceNotePlayer.tsx`, `api/chat-media.ts` |
+| **Human previews (no `{"thoughts":…}` / raw JSON)** | ✅ | `history_get` transcript (user JSON template + AI JSON envelope → unwrap `user_message`/`text`) | `api/history.ts`, `features/chat/historyPreviews.ts` (18/18 real transcripts, no raw JSON) |
+| **Voice-note send flow (transcribe → send → answerable)** | ✅ | `transcribeAudio` + `message_async`; **no dead sends** — un-transcribed notes are held with real retry | `state/chat-store.ts`, `features/chat/media/MessageMedia.tsx` |
 
 ## C. Voice
 
 | Feature | Status | Real data source | Evidence |
 |---|---|---|---|
-| Mic dictation (record → Whisper → draft) | 🟡 | `POST /api/plugins/_whisper_stt/transcribe` | `VoiceDictation.tsx`, `api/voice.ts`, `attachments/useVoiceRecorder.ts` |
-| Voice-note recording (real PCM duration/levels) | 🟡 | WAV via `useVoiceRecorder` | `attachments/VoiceNoteRecorder.tsx` |
+| Mic dictation (record → Whisper → draft) | ✅ | `POST /api/plugins/_whisper_stt/transcribe` | `VoiceDictation.tsx`, `api/voice.ts`, `attachments/useVoiceRecorder.ts` |
+| Voice-note recording (real PCM duration/levels) | ✅ | WAV via `useVoiceRecorder` (PCM buffer guard) | `attachments/VoiceNoteRecorder.tsx` |
 | TTS playback (Kokoro) | 🟡 | `_kokoro_tts/synthesize` | `features/voice/VoiceScreen.tsx` |
-| Honest model states ("Preparando el modelo de voz…") + retry | ⏳ | `_whisper_stt/status` (`model.ready/loading`) | spec: pre-check + 502 retry |
-| Mic-permission "Abrir ajustes" fallback | ⏳ | `canAskAgain:false` → `Linking.openSettings()` | spec queued |
+| Honest model states ("Preparando el modelo de voz…") + retry | ✅ | `_whisper_stt/status` (`model.ready/loading`) warm-up + one 5xx retry | `api/chat-media.ts` `transcribeWavUri` |
+| Mic-permission "Abrir ajustes" fallback | ✅ | `canAskAgain:false` → `Linking.openSettings()` | `useVoiceRecorder.ts`, `VoiceDictation.tsx`, `VoiceNoteRecorder.tsx`, `VoiceScreen.tsx` |
+| **No dead voice sends** (transcript = the message the agent reads; un-transcribed notes held with real "Reintentar") | ✅ | `transcription_required` honest failure, retry re-transcribes then delivers | `state/chat-store.ts`, `MessageMedia.tsx`, `i18n/messages.ts` |
 | Server: auto-detect language (was forced `en` → garbled ES) | ✅→🔑 | `_whisper_stt` config seed + migration | `agent-zero/plugins/_whisper_stt/` — **needs manari redeploy** |
 | Server: model pre-warm at startup (was 502 on first use) | ✅→🔑 | `status` kicks `DeferredTask(runtime.preload)` | same — **needs manari redeploy** |
+| Server: `transcribe_audio` agent tool (agent can now hear any attached audio) | ✅→🔑 | `runtime.transcribe` over real file bytes | `agent-zero/plugins/_whisper_stt/tools/transcribe_audio.py` — **needs manari redeploy** |
 
 ## D. Files
 
 | Feature | Status | Real data source | Evidence |
 |---|---|---|---|
 | Work-dir tree + breadcrumb + search | ✅ | `get_work_dir_files` | `FilesScreen.tsx`, `api/files.ts` |
+| **Working-dir lockdown** (root = project folder / real `workdir_path`; never above; `isUnderRoot` guards on every op) | ✅ | `settings_get` `settings.workdir_path`, `helpers/projects.get_project_folder` | `FilesScreen.tsx`, `api/files.ts`, `state/files-store.ts` |
 | Upload / download / rename / delete | ✅ | `upload_work_dir_files`, `download_work_dir_file`, … | `pickUploadFiles.ts`, `FileDetail.tsx`, `RenameDialog.tsx` |
 
 ## E. Knowledge & memory
@@ -85,7 +88,7 @@ never placeholder. Field names come from handler source, never invented.
 | Models & keys | ✅ | `_model_config` presets | `ModelsScreen.tsx`, `api/model-config.ts` |
 | Server status (host, cert SHA-256, version, banners) | ✅ | session + socket | `SettingsScreen.tsx` hero, `AgentScreen.tsx` |
 | Backup (real ZIP stream) | 🟡 | `backup_create` | `api/backup.ts` `createBackup`, `ExportScreen.tsx` |
-| Chat export | ❌ | `exportChat(ctxid)` **implemented but dead — no UI** | `api/backup.ts:345` unused |
+| Chat export | ✅ | `exportChat(ctxid)` → `chat_export` JSON saved to device | `api/backup.ts`, `ExportScreen.tsx` `ChatExportSection` |
 | Interface (theme, chat width, detail, visibility) | ✅ | local prefs | `InterfaceScreen.tsx` |
 | Language / locale switcher UI | ❌ | `useLocaleStore.setLocale` exists, **no screen calls it** | gap: add selector (e.g. InterfaceScreen) |
 
@@ -93,9 +96,15 @@ never placeholder. Field names come from handler source, never invented.
 
 | Feature | Status | Real data source | Evidence |
 |---|---|---|---|
-| Inicio: hero, recent conversations (previews + tokens) | ✅→🔨 | `history_get` via conversations-store | `HomeScreen.tsx` (preview fix in-flight) |
+| Inicio: hero, recent conversations (previews + tokens) | ✅ | `history_get` via conversations-store | `HomeScreen.tsx` |
+| **Home action-banner slider** (50% hero → full-width, 5 s auto-rotate + swipe; real states on cards) | ✅ | `projects.list` count, `integrations.get_toggle_status` | `ActionBanner.tsx`, `useActionBannerState.ts`, `HomeScreen.tsx` (brand gradient rendered as solid brand fill — no gradient dep installed) |
+| **"Usar voz" → recording sent directly to chat** (voice-note bubble + transcript; honest hold on failure) | ✅ | `chat-store.send` transcribe-then-send | `ChatScreen.tsx` `?voice=1`, `VoiceDictation.tsx` `toggle({sendAsVoiceNote})` |
 | Quick tiles (voz, archivos, conocimiento, agenda) | ✅ | real routes | `HomeScreen.tsx` |
-| Projects list | ✅ | `POST /api/projects {action:'list'}` | `ProjectsScreen.tsx`, `api/agent.ts` |
+| Projects list + empty state | ✅ | `POST /api/projects {action:'list'}` | `ProjectsScreen.tsx`, `api/projects.ts` |
+| **Project wizard** (create/edit/duplicate — real `BasicProjectData` fields) | ✅ | `create`/`update`/`load` | `NewProjectScreen.tsx`, `ProjectResultView.tsx`, `api/projects.ts` |
+| **Project detail** (real chips, activate/deactivate, delete w/ confirm) | ✅ | `load` (`EditProjectData`, `git_status`), `activate`/`deactivate`/`delete` | `ProjectDetailScreen.tsx` |
+| **Git import** (clone → real project) | ✅ | `clone {git_url, git_token}` (token transient) | `GitImportScreen.tsx` |
+| Projects → Files rooted at project folder | ✅ | `useFilesRootStore.openProject` | `ProjectsScreen.tsx`, `state/files-store.ts` |
 
 ## J. Design & UX invariants (all screens)
 
@@ -103,7 +112,7 @@ never placeholder. Field names come from handler source, never invented.
 |---|---|---|
 | Nothing cut off / overlapping (incl. Android nav bar) | 🟡 | `flex:1` sweep done — re-verify on S10e at final pass |
 | Sheets opaque (`cardDark #141418`), never see-through | ✅ | `theme/tokens.ts` + BRANDING.md synced |
-| No non-human text (raw UUIDs, JSON, jargon, English leaks) | 🔨 | conversations done; transcript previews in-flight; AgentConfig heading fixed |
+| No non-human text (raw UUIDs, JSON, jargon, English leaks) | 🟡 | conversations + previews done; AgentConfig heading fixed; final sweep at device pass |
 | ≥44 px touch targets | 🟡 | verify at final device pass |
 | Spanish-first, Playfair · Geist · JetBrains Mono | ✅ | theme tokens |
 
@@ -118,19 +127,19 @@ never placeholder. Field names come from handler source, never invented.
 
 | Item | Status | Owner |
 |---|---|---|
-| Full `tsc` + `eslint` clean, design-parity sweep | ⏳ | me |
+| Full `tsc` + `eslint` clean, design-parity sweep | 🟡 | full tree `tsc` + `eslint` clean (both builders + voice fixes integrated); final on-device visual sweep pending |
 | Device E2E: picture preview + voice note + previews (test chats deleted via `api_terminate_chat`) | ⏳ | me + you (phone attached) |
-| Commit `app/` only — author `somaplanet`, no AI attribution | ⏳ | me |
-| Redeploy `manari-agent-zero` (whisper language+preload fixes, memory-create fix) | 🔑 | **you: deploy method needed** |
+| Commit `app/` only — author `somaplanet`, no AI attribution | ✅ | `a17fa56` + follow-up commit pushed |
+| Redeploy `manari-agent-zero` (whisper language + preload + `transcribe_audio` tool, memory-create fix) | 🔑 | **you: deploy method needed** |
 | ~~Rotate exposed keys~~ | ➖ | **not needed** — user confirms they expire soon (2026-12-17) |
 
 ---
 
 ## Remaining work, in order
 
-1. 🔨 **Chat media** (in-flight): wire `features/chat/media/*` into `ChatScreen`; image preview + viewer, voice player + transcript, human previews both sides of the transcript.
-2. ⏳ **Voice hardening**: honest model states + 502 retry; mic "Abrir ajustes" fallback.
-3. ⏳ **i18n extraction** (~150 strings → ES+EN keys) + **locale switcher UI**.
+1. ⏳ **i18n extraction** (~150 strings → ES+EN keys) + **locale switcher UI** (InterfaceScreen).
+2. ⏳ **Device E2E** (voice note transcript + answer, picture preview, projects → Files rooted, banner rotation), then any fixes.
+3. 🔑 **manari redeploy** + generic connector packaging (`_yachaq_connector` plugin + QR panel) — audit of stock-endpoint parity pending.
 4. ❌ **Chat-export UI** (real `exportChat` is built, needs a surface in Exportar).
 5. ❌ **Notification settings** surface (per-type prefs) — or consciously descope.
 6. ⏳ **Verification pass** (tsc/eslint + S10e sweep) → **E2E on phone** → **commit**.

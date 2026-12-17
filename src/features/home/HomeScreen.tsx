@@ -20,10 +20,8 @@ import {
 import { useTheme } from '@/theme';
 import {
   Amauta,
-  Button,
   Card,
   EmptyState,
-  HeroBlock,
   Icon,
   IconBtn,
   IconTile,
@@ -32,9 +30,12 @@ import {
 } from '@/ui';
 import type { IconName } from '@/ui';
 
+import { ActionBanner } from './ActionBanner';
+
 /**
  * Home tab — the "Inicio y navegación" mock (design gallery 2.1): brand glyph,
- * greeting, the brand hero, quick access and recent conversations.
+ * greeting, the action-banner slider (design/yachaq-home-slider.html), quick
+ * access and recent conversations.
  *
  * Every number and name rendered comes from the connected agent: recent
  * conversations from the real snapshot `contexts[]` (`/api/poll`), their real
@@ -197,43 +198,6 @@ function RecentRow({ entry, preview, time, tokens, onPress }: RecentRowProps) {
   );
 }
 
-/* ------------------------------------------------------------ hero actions */
-
-/**
- * Secondary hero pill (mock `.btn` on `rgba(255,255,255,0.16)`): the translucent
- * companion to the primary hero CTA, used for "Usar voz" → the real `/voice`
- * screen.
- */
-function HeroGhostButton({ label, onPress }: { label: string; onPress: () => void }) {
-  const theme = useTheme();
-  const [pressed, setPressed] = useState(false);
-  return (
-    <Pressable
-      onPress={onPress}
-      onPressIn={() => setPressed(true)}
-      onPressOut={() => setPressed(false)}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      style={{ alignSelf: 'flex-start' }}
-    >
-      <View
-        style={{
-          borderRadius: theme.radius.pill,
-          height: 52,
-          paddingHorizontal: 1.5 * theme.rem,
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: pressed ? theme.colors.heroBorder : theme.colors.heroPillFill,
-        }}
-      >
-        <YachaqText role="body" weight={700} size={theme.rem * 1.08} color={theme.colors.heroText}>
-          {label}
-        </YachaqText>
-      </View>
-    </Pressable>
-  );
-}
-
 /* ------------------------------------------------------------------- screen */
 
 interface HistoryInfo {
@@ -333,40 +297,9 @@ export function HomeScreen() {
           />
         }
       >
-        {/* Hero (mock `.hero.brand`): kick + serif headline + lede + CTA. */}
-        <HeroBlock style={{ gap: theme.rem * 0.55, padding: theme.rem * 1.5 }}>
-          <YachaqText role="eyebrow" size={8.5} tracking={0.16} color={theme.colors.heroMuted}>
-            {t('home.lead')}
-          </YachaqText>
-          <YachaqText role="display" size={theme.rem * 2.2} color={theme.colors.heroText}>
-            {t('home.empty.title')}
-          </YachaqText>
-          <YachaqText
-            role="body"
-            color={theme.colors.heroMuted}
-            size={theme.rem * 0.85}
-            style={{ lineHeight: theme.rem * 1.35 }}
-          >
-            Pregúntale, pídele que investigue, escriba código o gestione tus archivos.
-          </YachaqText>
-          <View
-            style={{
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              gap: theme.rem * 0.65,
-              marginTop: theme.rem * 0.7,
-            }}
-          >
-            <Button
-              label={t('home.new_chat')}
-              variant="onHero"
-              busy={startingChat}
-              onPress={() => void onStartChat()}
-              accessibilityHint="Crea una conversación con tu agente"
-            />
-            <HeroGhostButton label="Usar voz" onPress={() => router.push('/voice')} />
-          </View>
-        </HeroBlock>
+        {/* Action banner (mock "Inicio: slider de acciones"): four real action
+            cards, auto-rotating every 5 s and swipeable. */}
+        <ActionBanner onStartChat={() => void onStartChat()} startingChat={startingChat} />
 
         {actionError !== null ? (
           <View style={{ gap: theme.rem * 0.3 }}>

@@ -1,4 +1,4 @@
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -680,6 +680,20 @@ export function ChatScreen() {
     ctxid: contextId,
     onTranscript: (text) => setDraft((prev) => (prev.trim() === '' ? text : `${prev.trim()} ${text}`)),
   });
+
+  // `?voice=1` (Home banner "Usar voz" → "Grabar ahora"): start recording
+  // once, and on stop the recording is sent directly to the chat as a real
+  // voice note (transcribed in-flight so the agent answers its content) —
+  // exactly the approved banner flow. Mic denial surfaces through the
+  // dictation bar's existing honest error + "Abrir ajustes".
+  const { voice } = useLocalSearchParams<{ voice?: string }>();
+  const voiceAutostarted = useRef(false);
+  useEffect(() => {
+    if (voice !== '1' || voiceAutostarted.current || sessionStatus !== 'paired') return;
+    voiceAutostarted.current = true;
+    router.setParams({ voice: undefined });
+    void dictation.toggle({ sendAsVoiceNote: true });
+  }, [voice, sessionStatus, dictation]);
 
   const title = useMemo(() => {
     const ctx = contexts.find((entry) => entry.id === contextId);

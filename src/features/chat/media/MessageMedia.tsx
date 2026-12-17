@@ -139,6 +139,19 @@ function TranscriptArea({
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
 
+  // An *unsent* note (still a pending bubble) must complete the real job when
+  // retried: re-transcribe AND deliver — the transcript is the only way the
+  // agent can hear the audio. Logged notes only refresh the bubble's
+  // transcript (their turn is over).
+  const pendingKey = useChatStore((state) =>
+    attachment.localUri == null
+      ? null
+      : (state.pendingMessages.find((item) =>
+          item.attachments.some((file) => file.uri === attachment.localUri),
+        )?.key ?? null),
+  );
+  const retrySend = useChatStore((state) => state.retrySend);
+
   const loggedText = text.trim();
   const transcript = loggedText !== '' ? loggedText : (retried ?? cachedTranscript(attachment.name));
 
@@ -146,6 +159,10 @@ function TranscriptArea({
     setBusy(true);
     setFailure(null);
     try {
+      if (pendingKey !== null) {
+        await retrySend(pendingKey);
+        return;
+      }
       const result =
         attachment.localUri != null
           ? await transcribeWavUri(attachment.localUri, ctxid ?? undefined)
@@ -169,7 +186,7 @@ function TranscriptArea({
     } finally {
       setBusy(false);
     }
-  }, [attachment.localUri, attachment.name, ctxid]);
+  }, [attachment.localUri, attachment.name, ctxid, pendingKey, retrySend]);
 
   return (
     <View style={{ gap: theme.rem * 0.3 }}>

@@ -76,8 +76,11 @@ function rmsLevel(buffer: AudioStreamBuffer): number {
   let sum = 0;
   let count = 0;
   if (buffer.channels >= 1) {
-    // The stream is configured with `encoding: 'int16'` — 16-bit LE PCM.
-    const samples = new Int16Array(data);
+    // The stream is configured with `encoding: 'int16'` — 16-bit LE PCM. A
+    // native buffer can end mid-sample; guard the length so the callback never
+    // throws inside the native stream.
+    const usableBytes = data.byteLength - (data.byteLength % 2);
+    const samples = new Int16Array(data, 0, usableBytes / 2);
     for (let i = 0; i < samples.length; i += 1) {
       const normalized = samples[i] / 32768;
       sum += normalized * normalized;

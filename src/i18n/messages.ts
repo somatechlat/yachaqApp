@@ -225,6 +225,8 @@ export const es = {
   'error.refresh_reuse': 'Sesión revocada por reutilización de token.',
   'error.device_revoked': 'Este dispositivo fue revocado.',
   'error.cert_mismatch': 'La huella del servidor no coincide.',
+  'error.transcription_required':
+    'La nota de voz no se envió: el agente solo puede escucharla mediante su transcripción. Reintenta.',
   'error.unknown': 'Algo salió mal.',
 
   // Settings parity — hub groups
@@ -649,6 +651,8 @@ export const en: Record<MessageKey, string> = {
   'error.refresh_reuse': 'Session revoked for token reuse.',
   'error.device_revoked': 'This device was revoked.',
   'error.cert_mismatch': 'The server fingerprint does not match.',
+  'error.transcription_required':
+    'The voice note was not sent: the agent can only hear it through its transcript. Retry.',
   'error.unknown': 'Something went wrong.',
 
   // Settings parity — hub groups
@@ -883,6 +887,7 @@ export function translate(locale: Locale, key: MessageKey): string {
 const apiCodeKeys: Record<string, MessageKey> = {
   network_error: 'error.network_error',
   invalid_response: 'error.invalid_response',
+  transcription_required: 'error.transcription_required',
   unauthorized: 'error.unauthorized',
   forbidden: 'error.forbidden',
   not_found: 'error.not_found',
