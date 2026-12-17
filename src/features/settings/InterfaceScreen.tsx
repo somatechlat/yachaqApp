@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
 
-import { useT } from '@/i18n';
+import { useLocaleStore, useT } from '@/i18n';
+import type { Locale } from '@/i18n/messages';
 import {
   useUiPreferencesStore,
   type ChatWidth,
@@ -101,6 +102,8 @@ function BehaviourRow({
 export function InterfaceScreen() {
   const theme = useTheme();
   const t = useT();
+  const locale = useLocaleStore((state) => state.locale);
+  const setLocale = useLocaleStore((state) => state.setLocale);
   const { preferences, update, setControl, refresh } = useUiPreferencesStore();
 
   const controlRows: { key: keyof ControlVisibility; label: string }[] = [
@@ -157,6 +160,20 @@ export function InterfaceScreen() {
             value={preferences.theme}
             onChange={(value) => void update({ theme: value })}
             accessibilityLabel={t('settings.interface.theme')}
+          />
+        </View>
+
+        {/* Language */}
+        <View style={{ gap: theme.rem * 0.55 }}>
+          <Eyebrow label={t('settings.interface.language')} />
+          <Segment<Locale>
+            options={[
+              { value: 'es', label: t('settings.interface.lang.es') },
+              { value: 'en', label: t('settings.interface.lang.en') },
+            ]}
+            value={locale}
+            onChange={(value) => void setLocale(value)}
+            accessibilityLabel={t('settings.interface.language')}
           />
         </View>
 

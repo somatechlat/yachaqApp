@@ -28,6 +28,8 @@ interface ModelsState {
   /** Real model configuration from the agent; `null` until loaded. */
   snapshot: ModelConfigSnapshot | null;
   status: LoadStatus;
+  /** Real time (ms) the last successful load landed — for "Actualizado hace …". */
+  loadedAt: number | null;
   /** Localized-ready failure (localize via `describeApiFailure` at the view). */
   failure: ApiFailure | null;
   /** True while a select/save action is in flight (for button spinners). */
@@ -69,6 +71,7 @@ async function loadSnapshot(): Promise<
 export const useModelsStore = create<ModelsState>((set, get) => ({
   snapshot: null,
   status: 'idle',
+  loadedAt: null,
   failure: null,
   busy: false,
 
@@ -81,7 +84,7 @@ export const useModelsStore = create<ModelsState>((set, get) => ({
     set({ status: 'loading', failure: null });
     const result = await loadSnapshot();
     if ('snapshot' in result) {
-      set({ snapshot: result.snapshot, status: 'ready', failure: null });
+      set({ snapshot: result.snapshot, status: 'ready', failure: null, loadedAt: Date.now() });
     } else {
       set({ snapshot: null, status: 'error', failure: result.failure });
     }
