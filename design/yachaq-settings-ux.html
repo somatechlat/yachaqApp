@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YACHAQ.AI — Ajustes: 3 pantallas rediseñadas (instrucciones · proveedores · dispositivos)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* brand: unified Yachaq orange (merged #FF4D00 app + #F04E23 web) */
+    --brand:#FF4D00; --brand-warm:#F04E23; --brand-strong:#ff7a33; --brand-deep:#d94000;
+    --grad:linear-gradient(135deg,#FF6A2C,#E13A12);
+    /* type: Playfair (elegant display) · Geist/Inter (UI) · JetBrains Mono (labels/code) */
+    --serif:'Playfair Display',Georgia,serif;
+    --display:Geist,Inter,sans-serif; --body:Inter,system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+    --r-card:13.6px; --r-plan:18px; --r-sm:9px; --pill:999px;
+    --ok:#22B46E; --warn:#D9534F;
+  }
+  [data-theme="dark"]{
+    --bg:#0b0b0c; --fg:#ffffff; --muted:rgba(255,255,255,0.55); --subtle:rgba(255,255,255,0.38);
+    --card:rgba(255,255,255,0.035); --card2:rgba(255,255,255,0.06); --border:rgba(255,255,255,0.09);
+    --tile:rgba(255,255,255,0.06); --input:rgba(255,255,255,0.05);
+    --chip:rgba(255,77,0,0.14); --chip-ink:#ff8a4d; --chip-gray:rgba(255,255,255,0.07); --chip-gray-ink:rgba(255,255,255,0.55);
+    --seg-bg:rgba(255,255,255,0.05); --seg-on:var(--brand);
+    --shadow:0 18px 50px rgba(0,0,0,0.55); --logo:var(--logo-white); --logo-color:#ffffff;
+  }
+  [data-theme="light"]{
+    --bg:#faf6f2; --fg:#1a1410; --muted:#6f635a; --subtle:#a3968b;
+    --card:#ffffff; --card2:#fdf3ef; --border:rgba(120,80,55,0.10);
+    --tile:#f6ece6; --input:#f6ece6;
+    --chip:rgba(255,77,0,0.10); --chip-ink:#c9430c; --chip-gray:#f0e7df; --chip-gray-ink:#8a7a6e;
+    --seg-bg:#f1e7df; --seg-on:var(--brand);
+    --shadow:0 18px 44px rgba(120,60,30,0.14); --logo:var(--logo-ink); --logo-color:#241a14;
+  }
+  *{box-sizing:border-box; -webkit-font-smoothing:antialiased}
+  html,body{margin:0}
+  body{background:var(--bg); color:var(--fg); font-family:var(--display); padding:26px 20px 70px; transition:background .3s,color .3s}
+
+  /* ===== theme toggle ===== */
+  .themectl{position:fixed; top:16px; right:16px; z-index:999; display:flex; align-items:center; gap:4px;
+    background:var(--card2); border:1px solid var(--border); border-radius:var(--pill); padding:5px; box-shadow:var(--shadow); backdrop-filter:blur(14px)}
+  .themectl .lg{width:22px; height:22px; margin:0 4px 0 6px}
+  .themectl button{border:0; cursor:pointer; font-family:var(--body); font-size:12px; font-weight:600; color:var(--muted);
+    background:transparent; padding:7px 15px; border-radius:var(--pill); letter-spacing:.01em}
+  .themectl button.on{background:var(--brand); color:#fff}
+  [data-theme="dark"] #btnDark{background:var(--brand); color:#fff}
+  [data-theme="dark"] #btnLight{background:transparent; color:var(--muted)}
+  [data-theme="light"] #btnLight{background:var(--brand); color:#fff}
+  [data-theme="light"] #btnDark{background:transparent; color:var(--muted)}
+
+  .doc-head{max-width:1340px; margin:0 auto 8px}
+  .doc-head .wm{display:flex; align-items:center; gap:13px; margin-bottom:16px}
+  .doc-head .wm .lg{width:46px; height:46px}
+  .doc-head .wm .wordmark{font-family:var(--serif); font-size:29px; font-weight:600; letter-spacing:.01em}
+  .doc-head .wm .wordmark .ai{color:var(--brand); font-family:var(--display); font-weight:800; letter-spacing:.01em}
+  .doc-head h1{font-family:var(--serif); font-size:27px; font-weight:600; letter-spacing:-.01em; margin:0 0 7px}
+  .doc-head .sub{font-family:var(--body); font-size:13.5px; color:var(--muted); max-width:920px; line-height:1.6}
+  .doc-head .sub b{color:var(--fg)}
+  .doc-head .sub code{font-family:var(--mono); font-size:11.5px}
+
+  /* logo: yachaq mark rendered as a mask so it auto-recolors with the theme */
+  .logo{width:100%; height:100%; object-fit:contain; display:block}
+  /* on brand/orange surfaces the mark is always the white yachaq */
+
+  /* ===== notas de diseño (fuera de los teléfonos) ===== */
+  .notes{max-width:1340px; margin:24px auto 0}
+  .notes h2{font-size:16px; font-weight:700; letter-spacing:-.01em; margin:0 0 3px}
+  .notes .desc{font-family:var(--body); font-size:12px; color:var(--muted); margin:0 0 15px}
+  .notes .grid{display:grid; grid-template-columns:repeat(3,1fr); gap:13px}
+  .ncard{background:var(--card); border:1px solid var(--border); border-radius:var(--r-plan); padding:17px 18px}
+  .ncard .kick{font-family:var(--mono); font-size:8.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--brand); font-weight:500}
+  .ncard h4{font-family:var(--serif); font-size:17px; font-weight:600; letter-spacing:-.01em; margin:7px 0 9px}
+  .ncard p{font-family:var(--body); font-size:11.5px; line-height:1.68; color:var(--muted); margin:0 0 8px}
+  .ncard p:last-child{margin-bottom:0}
+  .ncard p b{color:var(--fg)}
+  .ncard p code{font-family:var(--mono); font-size:10px; background:var(--chip); color:var(--chip-ink); padding:1px 5px; border-radius:5px}
+
+  .sec{max-width:1340px; margin:0 auto}
+  .sec h2{font-size:16px; font-weight:700; letter-spacing:-.01em; margin:38px 0 3px}
+  .sec .desc{font-family:var(--body); font-size:12px; color:var(--muted); margin:0 0 15px}
+  .sec .desc code{font-family:var(--mono); font-size:10.5px}
+  .rail{display:flex; gap:22px; overflow-x:auto; padding:6px 2px 20px; scroll-snap-type:x mandatory}
+  .rail::-webkit-scrollbar{height:8px}
+  .rail::-webkit-scrollbar-thumb{background:var(--card2); border-radius:8px}
+  .cell{scroll-snap-align:start; flex:0 0 auto}
+  .cell .cap{font-family:var(--body); font-size:11.5px; font-weight:600; color:var(--fg); margin:0 0 8px; display:flex; align-items:center; gap:8px}
+  .cell .cap .n{background:var(--brand); color:#fff; font-family:var(--mono); font-size:9px; padding:3px 8px; border-radius:999px; letter-spacing:.03em}
+
+  /* ===== phone frame (390px, ancho lógico iPhone 14) ===== */
+  .phone{width:390px; height:844px; background:var(--bg); border:1.5px solid var(--border); border-radius:38px; overflow:hidden; position:relative; box-shadow:var(--shadow)}
+  .pt{position:absolute; top:0; left:0; right:0; height:25px; display:flex; align-items:center; justify-content:space-between; padding:0 19px; font-family:var(--mono); font-size:9px; color:var(--fg); z-index:5; letter-spacing:.02em}
+  .pt .dots{letter-spacing:1.5px; opacity:.7}
+  .sbar{position:absolute; bottom:6px; left:50%; transform:translateX(-50%); width:112px; height:4px; border-radius:999px; background:var(--fg); opacity:.28; z-index:6}
+  .scr{position:absolute; top:25px; left:0; right:0; bottom:0; overflow:hidden}
+
+  /* ===== top / appbar ===== */
+  .topbar{display:flex; align-items:center; gap:11px; padding:11px 13px}
+  .topbar .lead{font-family:var(--mono); font-size:9px; letter-spacing:.12em; text-transform:uppercase; color:var(--subtle)}
+  .topbar .ttl{font-family:var(--display); font-size:17px; font-weight:700; letter-spacing:-.015em}
+  .topbar .glyph{width:34px; height:34px; border-radius:11px; background:var(--tile); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; overflow:hidden; flex:0 0 auto}
+  .topbar .glyph.brand{background:var(--brand); border-color:var(--brand)}
+  .topbar .glyph.brand .logo{width:78%; height:78%}
+  .topbar .glyph .logo{width:80%; height:80%}
+  .spacer{flex:1}
+  .iconbtn{width:36px; height:36px; border-radius:11px; background:var(--card); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; color:var(--fg); flex:0 0 auto}
+  .iconbtn.brand{background:var(--brand); border-color:var(--brand); color:#fff}
+  .ico{width:19px; height:19px; display:block}
+
+  /* ===== hero ===== */
+  .hero{background:var(--card); border:1px solid var(--border); border-radius:var(--r-plan); padding:17px}
+  .hero.brand{background:var(--grad); border-color:transparent; color:#fff}
+  .hero .kick{font-family:var(--mono); font-size:8.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--brand); font-weight:500}
+  .hero.brand .kick{color:rgba(255,255,255,0.85)}
+  .hero h3{font-family:var(--serif); font-size:21px; font-weight:600; letter-spacing:-.01em; line-height:1.12; margin:7px 0 5px}
+  .hero.brand h3{color:#fff; font-size:30px; line-height:1.02; font-weight:600; letter-spacing:-.015em}
+  .hero p{font-family:var(--body); font-size:11.5px; color:var(--muted); margin:0; line-height:1.55}
+  .hero.brand p{color:rgba(255,255,255,0.9)}
+
+  /* ===== list ===== */
+  .sect-lbl{font-family:var(--mono); font-size:8.5px; letter-spacing:.15em; text-transform:uppercase; color:var(--subtle); font-weight:500; margin:16px 0 8px}
+  .list{border:1px solid var(--border); border-radius:var(--r-card); overflow:hidden; background:var(--card)}
+  .row{display:flex; align-items:center; gap:11px; padding:12px 13px}
+  .row + .row{border-top:1px solid var(--border)}
+  .row .row-ico{width:35px; height:35px; border-radius:10px; background:var(--tile); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; color:var(--fg); flex:0 0 auto}
+  .row .row-ico.brand{background:var(--chip); border-color:transparent; color:var(--chip-ink)}
+  .row .t{font-family:var(--body); font-size:12.5px; font-weight:600; color:var(--fg)}
+  .row .d{font-family:var(--body); font-size:10.5px; color:var(--muted); margin-top:1px; line-height:1.4}
+  .row .chev{color:var(--subtle); margin-left:auto}
+  .row .grow{flex:1; min-width:0}
+
+  /* ===== controls ===== */
+  .seg{display:flex; background:var(--seg-bg); border:1px solid var(--border); border-radius:var(--pill); padding:4px; gap:4px}
+  .seg div{flex:1; text-align:center; font-family:var(--body); font-size:11px; font-weight:600; color:var(--muted); padding:8px 0; border-radius:var(--pill); cursor:default; min-height:36px; display:flex; align-items:center; justify-content:center}
+  .seg div.on{background:var(--seg-on); color:#fff}
+  .toggle{width:46px; height:27px; border-radius:999px; background:var(--card2); border:1px solid var(--border); position:relative; margin-left:auto; flex:0 0 auto}
+  .toggle::after{content:''; position:absolute; top:2px; left:2px; width:21px; height:21px; border-radius:50%; background:#fff; transition:.2s; box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .toggle.on{background:var(--brand); border-color:var(--brand)}
+  .toggle.on::after{left:21px}
+  .pill{display:inline-flex; align-items:center; gap:6px; border:1px solid var(--border); background:var(--card); border-radius:var(--pill); padding:5px 11px; font-family:var(--mono); font-size:8.5px; letter-spacing:.11em; text-transform:uppercase; color:var(--muted)}
+  .pill.brand{background:var(--chip); color:var(--chip-ink); border-color:transparent}
+  .pill .dot{width:7px; height:7px; border-radius:50%; background:currentColor}
+  .chip{display:inline-flex; align-items:center; gap:5px; background:var(--chip); color:var(--chip-ink); font-family:var(--body); font-size:10px; font-weight:600; padding:5px 10px; border-radius:999px}
+  .chip.gray{background:var(--chip-gray); color:var(--chip-gray-ink)}
+  .chip.ok{background:rgba(34,180,110,0.15); color:var(--ok)}
+  .btn{display:flex; align-items:center; justify-content:center; gap:8px; font-family:var(--display); font-weight:600; font-size:13.5px; border-radius:13px; padding:13px; border:1px solid transparent; min-height:46px}
+  .btn.pri{background:var(--brand); color:#fff}
+  .btn.ghost{background:transparent; border-color:var(--border); color:var(--fg)}
+  .btn.danger{background:transparent; border-color:var(--border); color:var(--warn)}
+  .btn.dark{background:#fff; color:#0b0b0c}
+  .search{display:flex; align-items:center; gap:9px; background:var(--input); border:1px solid var(--border); border-radius:var(--pill); padding:12px 14px; min-height:46px}
+  .search input{border:0; outline:0; font-family:var(--body); font-size:12px; color:var(--fg); width:100%; background:transparent}
+  .search input::placeholder{color:var(--subtle)}
+  .field{display:flex; align-items:center; gap:10px; background:var(--input); border:1px solid var(--border); border-radius:var(--r-card); padding:11px 14px}
+  .field .flabel{font-family:var(--mono); font-size:8px; letter-spacing:.13em; text-transform:uppercase; color:var(--subtle)}
+  .field .fval{font-family:var(--body); font-size:12px; color:var(--fg)}
+
+  /* ===== notas naranjas de anotación (bajo cada teléfono) ===== */
+  .anno{margin:13px 2px 0; border-left:2px solid var(--brand); padding:1px 0 1px 11px}
+  .anno .ah{font-family:var(--mono); font-size:8.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--brand); font-weight:500}
+  .anno p{font-family:var(--body); font-size:10.5px; line-height:1.62; color:var(--muted); margin:5px 0 0}
+  .anno p b{color:var(--fg); font-weight:600}
+  .anno code{font-family:var(--mono); font-size:9.5px; background:var(--chip); color:var(--chip-ink); padding:1px 5px; border-radius:5px}
+  .anno .mono-spec{margin-top:8px; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:9px 11px;
+    font-family:var(--mono); font-size:8.5px; line-height:2; color:var(--muted)}
+  .anno .mono-spec .lbl{color:var(--subtle); letter-spacing:.08em; text-transform:uppercase; display:inline-block; width:112px}
+  .anno .mono-spec .val{color:var(--fg)}
+  .anno .mono-spec .cop{color:var(--brand); margin-left:6px}
+
+  /* ===== pantalla 1 · tarjetas de sección del prompt ===== */
+  .seccard{display:flex; gap:10px; background:var(--card); border:1px solid var(--border); border-radius:var(--r-card); padding:11px 12px; margin-bottom:8px}
+  .seccard.open{border-color:rgba(255,77,0,0.45); background:var(--card2)}
+  .handle{font-family:var(--mono); font-size:11px; color:var(--subtle); letter-spacing:-1px; margin-top:3px; flex:0 0 auto}
+  .seccard .t{font-family:var(--body); font-size:12.5px; font-weight:600; color:var(--fg)}
+  .seccard .d{font-family:var(--body); font-size:10.5px; color:var(--muted); margin-top:2px; line-height:1.45}
+  .seccard .meta{font-family:var(--mono); font-size:8px; letter-spacing:.09em; text-transform:uppercase; color:var(--subtle); margin-top:5px}
+  .sc-right{display:flex; flex-direction:column; align-items:flex-end; gap:7px; margin-left:auto; flex:0 0 auto}
+  .editor{margin-top:10px; border:1px solid var(--border); border-radius:11px; background:var(--input); overflow:hidden}
+  .editor .scope{font-family:var(--mono); font-size:8.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--brand); padding:8px 11px; border-bottom:1px solid var(--border); background:var(--chip)}
+  .editor .etxt{padding:10px 11px; font-family:var(--body); font-size:11px; line-height:1.78; color:var(--fg)}
+  .editor .etxt .md{font-family:var(--mono); font-size:10px; color:var(--chip-ink); display:block; margin-bottom:4px}
+  .editor .emeta{padding:7px 11px; border-top:1px solid var(--border); font-family:var(--mono); font-size:8px; letter-spacing:.08em; text-transform:uppercase; color:var(--subtle); display:flex; justify-content:space-between; align-items:center}
+  .editor .emeta .w{color:var(--chip-ink)}
+  .footbar{position:absolute; bottom:0; left:0; right:0; background:var(--bg); border-top:1px solid var(--border); padding:11px 13px 16px}
+  .footbar .fbtns{display:flex; gap:8px}
+  .footbar .fbtns .btn{flex:1; padding:12px 8px; font-size:12.5px}
+  .doclink{display:flex; align-items:center; justify-content:center; gap:7px; min-height:32px; margin-top:7px;
+    font-family:var(--mono); font-size:9px; letter-spacing:.12em; text-transform:uppercase; color:var(--brand)}
+
+  /* ===== pantalla 2 · filas de proveedor y clave ===== */
+  .mchip{display:inline-flex; align-items:center; background:var(--chip); color:var(--chip-ink); font-family:var(--mono); font-size:8.5px; letter-spacing:.04em; padding:2px 7px; border-radius:999px}
+  .prow{align-items:flex-start}
+  .pright{display:flex; flex-direction:column; align-items:flex-end; gap:5px; margin-left:auto; flex:0 0 auto}
+  .cfg{font-family:var(--mono); font-size:8px; letter-spacing:.11em; text-transform:uppercase; color:var(--brand); min-height:24px; display:flex; align-items:center; padding:2px 2px}
+  .key\boxed{margin-top:10px; border-top:1px solid var(--border); padding-top:10px}
+  .kfield{display:flex; align-items:center; gap:8px; background:var(--input); border:1px solid var(--border); border-radius:10px; padding:12px 12px; min-height:46px}
+  .kfield .kv{font-family:var(--mono); font-size:11px; color:var(--fg); letter-spacing:.06em}
+  .kfield .show{margin-left:auto; font-family:var(--mono); font-size:8px; letter-spacing:.12em; text-transform:uppercase; color:var(--brand); padding:6px 2px}
+  .kbtns{display:flex; gap:8px; margin-top:9px}
+  .kbtns .btn{flex:1; padding:12px 6px; font-size:12px}
+  .honest{display:flex; gap:7px; margin-top:9px; font-family:var(--body); font-size:10px; color:var(--muted); line-height:1.55}
+  .honest .ico{width:14px; height:14px; flex:0 0 auto; margin-top:1px}
+
+  /* ===== pantalla 3 · dispositivo ===== */
+  .scope-card{background:var(--card); border:1px solid var(--border); border-radius:var(--r-card); padding:12px 13px; margin-bottom:8px}
+  .scope-card .st{display:flex; align-items:center; gap:9px}
+  .scope-card .t{font-family:var(--body); font-size:12.5px; font-weight:600; color:var(--fg)}
+  .scope-card .d{font-family:var(--body); font-size:10.5px; color:var(--muted); margin-top:3px; line-height:1.5}
+  .vdet{font-family:var(--mono); font-size:8px; letter-spacing:.11em; text-transform:uppercase; color:var(--brand); min-height:24px; display:inline-flex; align-items:center; margin-top:5px}
+  .tokrow{display:flex; align-items:center; gap:8px; margin-top:7px; padding-top:8px; border-top:1px dashed var(--border)}
+  .tokrow .tok{font-family:var(--mono); font-size:9px; color:var(--chip-ink); background:var(--chip); padding:3px 8px; border-radius:7px}
+  .tokrow .tk-lbl{font-family:var(--mono); font-size:8px; letter-spacing:.1em; text-transform:uppercase; color:var(--subtle)}
+  .acc{display:flex; align-items:center; gap:11px; background:var(--card); border:1px solid var(--border); border-radius:var(--r-card); padding:13px; min-height:52px}
+  .acc .t{font-family:var(--body); font-size:12.5px; font-weight:600; color:var(--fg)}
+  .acc .d{font-family:var(--body); font-size:10px; color:var(--muted); margin-top:2px; line-height:1.4}
+  .actrow{display:flex; gap:8px; margin-top:12px}
+  .actrow .btn{flex:1; padding:13px 6px; font-size:12px}
+
+  .footnote{max-width:1340px; margin:40px auto 0; font-family:var(--body); font-size:11.5px; color:var(--muted); line-height:1.7; border-top:1px solid var(--border); padding-top:18px}
+  .footnote b{color:var(--fg)}
+  .footnote code{font-family:var(--mono); font-size:10px}
+</style>
+</head>
+<body>
+
+<div class="themectl">
+  <div class="lg"><img class="logo" src="assets/yachaq-logo-white.png" alt="Yachaq"></div>
+  <button id="btnDark" class="on" onclick="setTheme('dark')">Oscuro</button>
+  <button id="btnLight" onclick="setTheme('light')">Claro</button>
+</div>
+
+<div class="doc-head">
+  <div class="wm">
+    <div class="lg"><img class="logo" src="assets/yachaq-logo-white.png" alt="Yachaq"></div>
+    <div class="wordmark">YACHAQ<span class="ai">.AI</span></div>
+  </div>
+  <h1>Ajustes — tres pantallas rediseñadas (instrucciones · proveedores · dispositivos)</h1>
+  <div class="sub">Rediseño UX de <b>Instrucciones del agente</b>, <b>Proveedores y claves</b> y <b>Dispositivos</b> para la app Yachaq (Expo). Los valores que se muestran son <b>datos reales del agente</b>: las notas naranjas bajo cada teléfono marcan de qué campo vivo viene cada dato y cómo se comportan los estados. Controles con área táctil mínima de <b>44 px</b>. Aprueba o corrige aquí y luego replico exacto en Expo.</div>
+</div>
+
+<!-- ============================================================= -->
+<div class="notes">
+  <h2>Notas de diseño</h2>
+  <p class="desc">Qué problema resuelve cada rediseño, antes de mirar las pantallas.</p>
+  <div class="grid">
+    <div class="ncard">
+      <div class="kick">01 · Instrucciones del agente</div>
+      <h4>De un textarea gigante a secciones editables</h4>
+      <p><b>Problema:</b> el prompt del sistema es un solo bloque de texto enorme que nadie se atreve a tocar: cualquier edición puede romper secciones enteras y no se ve qué cambió.</p>
+      <p><b>Rediseño:</b> las secciones reales del markdown (<code>Identity</code>, <code>Rules</code>, <code>Style</code>, <code>Tools</code>…) se convierten en tarjetas con título, vista previa, conteo de palabras, origen y estado. Cada tarjeta se abre para editar <b>solo esa sección</b>, con el alcance siempre a la vista. Los usuarios avanzados conservan la <b>vista documento completo</b>.</p>
+    </div>
+    <div class="ncard">
+      <div class="kick">02 · Proveedores y claves</div>
+      <h4>Una lista larga que por fin se escanea</h4>
+      <p><b>Problema:</b> 12 proveedores en una lista plana, cada uno con su estado de clave y su botón "Añadir/Reemplazar": imposible de escanear y fácil de confundir.</p>
+      <p><b>Rediseño:</b> resumen del modelo activo arriba, buscador, filtros <b>Todos · Con clave · Sin clave</b> y filas agrupadas por estado. La clave se edita dentro de una fila expandida, siempre enmascarada, con la nota honesta de dónde se guarda.</p>
+    </div>
+    <div class="ncard">
+      <div class="kick">03 · Dispositivos</div>
+      <h4>Primero lo humano, lo técnico en un cajón</h4>
+      <p><b>Problema:</b> la pantalla actual vuelca datos crudos: clave pública en base64 (<code>x …</code> <code>y …</code>), huella SHA-256 y tokens de alcance sin traducir. Asusta y no explica nada.</p>
+      <p><b>Rediseño:</b> el dispositivo, el estado de seguridad explicado en español llano y los permisos como tarjetas comprensibles. Todo lo técnico (id, clave pública, huella del servidor) vive dentro de un acordeón <b>cerrado por defecto</b>, con botones <b>Copiar</b>.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================= -->
+<div class="sec">
+  <h2>Las tres pantallas — rediseño UX</h2>
+  <p class="desc">Un teléfono por rediseño, lado a lado. Cada uno lleva debajo sus notas naranjas: origen de los datos reales, estados del flujo y casos vacíos o de error.</p>
+</div>
+<div class="sec"><div class="rail">
+
+  <!-- ============ PANTALLA 1 · INSTRUCCIONES DEL AGENTE ============ -->
+  <div class="cell"><div class="cap"><span class="n">1</span> Instrucciones del agente · editor por secciones</div>
+    <div class="phone"><div class="pt"><span>9:41</span><span class="dots">▪▪▪ ▮</span></div>
+      <div class="scr">
+        <div class="topbar">
+          <div class="iconbtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg></div>
+          <div class="ttl">Instrucciones del agente</div>
+          <div class="spacer"></div>
+          <div class="iconbtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></div>
+        </div>
+        <div style="padding:2px 14px 0">
+          <!-- header card: perfil, origen, totales, guardado -->
+          <div class="hero" style="padding:15px">
+            <div class="kick">Prompt del sistema</div>
+            <h3 style="font-family:var(--serif); font-size:19px">Yachaq · perfil principal</h3>
+            <div style="display:flex; gap:7px; align-items:center; flex-wrap:wrap; margin-top:9px">
+              <span class="pill brand"><span class="dot"></span>Origen · plugin oficial</span>
+              <span class="chip gray">12 secciones · 2 340 palabras</span>
+            </div>
+            <div style="font-family:var(--mono); font-size:8.5px; letter-spacing:.11em; text-transform:uppercase; color:var(--ok); margin-top:10px">● Guardado hace 2 min</div>
+          </div>
+
+          <div class="sect-lbl">Secciones del prompt · 12</div>
+
+          <!-- colapsada -->
+          <div class="seccard">
+            <div class="handle">⠿</div>
+            <div class="grow">
+              <div class="t">Identidad</div>
+              <div class="d">Eres Yachaq, el compañero profesional del usuario. Trabajas con su agente Yachaq…</div>
+              <div class="meta">210 palabras · sección 1 de 12</div>
+            </div>
+            <div class="sc-right"><span class="chip gray">Heredado</span></div>
+          </div>
+
+          <!-- EXPANDIDA · edición de una sola sección -->
+          <div class="seccard open">
+            <div class="handle">⠿</div>
+            <div class="grow" style="min-width:0">
+              <div style="display:flex; align-items:center; gap:8px">
+                <div class="t">Reglas</div>
+                <div class="spacer"></div>
+                <span class="chip">Personalizado</span>
+              </div>
+              <div class="editor">
+                <div class="scope">Editando: Reglas</div>
+                <div class="etxt">
+                  <span class="md">## Reglas</span>
+                  • Nunca inventes datos: si un dato no existe en el agente, dilo con claridad.<br>
+                  • Responde en español (Ecuador); usa otro idioma solo si te hablan en él.<br>
+                  • Antes de una acción con efectos, confirma el alcance con el usuario.<br>
+                  • No muestres claves, tokens ni datos técnicos sensibles en el chat.
+                </div>
+                <div class="emeta"><span>markdown · solo esta sección</span><span class="w">486 palabras</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- colapsadas -->
+          <div class="seccard">
+            <div class="handle">⠿</div>
+            <div class="grow">
+              <div class="t">Estilo</div>
+              <div class="d">Tono cercano y profesional. Frases cortas. Sin signos de exclamación.</div>
+              <div class="meta">152 palabras · sección 3 de 12</div>
+            </div>
+            <div class="sc-right"><span class="chip">Personalizado</span></div>
+          </div>
+
+          <div class="seccard">
+            <div class="handle">⠿</div>
+            <div class="grow">
+              <div class="t">Herramientas</div>
+              <div class="d">Puedes usar navegador, código, archivos, búsqueda y voz según la tarea.</div>
+              <div class="meta">410 palabras · sección 4 de 12</div>
+            </div>
+            <div class="sc-right"><span class="chip gray">Del plugin</span></div>
+          </div>
+
+          <div class="seccard">
+            <div class="handle">⠿</div>
+            <div class="grow">
+              <div class="t">Memoria y contexto</div>
+              <div class="d">Recuerda las preferencias del usuario entre conversaciones del mismo día.</div>
+              <div class="meta">96 palabras · sección 5 de 12</div>
+            </div>
+            <div class="sc-right"><span class="chip gray">Heredado</span></div>
+          </div>
+        </div>
+
+        <!-- acciones -->
+        <div class="footbar">
+          <div class="fbtns">
+            <div class="btn pri">Guardar cambios</div>
+            <div class="btn ghost">Restaurar original</div>
+          </div>
+          <div class="doclink">Vista documento completo <span>›</span></div>
+        </div>
+      </div><div class="sbar"></div></div>
+
+    <div class="anno">
+      <div class="ah">Datos reales del agente</div>
+      <p><b>Datos reales del agente.</b> Títulos, vista previa, conteo de palabras, origen y estado vienen del prompt real (<code>system_prompt</code> / <code>model_config_get</code>); el mock muestra valores reales de ejemplo. Estados: <b>Heredado</b> (de fábrica), <b>Personalizado</b> (editado por ti), <b>Del plugin</b> (aportado por un plugin).</p>
+    </div>
+    <div class="anno">
+      <div class="ah">Estados y vista documento</div>
+      <p>Guardado → <b>«Guardado hace 2 min»</b> · editando → <b>«2 cambios sin guardar»</b> · al guardar → <b>«Guardado · hace unos segundos»</b>. <b>Restaurar original</b> pide confirmación y solo afecta a la sección abierta. <b>Vista documento completo</b> abre el <code>system_prompt</code> íntegro en modo mono, solo para usuarios expertos.</p>
+    </div>
+    <div class="anno">
+      <div class="ah">Estado vacío y error</div>
+      <p>Si el agente no responde con su prompt: <b>«El agente no reportó el prompt principal.»</b> con acciones <b>Reintentar</b> y <b>Pegar prompt</b>. Si falla el guardado: <b>«No se pudo guardar. Tus cambios siguen aquí.»</b> — nunca se pierde texto.</p>
+    </div>
+  </div>
+
+  <!-- ============ PANTALLA 2 · PROVEEDORES Y CLAVES ============ -->
+  <div class="cell"><div class="cap"><span class="n">2</span> Proveedores y claves · lista agrupada</div>
+    <div class="phone"><div class="pt"><span>9:41</span><span class="dots">▪▪▪ ▮</span></div>
+      <div class="scr">
+        <div class="topbar">
+          <div class="iconbtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg></div>
+          <div class="ttl">Proveedores y claves</div>
+          <div class="spacer"></div>
+          <div class="iconbtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20 6L9 17l-5-5"/></svg></div>
+        </div>
+        <div style="padding:2px 14px 0">
+          <!-- resumen -->
+          <div class="hero" style="padding:15px">
+            <div class="kick">Modelo activo</div>
+            <h3 style="font-family:var(--serif); font-size:19px">GPT-5 · OpenAI</h3>
+            <p>El que usa tu agente en todos los chats, salvo que cambies el modelo dentro de una conversación.</p>
+            <div style="margin-top:10px; display:flex; gap:7px; align-items:center; flex-wrap:wrap">
+              <span class="chip ok">3 de 12 proveedores con clave</span>
+              <span class="chip gray">Actualizado hace 1 min</span>
+            </div>
+          </div>
+
+          <!-- búsqueda + filtros -->
+          <div class="search" style="margin-top:12px">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="var(--subtle)" stroke-width="1.9"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+            <input placeholder="Buscar proveedor">
+          </div>
+          <div class="seg" style="margin-top:10px"><div class="on">Todos</div><div>Con clave</div><div>Sin clave</div></div>
+
+          <div class="sect-lbl">Con clave · 3</div>
+          <div class="list">
+            <div class="row prow">
+              <div class="row-ico brand" style="font-family:var(--mono); font-size:13px; font-weight:700">O</div>
+              <div class="grow">
+                <div class="t">OpenAI</div>
+                <div class="d"><span class="mchip">GPT-5</span> · 400K contexto</div>
+              </div>
+              <div class="pright"><span class="chip ok">Clave activa</span><span class="cfg">Configurar ›</span></div>
+            </div>
+
+            <!-- FILA EXPANDIDA · edición de clave -->
+            <div class="row prow" style="align-items:flex-start">
+              <div class="row-ico brand" style="font-family:var(--mono); font-size:13px; font-weight:700">A</div>
+              <div class="grow">
+                <div style="display:flex; align-items:center; gap:8px">
+                  <div class="t">Anthropic</div>
+                  <div class="spacer"></div>
+                  <span class="chip ok">Clave activa</span>
+                </div>
+                <div class="d"><span class="mchip">Claude Sonnet 4.5</span> · 200K contexto</div>
+                <div class="keybox">
+                  <div style="font-family:var(--mono); font-size:8px; letter-spacing:.13em; text-transform:uppercase; color:var(--subtle)">Clave de API de Anthropic</div>
+                  <div class="kfield" style="margin-top:7px">
+                    <svg class="ico" style="width:15px;height:15px" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="1.9"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                    <span class="kv">sk-••••••••••••••••7f2a</span>
+                    <span class="show">Mostrar</span>
+                  </div>
+                  <div class="kbtns">
+                    <div class="btn pri">Guardar clave</div>
+                    <div class="btn danger">Eliminar clave</div>
+                  </div>
+                  <div class="honest">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                    <span>La clave se guarda en el agente, nunca en el teléfono.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sect-lbl">Sin clave · 9</div>
+          <div class="list">
+            <div class="row prow">
+              <div class="row-ico" style="font-family:var(--mono); font-size:13px; font-weight:700">G</div>
+              <div class="grow">
+                <div class="t">Google</div>
+                <div class="d"><span class="mchip">Gemini 2.5 Pro</span> · 1M contexto</div>
+              </div>
+              <div class="pright"><span class="chip gray">Sin clave</span><span class="cfg">Configurar ›</span></div>
+            </div>
+            <div class="row prow">
+              <div class="row-ico" style="font-family:var(--mono); font-size:13px; font-weight:700">Q</div>
+              <div class="grow">
+                <div class="t">Groq</div>
+                <div class="d"><span class="mchip">Llama 4 70B</span> · respuesta rápida</div>
+              </div>
+              <div class="pright"><span class="chip gray">Sin clave</span><span class="cfg">Configurar ›</span></div>
+            </div>
+            <div class="row prow">
+              <div class="row-ico" style="font-family:var(--mono); font-size:13px; font-weight:700">D</div>
+              <div class="grow">
+                <div class="t">DeepSeek</div>
+                <div class="d"><span class="mchip">DeepSeek-V3</span> · económico</div>
+              </div>
+              <div class="pright"><span class="chip gray">Sin clave</span><span class="cfg">Configurar ›</span></div>
+            </div>
+          </div>
+        </div>
+      </div><div class="sbar"></div></div>
+
+    <div class="anno">
+      <div class="ah">Datos reales del agente</div>
+      <p><b>Datos reales del agente.</b> Modelo activo, proveedores, modelos y estado de cada clave vienen en vivo de <code>model_config_get</code> / <code>api_keys</code>. El conteo «3 de 12 proveedores con clave» se recalcula en cada carga; nada está inventado.</p>
+    </div>
+    <div class="anno">
+      <div class="ah">Claves · estados honestos</div>
+      <p>La clave se muestra siempre enmascarada (<code>sk-••••</code>); <b>Mostrar</b> pide confirmación y nunca se copia sola. Estados: <b>Guardando clave…</b> → <b>Clave activa</b> · rechazo → <b>«La clave fue rechazada por el proveedor.»</b> · al eliminar → <b>«Sin clave»</b> con opción de deshacer. Nota fija: <b>«La clave se guarda en el agente, nunca en el teléfono.»</b></p>
+    </div>
+    <div class="anno">
+      <div class="ah">Búsqueda, filtros y errores</div>
+      <p><b>Sin resultados:</b> «Sin resultados para 'azure'» + <b>Limpiar búsqueda</b> — nunca una pantalla vacía muda. <b>Error de red:</b> «No se pudo cargar la lista» conservando la última lista conocida, con <b>Reintentar</b>. Cada fila lleva siempre <b>nombre + modelo + estado + Configurar</b> en el mismo orden visual para poder comparar de arriba abajo.</p>
+    </div>
+  </div>
+
+  <!-- ============ PANTALLA 3 · DISPOSITIVOS ============ -->
+  <div class="cell"><div class="cap"><span class="n">3</span> Dispositivos · humano primero</div>
+    <div class="phone"><div class="pt"><span>9:41</span><span class="dots">▪▪▪ ▮</span></div>
+      <div class="scr">
+        <div class="topbar">
+          <div class="iconbtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg></div>
+          <div class="ttl">Dispositivos</div>
+          <div class="spacer"></div>
+          <div class="lead">3 VINCULADOS</div>
+        </div>
+        <div style="padding:2px 14px 0">
+          <!-- hero: el dispositivo -->
+          <div class="hero" style="padding:15px">
+            <div style="display:flex; align-items:center; gap:12px">
+              <div class="row-ico brand" style="width:48px; height:48px; border-radius:15px"><svg class="ico" style="width:22px;height:22px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10 18h4"/></svg></div>
+              <div class="grow">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap">
+                  <h3 style="font-family:var(--serif); font-size:18px; margin:0">Samsung Galaxy S10e</h3>
+                  <span class="pill brand"><span class="dot"></span>Este dispositivo</span>
+                </div>
+                <p style="margin-top:4px">Vinculado a <b style="color:var(--fg)">manari.yachaq.ai</b></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- seguridad en lenguaje humano -->
+          <div class="sect-lbl">Estado de seguridad</div>
+          <div class="list">
+            <div class="row" style="align-items:flex-start">
+              <div class="row-ico" style="background:rgba(34,180,110,0.15); color:var(--ok); border-color:transparent"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg></div>
+              <div class="grow">
+                <div class="t">Conexión cifrada de extremo a extremo</div>
+                <div class="d">Nadie más puede leer lo que hablas con tu agente, ni en la red.</div>
+              </div>
+            </div>
+            <div class="row" style="align-items:flex-start">
+              <div class="row-ico" style="background:rgba(34,180,110,0.15); color:var(--ok); border-color:transparent"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+              <div class="grow">
+                <div class="t">Clave segura del dispositivo</div>
+                <div class="d">La llave vive en el hardware del teléfono, no en la app.</div>
+                <div style="display:flex; gap:6px; margin-top:7px; flex-wrap:wrap">
+                  <span class="chip ok">Almacén seguro del teléfono</span>
+                  <span class="chip gray">Biometría no requerida</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- permisos como tarjetas humanas -->
+          <div class="sect-lbl">Qué puede hacer este dispositivo</div>
+          <div class="scope-card">
+            <div class="st">
+              <div class="row-ico" style="width:32px; height:32px"><svg class="ico" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+              <div class="t">Conversar</div>
+            </div>
+            <div class="d">Leer y responder tus conversaciones con el agente.</div>
+            <div class="tokrow"><span class="tk-lbl">Detalle</span><span class="tok">chat:read</span><span class="tok">chat:write</span></div>
+            <div class="vdet">ver detalle ⌃</div>
+          </div>
+          <div class="scope-card">
+            <div class="st">
+              <div class="row-ico" style="width:32px; height:32px"><svg class="ico" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div>
+              <div class="t">Archivos</div>
+            </div>
+            <div class="d">Ver, subir y organizar tus archivos.</div>
+            <div class="vdet">ver detalle ⌄</div>
+          </div>
+          <div class="scope-card">
+            <div class="st">
+              <div class="row-ico" style="width:32px; height:32px"><svg class="ico" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18"/></svg></div>
+              <div class="t">Proyectos</div>
+            </div>
+            <div class="d">Crear, activar y editar tus proyectos.</div>
+            <div class="vdet">ver detalle ⌄</div>
+          </div>
+          <div class="scope-card">
+            <div class="st">
+              <div class="row-ico" style="width:32px; height:32px"><svg class="ico" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></div>
+              <div class="t">Voz</div>
+            </div>
+            <div class="d">Grabar notas de voz y transcribirlas.</div>
+            <div class="vdet">ver detalle ⌄</div>
+          </div>
+        </div>
+
+        <!-- acordeón TÉCNICO, cerrado por defecto -->
+        <div style="padding:2px 14px 0">
+          <div class="acc">
+            <div class="row-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg></div>
+            <div class="grow">
+              <div class="t">Detalles técnicos</div>
+              <div class="d">Id del dispositivo · clave pública · huella SHA-256</div>
+            </div>
+            <span class="chip gray">Cerrado</span>
+            <svg class="ico" style="color:var(--subtle)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+          <div class="actrow">
+            <div class="btn ghost">Copiar datos para soporte</div>
+            <div class="btn pri">Verificar conexión</div>
+          </div>
+        </div>
+      </div><div class="sbar"></div></div>
+
+    <div class="anno">
+      <div class="ah">Datos reales del agente</div>
+      <p><b>Datos reales del agente.</b> Nombre del dispositivo, servidor vinculado, permisos y estado de seguridad vienen en vivo del agente (<code>device_info</code> / <code>api_keys</code>); el mock muestra valores reales de ejemplo. <b>Sin UUIDs ni base64 a la vista — todo lo técnico va dentro del acordeón.</b></p>
+    </div>
+    <div class="anno">
+      <div class="ah">Dentro del acordeón «Detalles técnicos»</div>
+      <p>Cerrado por defecto. Al abrirse muestra tres bloques, cada uno con su botón <b>Copiar</b> y sin romper la vista principal:</p>
+      <div class="mono-spec">
+        <div><span class="lbl">Id dispositivo</span><span class="val">dev_7c41f0a2</span><span class="cop">Copiar</span></div>
+        <div><span class="lbl">Clave pública</span><span class="val">MCowBQYDK2VwAyEA8t3k…V4Q</span><span class="cop">Copiar</span></div>
+        <div><span class="lbl">Huella SHA-256</span><span class="val">9f 2c a4 17 b8 03 e6 5d…</span><span class="cop">Copiar</span></div>
+      </div>
+      <p>La huella lleva su explicación en español llano: <b>«Sirve para verificar que el teléfono habla con tu agente y no con otro servidor.»</b></p>
+    </div>
+    <div class="anno">
+      <div class="ah">Estados de las acciones</div>
+      <p><b>Verificar conexión:</b> «Verificando…» → «Verificado · hace unos segundos» (verde) o «No se pudo verificar · Reintentar». <b>Copiar datos para soporte:</b> «Copiado ✓» durante 2 s; copia solo lo visible (id, modelo, versión) — nunca claves ni huellas completas.</p>
+    </div>
+  </div>
+
+</div></div>
+
+<div class="footnote">
+  <b>3 pantallas · 1 módulo (Ajustes) · light + dark.</b> Rediseño de <b>Instrucciones del agente</b> (editor por secciones sobre el <code>system_prompt</code> real), <b>Proveedores y claves</b> (resumen + buscador + filtros + filas agrupadas sobre <code>model_config_get</code> / <code>api_keys</code>) y <b>Dispositivos</b> (humano primero, técnico en acordeón). Todo lo que se muestra son <b>datos reales del agente</b>; las notas naranjas indican el campo de origen y los estados de cada flujo. Controles con área táctil ≥ 44 px, texto en español (Ecuador), sin signos de exclamación.<br>
+  <b>Referencia única antes de codificar:</b> aprueba o corrige aquí y luego replico exacto en Expo.
+</div>
+
+<script>
+  function applyLogos(t){
+    var white='assets/yachaq-logo-white.png', ink='assets/yachaq-logo-ink.png';
+    document.querySelectorAll('img.logo').forEach(function(el){
+      var onBrand = el.closest('.hero.brand, .glyph.brand, .btn.dark, .bubble.me, .composer .send');
+      el.src = (t==='dark' || onBrand) ? white : ink;
+    });
+  }
+  function setTheme(t){
+    document.documentElement.dataset.theme = t;
+    document.getElementById('btnDark').classList.toggle('on', t==='dark');
+    document.getElementById('btnLight').classList.toggle('on', t==='light');
+    applyLogos(t);
+  }
+  setTheme('dark');
+</script>
+</body>
+</html>
