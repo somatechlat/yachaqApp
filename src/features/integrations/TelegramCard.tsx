@@ -16,6 +16,7 @@ import {
   type TelegramBotConfig,
   type TelegramChannelConfig,
 } from '@/api/integrations';
+import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
 import { Button, Card, EmptyState, IconTile, Segment, Toggle, YachaqText } from '@/ui';
 
@@ -46,6 +47,7 @@ export function TelegramCard({
   toggle: PluginToggleState;
 }) {
   const theme = useTheme();
+  const t = useT();
 
   const [draft, setDraft] = useState<TelegramChannelConfig>(config);
   const [pluginOn, setPluginOn] = useState<PluginToggleState>(toggle);
@@ -100,9 +102,9 @@ export function TelegramCard({
     const saved = await savePluginConfig(TELEGRAM_PLUGIN, telegramSettings(draft));
     if (!mounted.current) return;
     setSaving(false);
-    if (saved.ok) setNote('Configuración guardada');
+    if (saved.ok) setNote(t('integrations.saved'));
     else setActionFailure(saved.failure);
-  }, [draft]);
+  }, [draft, t]);
 
   const onTogglePlugin = useCallback(async (value: boolean) => {
     setNote(null);
@@ -116,8 +118,8 @@ export function TelegramCard({
       return;
     }
     setPluginOn(value ? 'enabled' : 'disabled');
-    setNote(value ? 'Plugin de Telegram activado' : 'Plugin de Telegram desactivado');
-  }, []);
+    setNote(value ? t('integrations.telegram.plugin.on') : t('integrations.telegram.plugin.off'));
+  }, [t]);
 
   const restoreDefaults = useCallback(async () => {
     setNote(null);
@@ -129,21 +131,21 @@ export function TelegramCard({
       return;
     }
     setDraft(parseTelegramConfig(res.value));
-    setNote('Valores predeterminados cargados — pulsa Guardar para aplicarlos');
-  }, []);
+    setNote(t('integrations.defaultsLoaded'));
+  }, [t]);
 
   /* Status is honest: "Verificado" only after the real token test passes. */
   const hasToken = draft.bots.some((bot) => bot.token.trim() !== '');
   const status: { tone: StatusTone; label: string } =
     testResult !== null
       ? testResult.success
-        ? { tone: 'connected', label: 'Verificado' }
-        : { tone: 'attention', label: 'Error de prueba' }
+        ? { tone: 'connected', label: t('integrations.status.verified') }
+        : { tone: 'attention', label: t('integrations.status.testError') }
       : !hasToken
-        ? { tone: 'off', label: 'Sin configurar' }
+        ? { tone: 'off', label: t('integrations.status.notConfigured') }
         : pluginOn === 'disabled'
-          ? { tone: 'off', label: 'Desactivado' }
-          : { tone: 'off', label: 'Configurado' };
+          ? { tone: 'off', label: t('integrations.status.disabled') }
+          : { tone: 'off', label: t('integrations.status.configured') };
 
   return (
     <Card style={{ gap: theme.rem * 0.9 }}>
@@ -152,8 +154,11 @@ export function TelegramCard({
         title={'Telegram'}
         subtitle={
           draft.bots.length === 0
-            ? 'Sin bots configurados'
-            : `${draft.bots.length} ${draft.bots.length === 1 ? 'bot configurado' : 'bots configurados'}`
+            ? t('integrations.telegram.noBots')
+            : t(draft.bots.length === 1 ? 'integrations.telegram.bots.one' : 'integrations.telegram.bots.many').replace(
+                '{count}',
+                String(draft.bots.length),
+              )
         }
         status={status}
       />
@@ -161,9 +166,9 @@ export function TelegramCard({
       {draft.bots.length === 0 ? (
         <EmptyState
           icon="chat"
-          title={'Sin bots'}
-          body={'Crea un bot con @BotFather, pega aquí su token y habla con tu agente desde Telegram.'}
-          action={{ label: 'Añadir bot', onPress: () => setDraft({ ...draft, bots: [defaultTelegramBot()] }) }}
+          title={t('integrations.telegram.empty.title')}
+          body={t('integrations.telegram.empty.body')}
+          action={{ label: t('integrations.telegram.addBot'), onPress: () => setDraft({ ...draft, bots: [defaultTelegramBot()] }) }}
         />
       ) : (
         draft.bots.map((bot, index) => (
@@ -174,28 +179,31 @@ export function TelegramCard({
           >
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.rem * 0.7 }}>
               <YachaqText role="eyebrow" tracking={0.2} muted style={{ flex: 1 }}>
-                {bot.name.trim() !== '' ? bot.name : `Bot ${index + 1}`}
+                {bot.name.trim() !== '' ? bot.name : t('integrations.telegram.botName').replace('{n}', String(index + 1))}
               </YachaqText>
               <Toggle
                 value={bot.enabled}
                 onChange={(enabled) => replaceBot(index, { ...bot, enabled })}
-                accessibilityLabel={`Activar ${bot.name || `bot ${index + 1}`}`}
+                accessibilityLabel={t('integrations.telegram.toggleBot').replace(
+                  '{name}',
+                  bot.name || t('integrations.telegram.botNameLower').replace('{n}', String(index + 1)),
+                )}
               />
             </View>
 
             <LabeledInput
-              label={'Nombre'}
+              label={t('integrations.field.name')}
               value={bot.name}
               onChangeText={(name) => replaceBot(index, { ...bot, name })}
-              placeholder={'my_bot'}
+              placeholder={t('integrations.telegram.name.placeholder')}
               mono
               autoCapitalize="none"
             />
             <LabeledInput
-              label={'Token del bot'}
+              label={t('integrations.telegram.botToken')}
               value={bot.token}
               onChangeText={(token) => replaceBot(index, { ...bot, token })}
-              placeholder={'123456789:AA…'}
+              placeholder={t('integrations.telegram.token.placeholder')}
               secure
               mono
               autoCapitalize="none"
@@ -203,32 +211,32 @@ export function TelegramCard({
 
             <View style={{ gap: theme.rem * 0.35 }}>
               <YachaqText role="eyebrow" tracking={0.2} muted>
-                {'Entrega de mensajes'}
+                {t('integrations.telegram.delivery')}
               </YachaqText>
               <Segment
                 options={[
-                  { value: 'polling', label: 'Sondeo' },
-                  { value: 'webhook', label: 'Webhook' },
+                  { value: 'polling', label: t('integrations.telegram.mode.polling') },
+                  { value: 'webhook', label: t('integrations.telegram.mode.webhook') },
                 ]}
                 value={bot.mode}
                 onChange={(mode) => replaceBot(index, { ...bot, mode })}
-                accessibilityLabel={'Modo de entrega del bot'}
+                accessibilityLabel={t('integrations.telegram.mode.label')}
               />
             </View>
 
             {bot.mode === 'webhook' ? (
               <>
                 <LabeledInput
-                  label={'URL del webhook'}
+                  label={t('integrations.telegram.webhookUrl')}
                   value={bot.webhookUrl}
                   onChangeText={(webhookUrl) => replaceBot(index, { ...bot, webhookUrl })}
-                  placeholder={'https://tu-servidor'}
+                  placeholder={t('integrations.telegram.webhookUrl.placeholder')}
                   mono
                   keyboardType="url"
                   autoCapitalize="none"
                 />
                 <LabeledInput
-                  label={'Secreto del webhook'}
+                  label={t('integrations.telegram.webhookSecret')}
                   value={bot.webhookSecret}
                   onChangeText={(webhookSecret) => replaceBot(index, { ...bot, webhookSecret })}
                   secure
@@ -239,23 +247,23 @@ export function TelegramCard({
             ) : null}
 
             <CommaListInput
-              label={'Usuarios permitidos'}
+              label={t('integrations.telegram.allowedUsers')}
               value={bot.allowedUsers}
               onChange={(allowedUsers) => replaceBot(index, { ...bot, allowedUsers })}
-              placeholder={'123456789, @usuario'}
-              hint={'IDs o @usuario de Telegram. Con la lista vacía, cualquiera puede usar el bot.'}
+              placeholder={t('integrations.telegram.allowedUsers.placeholder')}
+              hint={t('integrations.telegram.allowedUsers.hint')}
             />
 
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.rem * 0.55 }}>
               <Button
-                label={'Probar conexión'}
+                label={t('integrations.test.run')}
                 variant="ghost"
                 busy={testing && testIndex === index}
                 disabled={testing && testIndex !== index}
                 onPress={() => void runTest(index, bot)}
               />
               <Button
-                label={'Eliminar bot'}
+                label={t('integrations.telegram.removeBot')}
                 variant="ghost"
                 onPress={() => {
                   setDraft({ ...draft, bots: draft.bots.filter((_, i) => i !== index) });
@@ -276,12 +284,12 @@ export function TelegramCard({
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.rem * 0.55 }}>
         <Button
-          label={'Añadir bot'}
+          label={t('integrations.telegram.addBot')}
           variant="ghost"
           onPress={() => setDraft({ ...draft, bots: [...draft.bots, defaultTelegramBot()] })}
         />
-        <Button label={'Guardar'} busy={saving} onPress={() => void runSave()} />
-        <Button label={'Restaurar valores'} variant="ghost" onPress={() => void restoreDefaults()} />
+        <Button label={t('common.save')} busy={saving} onPress={() => void runSave()} />
+        <Button label={t('integrations.restoreDefaults')} variant="ghost" onPress={() => void restoreDefaults()} />
       </View>
 
       <View
@@ -294,22 +302,22 @@ export function TelegramCard({
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.rem * 0.7 }}>
           <YachaqText role="body" weight={600} style={{ flex: 1 }}>
-            {'Plugin activo'}
+            {t('integrations.plugin.active')}
           </YachaqText>
           <Toggle
             value={pluginOn === 'enabled'}
             onChange={(value) => void onTogglePlugin(value)}
-            accessibilityLabel={'Activar el plugin de Telegram'}
+            accessibilityLabel={t('integrations.telegram.plugin.toggle')}
           />
         </View>
         <YachaqText role="code" muted size={theme.rem * 0.72}>
-          {'Cada bot también necesita su propio interruptor «activo» arriba. Los cambios de token o modo reinician el bot al guardar.'}
+          {t('integrations.telegram.plugin.hint')}
         </YachaqText>
       </View>
 
       {actionFailure !== null ? <FailureView failure={actionFailure} /> : null}
       {note !== null ? <ActionNote text={note} accent /> : null}
-      {toggling ? <ActionNote text={'Aplicando…'} /> : null}
+      {toggling ? <ActionNote text={t('integrations.applying')} /> : null}
     </Card>
   );
 }

@@ -23,7 +23,7 @@ import {
   wordmarkStyle,
 } from '@/theme';
 import { CardBrandContext } from './CardBrandContext';
-import { Amauta } from './Amauta';
+import { YachaqMark } from './YachaqMark';
 
 export type TextRole =
   | 'display'
@@ -144,13 +144,13 @@ export interface WordmarkProps {
   size?: number;
   /** On a brand-coloured ground (hero): `YACHAQ` white, `.AI` ink, mark white. */
   onBrandGround?: boolean;
-  /** Hide the leading amauta mark (when the mark is shown separately). */
+  /** Hide the leading brand mark (when the mark is shown separately). */
   hideMark?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
 /**
- * The brand lockup (BRANDING.md, "Logo"): the *amauta* mark + `YACHAQ` in ink +
+ * The brand lockup (BRANDING.md, "Logo"): the brand mark + `YACHAQ` in ink +
  * `.AI` in brand. The mark is the Yachaq logo — it leads the wordmark wherever a
  * brand mark is required. The product name in prose is "Yachaq".
  */
@@ -170,7 +170,7 @@ export function Wordmark({
       style={[{ flexDirection: 'row', alignItems: 'center', gap: fontSize * 0.5 }, style]}
     >
       {!hideMark ? (
-        <Amauta size={fontSize * 1.18} onBrandGround={onBrandGround} />
+        <YachaqMark size={fontSize * 1.18} onBrandGround={onBrandGround} />
       ) : null}
       <Text
         style={[wordmarkStyle(fontSize), { color: main }]}

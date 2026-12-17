@@ -36,7 +36,7 @@ export function AgentConfigScreen() {
 
   return (
     <Screen>
-      <NavHeader title="Configuración del agente" badge={profileId ?? undefined} />
+      <NavHeader title={t('settings.agent.title')} badge={profileId ?? undefined} />
 
       {status !== 'error' && editor === null ? (
         <View style={{ paddingVertical: theme.space.gutter * 3, alignItems: 'center' }}>
@@ -68,6 +68,7 @@ export function AgentConfigScreen() {
 /** The real identity of the profile being edited (from `build_profile_state`). */
 function ProfileHeader() {
   const theme = useTheme();
+  const t = useT();
   const editor = useAgentConfigStore((state) => state.editor);
   if (editor === null) return null;
   const { profile } = editor;
@@ -80,7 +81,7 @@ function ProfileHeader() {
             ? profile.title.effective
             : profile.title.inherited !== ''
               ? profile.title.inherited
-              : 'Perfil de agente'}
+              : t('settings.agent.profile.fallback')}
         </YachaqText>
         <Pill label={profile.origin} variant="outline" />
       </View>
@@ -90,14 +91,17 @@ function ProfileHeader() {
         </YachaqText>
       ) : null}
       <View style={{ gap: theme.space.gutter * 0.2, marginTop: theme.space.gutter * 0.3 }}>
-        <MetaLine label="Perfil" value={profile.id} mono />
+        <MetaLine label={t('settings.agent.profile')} value={profile.id} mono />
         {profile.title.hasOverride ? (
           <MetaLine
-            label="Nombre"
+            label={t('settings.agent.name')}
             value={
               profile.title.inherited !== ''
-                ? `Personalizado · hereda “${profile.title.inherited}”`
-                : 'Personalizado para este perfil'
+                ? t('settings.agent.name.customInherited').replace(
+                    '{inherited}',
+                    profile.title.inherited,
+                  )
+                : t('settings.agent.name.custom')
             }
           />
         ) : null}

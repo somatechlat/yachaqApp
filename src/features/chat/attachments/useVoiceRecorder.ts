@@ -8,6 +8,9 @@ import {
 } from 'expo-audio';
 import { File } from 'expo-file-system';
 
+import { useLocaleStore } from '@/i18n';
+import { translate } from '@/i18n/messages';
+
 import type { RecordedClip } from './types';
 
 /**
@@ -154,7 +157,7 @@ export function useVoiceRecorder(): UseVoiceRecorder {
       // `expo-audio`'s WAV file recording is Android/iOS only. Say so — no fake recording.
       setState({
         ...IDLE_STATE,
-        error: 'La grabación de voz requiere la app nativa (Android/iOS).',
+        error: translate(useLocaleStore.getState().locale, 'voice.error.web'),
       });
       return false;
     }
@@ -172,14 +175,17 @@ export function useVoiceRecorder(): UseVoiceRecorder {
           // `canAskAgain: false` means the OS will never show the dialog again —
           // the only honest path is the app settings screen.
           permissionBlocked: permission.canAskAgain === false,
-          error: 'Permiso de micrófono denegado.',
+          error: translate(useLocaleStore.getState().locale, 'voice.error.permission_denied'),
         });
         return false;
       }
 
       const active = streamRef.current;
       if (active === null) {
-        setState({ ...IDLE_STATE, error: 'El micrófono no está disponible en esta plataforma.' });
+        setState({
+          ...IDLE_STATE,
+          error: translate(useLocaleStore.getState().locale, 'voice.error.mic_unavailable'),
+        });
         return false;
       }
 
@@ -198,7 +204,7 @@ export function useVoiceRecorder(): UseVoiceRecorder {
       recordingUriRef.current = null;
       setState({
         ...IDLE_STATE,
-        error: 'No se pudo iniciar la grabación.',
+        error: translate(useLocaleStore.getState().locale, 'voice.error.start_failed'),
         errorDetail: error instanceof Error ? error.message : String(error),
       });
       return false;
@@ -223,7 +229,7 @@ export function useVoiceRecorder(): UseVoiceRecorder {
     } catch (error) {
       setState({
         ...IDLE_STATE,
-        error: 'No se pudo guardar la grabación.',
+        error: translate(useLocaleStore.getState().locale, 'voice.error.save_failed'),
         errorDetail: error instanceof Error ? error.message : String(error),
       });
     } finally {

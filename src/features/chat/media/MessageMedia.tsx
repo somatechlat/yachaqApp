@@ -171,22 +171,26 @@ function TranscriptArea({
               return transcribeWavUri(cached.value.uri, ctxid ?? undefined);
             });
       if (!result.ok) {
-        setFailure(describeApiFailure(result.failure));
+        // Log-only: the raw server detail must never surface in the UI.
+        console.warn(describeApiFailure(result.failure));
+        setFailure(t('voice.transcribe_error'));
         return;
       }
       const produced = result.value.success ? result.value.text.trim() : '';
       if (produced === '') {
-        setFailure(result.value.error ?? null);
+        if (result.value.error !== null) console.warn(`[voice] ${result.value.error}`);
+        setFailure(t('voice.transcribe_error'));
         return;
       }
       rememberTranscript(attachment.name, produced);
       setRetried(produced);
     } catch (error) {
-      setFailure(error instanceof Error ? error.message : String(error));
+      console.warn(error);
+      setFailure(t('voice.transcribe_error'));
     } finally {
       setBusy(false);
     }
-  }, [attachment.localUri, attachment.name, ctxid, pendingKey, retrySend]);
+  }, [attachment.localUri, attachment.name, ctxid, pendingKey, retrySend, t]);
 
   return (
     <View style={{ gap: theme.rem * 0.3 }}>
@@ -204,7 +208,7 @@ function TranscriptArea({
       ) : (
         <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: theme.rem * 0.4 }}>
           <YachaqText role="body" size={theme.rem * 0.8} color={mutedColor}>
-            Sin transcripción
+            {t('voice.no_transcript')}
           </YachaqText>
           <Pressable
             onPress={() => void onRetry()}

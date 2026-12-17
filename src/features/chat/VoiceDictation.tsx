@@ -5,6 +5,7 @@ import { transcribeWavUri } from '@/api/chat-media';
 import { describeApiFailure, localizeApiFailure } from '@/api/errors';
 import { formatDurationMs } from '@/features/voice/audio';
 import { useLocaleStore, useT } from '@/i18n';
+import { translate } from '@/i18n/messages';
 import { useChatStore } from '@/state/chat-store';
 import { useTheme } from '@/theme';
 import { Icon, YachaqText } from '@/ui';
@@ -116,20 +117,20 @@ export function useVoiceDictation({
             const result = await transcribeWavUri(clip.uri, ctxid ?? undefined);
             if (!result.ok) {
               setError(localizeApiFailure(result.failure, locale));
-              setErrorDetail(describeApiFailure(result.failure));
+              // Log-only: raw server detail must never surface in the UI.
+              console.warn(describeApiFailure(result.failure));
               return;
             }
             const text = result.value.text.trim();
             if (!result.value.success || text === '') {
-              // Human headline; the plugin's own raw error is the small detail.
-              setError('No se pudo transcribir el audio.');
-              setErrorDetail(result.value.error ?? null);
+              setError(translate(locale, 'voice.transcribe_error'));
+              if (result.value.error !== null) console.warn(`[voice] ${result.value.error}`);
               return;
             }
             onTranscript(text);
           } catch (caught) {
-            setError('No se pudo transcribir el audio.');
-            setErrorDetail(caught instanceof Error ? caught.message : String(caught));
+            setError(translate(locale, 'voice.transcribe_error'));
+            console.warn(caught);
           } finally {
             setTranscribing(false);
           }
@@ -228,7 +229,7 @@ export function VoiceDictationBar({ dictation }: { dictation: VoiceDictation }) 
             <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: theme.colors.brand }} />
           )}
           <YachaqText role="body" weight={600} style={{ flex: 1 }}>
-            {transcribing ? t('voice.transcribing') : 'Grabando…'}
+            {transcribing ? t('voice.transcribing') : t('voice.recording')}
           </YachaqText>
           {recording ? (
             <>
@@ -266,21 +267,16 @@ export function VoiceDictationBar({ dictation }: { dictation: VoiceDictation }) 
             <YachaqText role="body" accent size={theme.rem * 0.82}>
               {dictation.error}
             </YachaqText>
-            {dictation.errorDetail !== null ? (
-              <YachaqText role="code" muted size={theme.rem * 0.7} style={{ marginTop: 2 }}>
-                {dictation.errorDetail}
-              </YachaqText>
-            ) : null}
             {dictation.permissionBlocked ? (
               <Pressable
                 onPress={() => void dictation.openSettings()}
                 accessibilityRole="button"
-                accessibilityLabel="Abrir ajustes"
+                accessibilityLabel={t('common.open_settings')}
                 hitSlop={8}
                 style={{ marginTop: theme.rem * 0.4, minHeight: 44, justifyContent: 'center' }}
               >
                 <YachaqText role="body" accent weight={600} size={theme.rem * 0.82}>
-                  Abrir ajustes
+                  {t('common.open_settings')}
                 </YachaqText>
               </Pressable>
             ) : null}

@@ -2,22 +2,23 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
 import { fetchProjects } from '@/api/agent';
-import {
-  fetchPluginToggleStatus,
-  WHATSAPP_PLUGIN,
-  type PluginToggleState,
-} from '@/api/integrations';
+import { testWhatsappConnection } from '@/api/integrations';
 
 /**
  * Real agent state for the Home action banner — the mock's "Estado real ·
- * integrations.get_toggle_status / projects.list" annotation, implemented.
+ * integrations / projects.list" annotation, implemented.
  *
  * Every value comes from the paired agent (`projects.list` → the project count
- * chip, `integrations.get_toggle_status` → the WhatsApp channel chip). Nothing
- * here is invented: while a value is unknown its chip simply does not render,
- * and when the agent cannot answer the chip says so ("Sin datos") instead of
- * guessing a state. Values refresh every time Home gains focus — e.g. the
- * channel chip is current after returning from `/integrations`.
+ * chip, the read-only `test_connection` health check → the WhatsApp channel
+ * chip). Nothing here is invented: while a value is unknown its chip simply
+ * does not render, and when the agent cannot answer the chip says so ("Sin
+ * datos") instead of guessing a state. Values refresh every time Home gains
+ * focus — e.g. the channel chip is current after returning from
+ * `/integrations`.
+ *
+ * Note the chip reflects the *real* WhatsApp link (the bridge reports
+ * `success` only when the account is actually paired) — never the plugin
+ * toggle, which only says the plugin is enabled.
  */
 
 export type BannerFactState = 'loading' | 'ready' | 'error';
@@ -31,13 +32,16 @@ export interface BannerFact<T> {
 export interface ActionBannerState {
   /** Real number of projects the connected agent has on disk. */
   projects: BannerFact<number>;
-  /** Real WhatsApp plugin toggle of the connected agent. */
-  whatsapp: BannerFact<PluginToggleState>;
+  /**
+   * Real WhatsApp pairing state (`true` only when the bridge reports a fully
+   * connected account). `null` while unknown — never a guessed label.
+   */
+  whatsapp: BannerFact<boolean>;
 }
 
 export function useActionBannerState(): ActionBannerState {
   const [projects, setProjects] = useState<BannerFact<number>>({ state: 'loading', value: null });
-  const [whatsapp, setWhatsapp] = useState<BannerFact<PluginToggleState>>({
+  const [whatsapp, setWhatsapp] = useState<BannerFact<boolean>>({
     state: 'loading',
     value: null,
   });
@@ -45,7 +49,6 @@ export function useActionBannerState(): ActionBannerState {
   useFocusEffect(
     useCallback(() => {
       let cancelled = false;
-      const controller = new AbortController();
 
       void fetchProjects().then((result) => {
         if (cancelled) return;
@@ -53,15 +56,14 @@ export function useActionBannerState(): ActionBannerState {
         else setProjects({ state: 'error', value: null });
       });
 
-      void fetchPluginToggleStatus(WHATSAPP_PLUGIN, controller.signal).then((result) => {
+      void testWhatsappConnection(null).then((result) => {
         if (cancelled) return;
-        if (result.ok) setWhatsapp({ state: 'ready', value: result.value });
+        if (result.ok) setWhatsapp({ state: 'ready', value: result.value.success });
         else setWhatsapp({ state: 'error', value: null });
       });
 
       return () => {
         cancelled = true;
-        controller.abort();
       };
     }, []),
   );

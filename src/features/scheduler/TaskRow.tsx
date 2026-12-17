@@ -113,11 +113,11 @@ export function TaskRow({
         >
           <Field label={t('agenda.schedule')} value={describeSchedule(task)} />
           {task.prompt.trim() !== '' ? (
-            <Field label="Instrucción para el agente" value={task.prompt} />
+            <Field label={t('agenda.instruction_label')} value={task.prompt} />
           ) : null}
           <Field
             label={t('agenda.last_run')}
-            value={formatDateTime(task.lastRun) ?? 'Sin ejecuciones registradas'}
+            value={formatDateTime(task.lastRun) ?? t('agenda.no_runs')}
           />
           <Field label={t('agenda.next_run')} value={formatDateTime(task.nextRun) ?? '—'} />
           {task.lastResult ? (
@@ -141,16 +141,16 @@ export function TaskRow({
               onPress={onRun}
             />
             <Button
-              label="Eliminar"
+              label={t('agenda.delete')}
               variant="ghost"
               disabled={busy}
               onPress={() =>
                 Alert.alert(
-                  'Eliminar tarea',
-                  `¿Eliminar «${task.name}» del agente?`,
+                  t('agenda.delete.title'),
+                  t('agenda.delete.message').replace('{name}', task.name),
                   [
                     { text: t('common.cancel'), style: 'cancel' },
-                    { text: 'Eliminar', style: 'destructive', onPress: onDelete },
+                    { text: t('agenda.delete'), style: 'destructive', onPress: onDelete },
                   ],
                 )
               }

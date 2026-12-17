@@ -3,7 +3,8 @@ import { router } from 'expo-router';
 
 import { localizeApiFailure } from '@/api/errors';
 import type { ProjectData } from '@/api/projects';
-import { useLocaleStore } from '@/i18n';
+import { useLocaleStore, useT } from '@/i18n';
+import type { MessageKey } from '@/i18n/messages';
 import { useFilesRootStore } from '@/state/files-store';
 import { useTheme } from '@/theme';
 import { Button, IconTile, YachaqText } from '@/ui';
@@ -35,21 +36,21 @@ import {
 
 export type ProjectResultMode = 'created' | 'updated' | 'cloned';
 
-const HEADINGS: Record<ProjectResultMode, { title: string; body: string; pill: string }> = {
+const HEADINGS: Record<ProjectResultMode, { title: MessageKey; body: MessageKey; pill: MessageKey }> = {
   created: {
-    title: 'Proyecto creado',
-    body: 'Todo listo para trabajar con tu agente.',
-    pill: 'nuevo',
+    title: 'projects.result.createdTitle',
+    body: 'projects.result.createdBody',
+    pill: 'projects.result.pillNew',
   },
   cloned: {
-    title: 'Proyecto clonado',
-    body: 'El repositorio está listo para trabajar.',
-    pill: 'clonado',
+    title: 'projects.result.clonedTitle',
+    body: 'projects.result.clonedBody',
+    pill: 'projects.result.pillCloned',
   },
   updated: {
-    title: 'Cambios guardados',
-    body: 'Los cambios quedaron guardados.',
-    pill: 'guardado',
+    title: 'projects.result.updatedTitle',
+    body: 'projects.result.updatedBody',
+    pill: 'projects.result.pillSaved',
   },
 };
 
@@ -60,6 +61,7 @@ export interface ProjectResultViewProps {
 
 export function ProjectResultView({ project, mode }: ProjectResultViewProps) {
   const theme = useTheme();
+  const t = useT();
   const locale = useLocaleStore((state) => state.locale);
   const openProject = useFilesRootStore((state) => state.openProject);
   const { contextId, bound, busy, failure, toggle } = useProjectChatBinding(project.name);
@@ -77,10 +79,10 @@ export function ProjectResultView({ project, mode }: ProjectResultViewProps) {
       <View style={{ alignItems: 'center', gap: theme.rem * 0.5, paddingTop: theme.rem * 1.6 }}>
         <IconTile name="check" size={56} solid />
         <YachaqText role="display" size={theme.rem * 1.7} style={{ marginTop: theme.rem * 0.4 }}>
-          {heading.title}
+          {t(heading.title)}
         </YachaqText>
         <YachaqText role="body" muted size={theme.rem * 0.85}>
-          {heading.body}
+          {t(heading.body)}
         </YachaqText>
       </View>
 
@@ -91,27 +93,34 @@ export function ProjectResultView({ project, mode }: ProjectResultViewProps) {
           title={project.title || project.name}
           subtitle={`/usr/projects/${project.name}`}
           mono
-          right={<GrayPill label={heading.pill} />}
+          right={<GrayPill label={t(heading.pill)} />}
           chevron={false}
           divider={false}
         />
         <ActionRow
           icon="edit"
-          title="Instrucciones"
+          title={t('projects.result.instructions')}
           subtitle={
             project.instructions.trim().length > 0
-              ? `Definidas · ${project.includeAgentsMd ? 'AGENTS.md incluido' : 'sin AGENTS.md'}`
-              : 'Sin instrucciones'
+              ? t('projects.result.instructionsDefined').replace(
+                  '{agents}',
+                  project.includeAgentsMd
+                    ? t('projects.result.agentsMdIncluded')
+                    : t('projects.result.agentsMdNone'),
+                )
+              : t('projects.result.instructionsNone')
           }
           chevron={false}
         />
         <ActionRow
           icon="files"
-          title="Estructura de archivos"
+          title={t('projects.result.structure')}
           subtitle={
             fs.enabled
-              ? `Profundidad ${fs.maxDepth} · ${fs.maxFiles} archivos`
-              : 'Desactivada'
+              ? t('projects.result.structureOn')
+                  .replace('{depth}', String(fs.maxDepth))
+                  .replace('{files}', String(fs.maxFiles))
+              : t('projects.result.structureOff')
           }
           chevron={false}
           divider={false}
@@ -121,11 +130,11 @@ export function ProjectResultView({ project, mode }: ProjectResultViewProps) {
       {contextId === null ? (
         /* Honest state: there is no chat context to bind the project to. */
         <YachaqText role="body" muted size={theme.rem * 0.82}>
-          Abre un chat para usar este proyecto allí.
+          {t('projects.chat.noChatHint')}
         </YachaqText>
       ) : (
         <Button
-          label={bound ? 'Quitar de este chat' : 'Usar en este chat'}
+          label={bound ? t('projects.chat.unbind') : t('projects.chat.bind')}
           onPress={() => void toggle()}
           busy={busy}
           style={{ alignSelf: 'stretch' }}
@@ -133,7 +142,7 @@ export function ProjectResultView({ project, mode }: ProjectResultViewProps) {
       )}
       <ErrorLine failure={failure} />
 
-      <Button label="Ver archivos del proyecto" variant="ghost" onPress={openFiles} style={{ alignSelf: 'stretch' }} />
+      <Button label={t('projects.result.openFiles')} variant="ghost" onPress={openFiles} style={{ alignSelf: 'stretch' }} />
 
       <Pressable
         onPress={() => {
@@ -144,7 +153,7 @@ export function ProjectResultView({ project, mode }: ProjectResultViewProps) {
           }
         }}
         accessibilityRole="button"
-        accessibilityLabel="Listo"
+        accessibilityLabel={t('projects.result.done')}
         hitSlop={8}
         style={({ pressed }) => ({
           alignSelf: 'center',
@@ -154,7 +163,7 @@ export function ProjectResultView({ project, mode }: ProjectResultViewProps) {
         })}
       >
         <YachaqText role="body" muted weight={600} size={theme.rem * 0.88}>
-          Listo
+          {t('projects.result.done')}
         </YachaqText>
       </Pressable>
 

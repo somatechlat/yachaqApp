@@ -10,7 +10,7 @@ import {
   type BackupArchive,
   type BackupDefaults,
 } from '@/api/backup';
-import { apiFailure, describeApiFailure, localizeApiFailure, type ApiFailure } from '@/api/errors';
+import { apiFailure, localizeApiFailure, type ApiFailure } from '@/api/errors';
 import { useConversationsStore, type ConversationEntry } from '@/state/conversations-store';
 import { useLocaleStore, useT } from '@/i18n';
 import type { MessageKey } from '@/i18n/messages';
@@ -290,10 +290,10 @@ export function ExportScreen() {
             {t('export.hero')}
           </YachaqText>
           <YachaqText role="display" size={theme.rem * 1.4}>
-            Tus datos, tuyos
+            {t('export.tagline')}
           </YachaqText>
           <YachaqText role="body" muted size={theme.rem * 0.85}>
-            Descarga tus conversaciones, archivos y configuración cuando quieras.
+            {t('export.lede')}
           </YachaqText>
         </Card>
 
@@ -310,9 +310,6 @@ export function ExportScreen() {
           <View style={{ paddingVertical: theme.space.gutter, alignItems: 'center', gap: theme.rem * 0.8 }}>
             <YachaqText role="card" accent style={{ textAlign: 'center' }}>
               {localizeApiFailure(load.failure, locale)}
-            </YachaqText>
-            <YachaqText role="code" muted size={theme.rem * 0.7} style={{ textAlign: 'center' }}>
-              {describeApiFailure(load.failure)}
             </YachaqText>
             <Button label={t('common.retry')} onPress={() => void reload()} />
           </View>
@@ -343,7 +340,7 @@ export function ExportScreen() {
                     subtitle={
                       category !== null
                         ? category.join('  ')
-                        : 'No incluido en los patrones del agente'
+                        : t('export.not_included')
                     }
                     unavailable={category === null}
                     value={category !== null && enabled[key]}
@@ -354,15 +351,14 @@ export function ExportScreen() {
               })}
             </Card>
 
-            {/* Literal "Formato" — the mock's section label (no i18n key). */}
             <YachaqText role="eyebrow" tracking={0.2} muted>
-              Formato
+              {t('export.format')}
             </YachaqText>
             <Segment
               options={[{ value: 'zip', label: t('export.zip') }]}
               value={format}
               onChange={setFormat}
-              accessibilityLabel="Formato"
+              accessibilityLabel={t('export.format')}
             />
 
             <Button
@@ -376,9 +372,8 @@ export function ExportScreen() {
             {result !== null && result.kind === 'ready' ? (
               <Card inset style={{ gap: theme.rem * 0.35 }}>
                 <YachaqText role="card">{t('export.ready')}</YachaqText>
-                {/* Literal Spanish — no i18n key (see summary). */}
                 <YachaqText role="body" muted size={theme.rem * 0.85}>
-                  El agente generó el archivo.
+                  {t('export.ready_note')}
                 </YachaqText>
                 <YachaqText role="code" muted size={theme.rem * 0.72}>
                   {result.archive.sizeBytes !== null
@@ -392,9 +387,6 @@ export function ExportScreen() {
               <Card inset style={{ gap: theme.rem * 0.35 }}>
                 <YachaqText role="card" accent>
                   {localizeApiFailure(result.failure, locale)}
-                </YachaqText>
-                <YachaqText role="code" muted size={theme.rem * 0.7}>
-                  {describeApiFailure(result.failure)}
                 </YachaqText>
               </Card>
             ) : null}
@@ -444,7 +436,12 @@ function ChatExportSection() {
           if (file.exists) file.delete();
           file.create({ overwrite: true });
           await file.write(bytes);
-          setDone({ id: entry.id, text: `Guardado «${fileName}» · ${formatBytes(bytes.length)}` });
+          setDone({
+            id: entry.id,
+            text: t('export.chat.saved')
+              .replace('{file}', fileName)
+              .replace('{size}', formatBytes(bytes.length)),
+          });
         } catch (error) {
           setFailure({
             id: entry.id,
@@ -460,7 +457,7 @@ function ChatExportSection() {
       }
       setBusyId(null);
     },
-    [],
+    [t],
   );
 
   return (
@@ -474,7 +471,7 @@ function ChatExportSection() {
       }}
     >
       <YachaqText role="eyebrow" tracking={0.2} muted>
-        Exportar conversación
+        {t('export.chat.section')}
       </YachaqText>
 
       {status === 'loading' && entries.length === 0 ? (
@@ -491,9 +488,6 @@ function ChatExportSection() {
           <YachaqText role="card" accent>
             {localizeApiFailure(listError, locale)}
           </YachaqText>
-          <YachaqText role="code" muted size={theme.rem * 0.7}>
-            {describeApiFailure(listError)}
-          </YachaqText>
           <Button label={t('common.retry')} onPress={() => void refresh()} />
         </Card>
       ) : null}
@@ -501,7 +495,7 @@ function ChatExportSection() {
       {status === 'ready' && entries.length === 0 ? (
         <Card inset>
           <YachaqText role="body" muted size={theme.rem * 0.85}>
-            Aún no hay conversaciones para exportar.
+            {t('export.chat.empty')}
           </YachaqText>
         </Card>
       ) : null}
@@ -526,11 +520,16 @@ function ChatExportSection() {
                   {entry.name}
                 </YachaqText>
                 <YachaqText role="code" muted size={theme.rem * 0.7}>
-                  {entry.logLength !== null ? `${entry.logLength} mensajes` : '—'}
+                  {entry.logLength === null
+                    ? '—'
+                    : (entry.logLength === 1
+                        ? t('export.chat.messages_one')
+                        : t('export.chat.messages_other')
+                      ).replace('{count}', String(entry.logLength))}
                 </YachaqText>
               </View>
               <Button
-                label="Exportar"
+                label={t('export.chat.action')}
                 variant="ghost"
                 busy={busyId === entry.id}
                 disabled={busyId !== null}
@@ -554,9 +553,6 @@ function ChatExportSection() {
         <Card inset style={{ gap: theme.rem * 0.35 }}>
           <YachaqText role="card" accent>
             {localizeApiFailure(failure.failure, locale)}
-          </YachaqText>
-          <YachaqText role="code" muted size={theme.rem * 0.7}>
-            {describeApiFailure(failure.failure)}
           </YachaqText>
         </Card>
       ) : null}

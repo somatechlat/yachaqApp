@@ -2,7 +2,7 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 
-import { describeApiFailure, localizeApiFailure, type ApiFailure } from '@/api/errors';
+import { localizeApiFailure, type ApiFailure } from '@/api/errors';
 import {
   createProject,
   fetchProjectList,
@@ -12,6 +12,7 @@ import {
   type ProjectFileStructure,
 } from '@/api/projects';
 import { useT, useLocaleStore } from '@/i18n';
+import { translate, type MessageKey } from '@/i18n/messages';
 import { useTheme } from '@/theme';
 import { Button, IconBtn, Screen, Toggle, YachaqText } from '@/ui';
 
@@ -52,10 +53,10 @@ type Mode = 'create' | 'edit' | 'duplicate';
 type Step = 'identity' | 'instructions' | 'files';
 
 const STEP_ORDER: Step[] = ['identity', 'instructions', 'files'];
-const STEP_LABELS: Record<Step, string> = {
-  identity: 'Identidad',
-  instructions: 'Instrucciones',
-  files: 'Archivos',
+const STEP_KEYS: Record<Step, MessageKey> = {
+  identity: 'projects.new.stepIdentity',
+  instructions: 'projects.new.stepInstructions',
+  files: 'projects.new.stepFiles',
 };
 
 interface FormState {
@@ -111,12 +112,13 @@ function formFrom(project: ProjectData, mode: Mode): FormState {
 
 /** Client-side mirror of `helpers/projects.py::validate_project_name`. */
 function nameErrorFor(name: string, taken: ReadonlySet<string>, mode: Mode): string | null {
+  const locale = useLocaleStore.getState().locale;
   const candidate = name.trim();
-  if (candidate === '') return 'Escribe un nombre de carpeta.';
+  if (candidate === '') return translate(locale, 'projects.name.required');
   if (candidate === '.' || candidate === '..' || /[\\/]/.test(candidate)) {
-    return 'El nombre no puede tener barras ni ser "." o "..".';
+    return translate(locale, 'projects.name.invalid');
   }
-  if (mode !== 'edit' && taken.has(candidate)) return 'Ya existe un proyecto con ese nombre.';
+  if (mode !== 'edit' && taken.has(candidate)) return translate(locale, 'projects.name.taken');
   return null;
 }
 
@@ -200,7 +202,12 @@ export function NewProjectScreen() {
     counts.maxLines !== null;
 
   const stepIndex = STEP_ORDER.indexOf(step);
-  const heading = mode === 'edit' ? 'Editar proyecto' : mode === 'duplicate' ? 'Duplicar proyecto' : 'Nuevo proyecto';
+  const heading =
+    mode === 'edit'
+      ? t('projects.new.titleEdit')
+      : mode === 'duplicate'
+        ? t('projects.new.titleDuplicate')
+        : t('projects.new.titleCreate');
 
   const goNext = useCallback(() => {
     if (step === 'identity' && nameError !== null) return;
@@ -281,7 +288,7 @@ export function NewProjectScreen() {
           {heading}
         </YachaqText>
         <YachaqText role="code" size={9} tracking={0.12} color={theme.colors.subtle}>
-          {`PASO ${stepIndex + 1} · 3`}
+          {t('projects.new.stepCounter').replace('{current}', String(stepIndex + 1))}
         </YachaqText>
       </View>
 
@@ -300,11 +307,6 @@ export function NewProjectScreen() {
             <YachaqText role="card" accent style={{ textAlign: 'center' }}>
               {preload.failure !== null ? localizeApiFailure(preload.failure, locale) : ''}
             </YachaqText>
-            {preload.failure !== null ? (
-              <YachaqText role="code" muted size={theme.rem * 0.7} style={{ textAlign: 'center' }}>
-                {describeApiFailure(preload.failure)}
-              </YachaqText>
-            ) : null}
             <Button
               label={t('common.retry')}
               variant="ghost"
@@ -321,7 +323,7 @@ export function NewProjectScreen() {
             {/* Step segment (mock `.seg`) over the three real field groups. */}
             <View
               accessibilityRole="radiogroup"
-              accessibilityLabel="Pasos del proyecto"
+              accessibilityLabel={t('projects.new.stepsA11y')}
               style={{
                 flexDirection: 'row',
                 backgroundColor: theme.colors.card,
@@ -340,7 +342,7 @@ export function NewProjectScreen() {
                     onPress={() => setStep(option)}
                     accessibilityRole="radio"
                     accessibilityState={{ selected: on }}
-                    accessibilityLabel={STEP_LABELS[option]}
+                    accessibilityLabel={t(STEP_KEYS[option])}
                     style={({ pressed }) => ({
                       flex: 1,
                       height: 40,
@@ -360,7 +362,7 @@ export function NewProjectScreen() {
                       size={theme.rem * 0.82}
                       color={on ? theme.colors.onBrand : theme.colors.muted}
                     >
-                      {STEP_LABELS[option]}
+                      {t(STEP_KEYS[option])}
                     </YachaqText>
                   </Pressable>
                 );
@@ -369,19 +371,19 @@ export function NewProjectScreen() {
 
             {step === 'identity' && (
               <>
-                <SectLabel>Nombre</SectLabel>
+                <SectLabel>{t('projects.new.nameSection')}</SectLabel>
                 <FieldInput
-                  label="Nombre (carpeta)"
+                  label={t('projects.field.name')}
                   value={form.name}
                   onChangeText={(name) => patch({ name })}
-                  placeholder="ventas-2026"
+                  placeholder={t('projects.new.namePlaceholder')}
                   mono
                   editable={mode !== 'edit'}
-                  accessibilityLabel="Nombre de la carpeta"
+                  accessibilityLabel={t('projects.new.nameA11y')}
                 />
                 {mode === 'edit' ? (
                   <YachaqText role="code" muted size={theme.rem * 0.68}>
-                    La carpeta no se puede renombrar.
+                    {t('projects.new.folderFixed')}
                   </YachaqText>
                 ) : null}
                 {nameError !== null && form.name.length > 0 ? (
@@ -390,37 +392,37 @@ export function NewProjectScreen() {
                   </YachaqText>
                 ) : null}
                 <FieldInput
-                  label="Título"
+                  label={t('projects.new.titleField')}
                   value={form.title}
                   onChangeText={(title) => patch({ title })}
-                  accessibilityLabel="Título del proyecto"
+                  accessibilityLabel={t('projects.new.titleA11y')}
                 />
                 <FieldInput
-                  label="Descripción"
+                  label={t('projects.new.descriptionField')}
                   value={form.description}
                   onChangeText={(description) => patch({ description })}
                   multiline
                   minHeight={86}
-                  accessibilityLabel="Descripción del proyecto"
+                  accessibilityLabel={t('projects.new.descriptionA11y')}
                 />
-                <SectLabel style={{ marginTop: theme.rem * 0.5 }}>Color</SectLabel>
+                <SectLabel style={{ marginTop: theme.rem * 0.5 }}>{t('projects.new.colorSection')}</SectLabel>
                 <ColorSwatches value={form.color} onChange={(color) => patch({ color })} />
-                <Button label="Continuar" onPress={goNext} disabled={nameError !== null} style={{ alignSelf: 'stretch', marginTop: theme.rem * 0.6 }} />
+                <Button label={t('projects.new.continue')} onPress={goNext} disabled={nameError !== null} style={{ alignSelf: 'stretch', marginTop: theme.rem * 0.6 }} />
               </>
             )}
 
             {step === 'instructions' && (
               <>
-                <SectLabel>Instrucciones para el agente</SectLabel>
+                <SectLabel>{t('projects.new.instructionsSection')}</SectLabel>
                 <FieldInput
                   value={form.instructions}
                   onChangeText={(instructions) => patch({ instructions })}
-                  placeholder="En este proyecto trabajamos reportes de ventas. Usa siempre la plantilla oficial y guarda los resultados en /informes…"
+                  placeholder={t('projects.new.instructionsPlaceholder')}
                   multiline
                   minHeight={150}
-                  accessibilityLabel="Instrucciones para el agente"
+                  accessibilityLabel={t('projects.new.instructionsSection')}
                 />
-                <SectLabel style={{ marginTop: theme.rem * 0.5 }}>Comportamiento</SectLabel>
+                <SectLabel style={{ marginTop: theme.rem * 0.5 }}>{t('projects.new.behaviorSection')}</SectLabel>
                 <View
                   style={{
                     flexDirection: 'row',
@@ -437,28 +439,28 @@ export function NewProjectScreen() {
                 >
                   <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                     <YachaqText role="body" weight={600} size={theme.rem * 0.94}>
-                      Incluir AGENTS.md
+                      {t('projects.new.includeAgentsMd')}
                     </YachaqText>
                     <YachaqText role="body" muted size={theme.rem * 0.78}>
-                      El agente lee las instrucciones del repositorio
+                      {t('projects.new.includeAgentsMdHint')}
                     </YachaqText>
                   </View>
                   <Toggle
                     value={form.includeAgentsMd}
                     onChange={(includeAgentsMd) => patch({ includeAgentsMd })}
-                    accessibilityLabel="Incluir AGENTS.md"
+                    accessibilityLabel={t('projects.new.includeAgentsMd')}
                   />
                 </View>
                 <YachaqText role="code" muted size={8} tracking={0.1}>
-                  Campo real · include_agents_md
+                  {t('projects.new.realField').replace('{field}', 'include_agents_md')}
                 </YachaqText>
-                <Button label="Continuar" onPress={goNext} style={{ alignSelf: 'stretch', marginTop: theme.rem * 0.6 }} />
+                <Button label={t('projects.new.continue')} onPress={goNext} style={{ alignSelf: 'stretch', marginTop: theme.rem * 0.6 }} />
               </>
             )}
 
             {step === 'files' && (
               <>
-                <SectLabel>Estructura para el agente</SectLabel>
+                <SectLabel>{t('projects.new.structureSection')}</SectLabel>
                 <View
                   style={{
                     flexDirection: 'row',
@@ -475,79 +477,79 @@ export function NewProjectScreen() {
                 >
                   <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                     <YachaqText role="body" weight={600} size={theme.rem * 0.94}>
-                      Mostrar estructura al agente
+                      {t('projects.new.showStructure')}
                     </YachaqText>
                     <YachaqText role="body" muted size={theme.rem * 0.78}>
-                      El árbol de archivos se inyecta en cada conversación
+                      {t('projects.new.showStructureHint')}
                     </YachaqText>
                   </View>
                   <Toggle
                     value={form.structureEnabled}
                     onChange={(structureEnabled) => patch({ structureEnabled })}
-                    accessibilityLabel="Mostrar estructura al agente"
+                    accessibilityLabel={t('projects.new.showStructure')}
                   />
                 </View>
-                <SectLabel style={{ marginTop: theme.rem * 0.5 }}>Límites</SectLabel>
+                <SectLabel style={{ marginTop: theme.rem * 0.5 }}>{t('projects.new.limitsSection')}</SectLabel>
                 <View style={{ flexDirection: 'row', gap: theme.rem * 0.6 }}>
                   <View style={{ flex: 1 }}>
                     <FieldInput
-                      label="Profundidad"
+                      label={t('projects.new.depthField')}
                       value={form.depth}
                       onChangeText={(depth) => patch({ depth })}
                       keyboardType="numeric"
                       mono
-                      accessibilityLabel="Profundidad máxima"
+                      accessibilityLabel={t('projects.new.depthA11y')}
                     />
                   </View>
                   <View style={{ flex: 1 }}>
                     <FieldInput
-                      label="Máx. archivos"
+                      label={t('projects.new.maxFilesField')}
                       value={form.maxFiles}
                       onChangeText={(maxFiles) => patch({ maxFiles })}
                       keyboardType="numeric"
                       mono
-                      accessibilityLabel="Máximo de archivos"
+                      accessibilityLabel={t('projects.new.maxFilesA11y')}
                     />
                   </View>
                 </View>
                 <View style={{ flexDirection: 'row', gap: theme.rem * 0.6 }}>
                   <View style={{ flex: 1 }}>
                     <FieldInput
-                      label="Carpetas"
+                      label={t('projects.new.maxFoldersField')}
                       value={form.maxFolders}
                       onChangeText={(maxFolders) => patch({ maxFolders })}
                       keyboardType="numeric"
                       mono
-                      accessibilityLabel="Máximo de carpetas"
+                      accessibilityLabel={t('projects.new.maxFoldersA11y')}
                     />
                   </View>
                   <View style={{ flex: 1 }}>
                     <FieldInput
-                      label="Líneas"
+                      label={t('projects.new.maxLinesField')}
                       value={form.maxLines}
                       onChangeText={(maxLines) => patch({ maxLines })}
                       keyboardType="numeric"
                       mono
-                      accessibilityLabel="Máximo de líneas"
+                      accessibilityLabel={t('projects.new.maxLinesA11y')}
                     />
                   </View>
                 </View>
                 {!countsValid ? (
                   <YachaqText role="body" size={theme.rem * 0.78} color="#D9534F">
-                    Escribe números enteros mayores o iguales a 0.
+                    {t('projects.new.countsInvalid')}
                   </YachaqText>
                 ) : null}
-                <SectLabel style={{ marginTop: theme.rem * 0.5 }}>Exclusiones (gitignore)</SectLabel>
+                <SectLabel style={{ marginTop: theme.rem * 0.5 }}>{t('projects.new.gitignoreSection')}</SectLabel>
                 <FieldInput
                   value={form.gitignore}
                   onChangeText={(gitignore) => patch({ gitignore })}
                   multiline
                   minHeight={86}
                   mono
-                  accessibilityLabel="Exclusiones gitignore"
+                  accessibilityLabel={t('projects.new.gitignoreA11y')}
                 />
                 <Button
-                  label={mode === 'edit' ? 'Guardar cambios' : 'Crear proyecto'}
+                  label={mode === 'edit' ? t('projects.new.saveChanges') : t('projects.create')}
                   onPress={() => void submit()}
                   busy={submitting}
                   disabled={nameError !== null || !countsValid}

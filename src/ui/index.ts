@@ -15,7 +15,7 @@ export * from './YachaqTabBar';
 export * from './Icon';
 export * from './IconTile'
 export * from './EmptyState';
-export * from './Amauta';
+export * from './YachaqMark';
 export * from './ListRow';
 export * from './HeroBlock';
 export * from './AppBar';

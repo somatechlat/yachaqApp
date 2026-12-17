@@ -206,7 +206,7 @@ export function AttachmentsMenu({ visible, onClose, onAttach, onError }: Attachm
               {/* Human headline; the real underlying error is kept as the
                   small secondary detail instead of shown raw as the headline. */}
               <YachaqText role="body" accent size={theme.rem * 0.82}>
-                No se pudo adjuntar el archivo.
+                {t('attach.error')}
               </YachaqText>
               <YachaqText role="code" muted size={theme.rem * 0.68}>
                 {error}

@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
 import type { MemoryRecord } from '@/api/memory';
+import { useT } from '@/i18n';
+import type { Translate } from '@/i18n/messages';
 import { parseServerDateTime } from '@/state/conversations-store';
 import { useTheme } from '@/theme';
 import { Button, Card, Field, Icon, Pill, YachaqText } from '@/ui';
@@ -44,6 +46,7 @@ export function MemoryRow({
   busy,
 }: MemoryRowProps) {
   const theme = useTheme();
+  const t = useT();
   const [draft, setDraft] = useState(memory.content);
 
   return (
@@ -51,7 +54,7 @@ export function MemoryRow({
       <Pressable
         onPress={selectMode ? onToggleSelected : onToggleExpanded}
         accessibilityRole="button"
-        accessibilityLabel={previewLabel(memory.content)}
+        accessibilityLabel={previewLabel(memory.content, t)}
         style={({ pressed }) => ({
           gap: theme.rem * 0.5,
           opacity: pressed ? 0.75 : 1,
@@ -61,7 +64,7 @@ export function MemoryRow({
           {selectMode ? <SelectDot selected={selected} /> : null}
           <Pill label={memory.area} variant="outline" />
           <YachaqText role="code" muted size={theme.rem * 0.68} numberOfLines={1} style={{ flex: 1 }}>
-            {formatMemoryTimestamp(memory.timestamp)}
+            {formatMemoryTimestamp(memory.timestamp, t)}
           </YachaqText>
         </View>
 
@@ -71,7 +74,7 @@ export function MemoryRow({
             onChangeText={setDraft}
             multiline
             autoFocus
-            accessibilityLabel="Contenido del recuerdo"
+            accessibilityLabel={t('memory.row.content_label')}
             style={{
               minHeight: theme.rem * 6,
               textAlignVertical: 'top',
@@ -109,7 +112,7 @@ export function MemoryRow({
       {editing ? (
         <View style={{ flexDirection: 'row', gap: theme.rem * 0.6 }}>
           <Button
-            label="Guardar cambios"
+            label={t('memory.save_changes')}
             variant="primary"
             busy={busy}
             disabled={busy || draft.trim() === ''}
@@ -117,7 +120,7 @@ export function MemoryRow({
             style={{ flex: 1 }}
           />
           <Button
-            label="Cancelar"
+            label={t('common.cancel')}
             variant="ghost"
             disabled={busy}
             onPress={() => {
@@ -131,11 +134,11 @@ export function MemoryRow({
 
       {expanded && !editing && !selectMode ? (
         <View style={{ gap: theme.rem * 0.15 }}>
-          {memory.sourceFile !== '' ? <Field label="Fuente" value={memory.sourceFile} mono /> : null}
-          <Field label="Área" value={memory.area} />
+          {memory.sourceFile !== '' ? <Field label={t('memory.field.source')} value={memory.sourceFile} mono /> : null}
+          <Field label={t('memory.field.area')} value={memory.area} />
           <View style={{ flexDirection: 'row', gap: theme.rem * 0.6, marginTop: theme.rem * 0.55 }}>
             <Button
-              label="Editar"
+              label={t('memory.edit')}
               variant="ghost"
               disabled={busy}
               onPress={() => {
@@ -145,7 +148,7 @@ export function MemoryRow({
               style={{ flex: 1 }}
             />
             <Button
-              label="Eliminar"
+              label={t('memory.delete')}
               variant="ghost"
               disabled={busy}
               onPress={onDelete}
@@ -180,12 +183,26 @@ function SelectDot({ selected }: { selected: boolean }) {
 }
 
 /** Accessible label from the real content (first words only). */
-function previewLabel(content: string): string {
+function previewLabel(content: string, t: Translate): string {
   const head = content.slice(0, 60).replace(/\s+/g, ' ').trim();
-  return head === '' ? 'Recuerdo' : `Recuerdo: ${head}`;
+  return head === '' ? t('memory.row.label') : t('memory.row.label_text').replace('{text}', head);
 }
 
-const MONTHS_ES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+/** i18n keys for the month abbreviations in the real timestamp line. */
+const MONTH_KEYS = [
+  'common.month.jan',
+  'common.month.feb',
+  'common.month.mar',
+  'common.month.apr',
+  'common.month.may',
+  'common.month.jun',
+  'common.month.jul',
+  'common.month.aug',
+  'common.month.sep',
+  'common.month.oct',
+  'common.month.nov',
+  'common.month.dec',
+] as const;
 
 /**
  * Parse the real serialized `timestamp` into epoch ms. A value with an explicit
@@ -208,17 +225,17 @@ function parseMemoryTimestamp(value: string): number | null {
  * `Ayer · 08:05` or `12 dic · 21:37`. Falls back to the raw real value when it
  * is not a parseable timestamp.
  */
-function formatMemoryTimestamp(value: string): string {
+function formatMemoryTimestamp(value: string, t: Translate): string {
   const epoch = parseMemoryTimestamp(value);
   if (epoch === null) return value;
   const date = new Date(epoch);
   const now = new Date();
   const time = `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
-  if (date.toDateString() === now.toDateString()) return `Hoy · ${time}`;
+  if (date.toDateString() === now.toDateString()) return `${t('conversations.today')} · ${time}`;
   const yesterday = new Date(now);
   yesterday.setDate(now.getDate() - 1);
-  if (date.toDateString() === yesterday.toDateString()) return `Ayer · ${time}`;
-  const stamp = `${date.getDate()} ${MONTHS_ES[date.getMonth()]}${
+  if (date.toDateString() === yesterday.toDateString()) return `${t('conversations.yesterday')} · ${time}`;
+  const stamp = `${date.getDate()} ${t(MONTH_KEYS[date.getMonth()])}${
     date.getFullYear() === now.getFullYear() ? '' : ` ${date.getFullYear()}`
   }`;
   return `${stamp} · ${time}`;

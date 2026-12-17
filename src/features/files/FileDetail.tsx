@@ -67,7 +67,7 @@ export function FileDetail({
         </View>
 
         <YachaqText role="eyebrow" tracking={0.2} accent>
-          {entry.is_dir ? 'Carpeta' : 'Archivo'}
+          {entry.is_dir ? t('files.detail.folder') : t('files.detail.file')}
           {info !== null && info.file_ext !== '' ? `  ·  ${info.file_ext}` : ''}
         </YachaqText>
 
@@ -86,37 +86,37 @@ export function FileDetail({
         ) : info !== null ? (
           <View>
             <Field
-              label="Tamaño"
+              label={t('files.detail.size')}
               value={info.is_file ? formatBytes(info.size) : '—'}
             />
-            <Field label="Modificado" value={formatModified(info.modified, labels) || '—'} />
-            <Field label="Creado" value={formatModified(info.created, labels) || '—'} />
-            <Field label="Ruta" value={info.abs_path} mono />
+            <Field label={t('files.detail.modified')} value={formatModified(info.modified, labels) || '—'} />
+            <Field label={t('files.detail.created')} value={formatModified(info.created, labels) || '—'} />
+            <Field label={t('files.detail.path')} value={info.abs_path} mono />
             {formatPermissions(info.permissions) !== '' ? (
               <Field label={t('device.scopes')} value={formatPermissions(info.permissions)} mono />
             ) : null}
             {entry.is_symlink === true && entry.symlink_target !== undefined ? (
-              <Field label="Enlace a" value={entry.symlink_target} mono />
+              <Field label={t('files.detail.linkTo')} value={entry.symlink_target} mono />
             ) : null}
           </View>
         ) : null}
 
         <View style={{ gap: theme.rem * 0.7, paddingTop: theme.rem * 0.4 }}>
           <Button
-            label="Descargar"
+            label={t('files.detail.download')}
             onPress={onDownload}
             busy={busy === 'download'}
             disabled={busy !== null && busy !== 'download'}
           />
           <Button
-            label="Renombrar"
+            label={t('files.detail.rename')}
             variant="ghost"
             onPress={onRename}
             busy={busy === 'rename'}
             disabled={busy !== null && busy !== 'rename'}
           />
           <Button
-            label="Eliminar"
+            label={t('conversations.delete')}
             variant="ghost"
             onPress={onDelete}
             busy={busy === 'delete'}

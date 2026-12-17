@@ -34,7 +34,7 @@ export function ModelSection() {
 
   return (
     <>
-      <SectionTitle>Modelo</SectionTitle>
+      <SectionTitle>{t('settings.models.model')}</SectionTitle>
       <SectionBody>
         {modelFailure !== null && model === null ? (
           <Card style={{ gap: theme.space.gutter * 0.6 }}>
@@ -68,14 +68,14 @@ export function ModelSection() {
               </View>
 
               <View style={{ gap: theme.space.gutter * 0.2 }}>
-                <MetaLine label="Preajuste" value={model.configuredPreset || '—'} mono />
+                <MetaLine label={t('settings.models.preset')} value={model.configuredPreset || '—'} mono />
                 {editor !== null ? (
                   <MetaLine
-                    label="Selección"
+                    label={t('settings.models.selection')}
                     value={
                       editor.modelSelection.hasOverride
-                        ? 'Propia de este perfil'
-                        : 'Heredada del agente'
+                        ? t('settings.models.selection.own')
+                        : t('settings.models.selection.inherited')
                     }
                   />
                 ) : null}
@@ -117,7 +117,7 @@ export function ModelSection() {
               </View>
             )}
 
-            <SaveStatusLine save={modelSave} savedLabel="Guardado en el agente" />
+            <SaveStatusLine save={modelSave} savedLabel={t('settings.agent.prompt.saved')} />
           </>
         )}
       </SectionBody>

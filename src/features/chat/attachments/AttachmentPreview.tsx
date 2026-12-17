@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
 import { Icon, YachaqText } from '@/ui';
 
@@ -30,6 +31,7 @@ export interface AttachmentPreviewProps {
 
 export function AttachmentPreview({ attachment, onRemove, style }: AttachmentPreviewProps) {
   const theme = useTheme();
+  const t = useT();
   const isImage =
     attachment.kind === 'photo' ||
     attachment.kind === 'screenshot' ||
@@ -96,7 +98,7 @@ export function AttachmentPreview({ attachment, onRemove, style }: AttachmentPre
         <Pressable
           onPress={() => onRemove(attachment)}
           accessibilityRole="button"
-          accessibilityLabel={`Quitar ${attachment.name}`}
+          accessibilityLabel={t('attach.remove').replace('{name}', attachment.name)}
           hitSlop={8}
           style={({ pressed }) => ({ opacity: pressed ? 0.5 : 1, padding: theme.rem * 0.15 })}
         >

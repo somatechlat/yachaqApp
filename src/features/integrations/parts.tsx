@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { describeApiFailure, localizeApiFailure, type ApiFailure } from '@/api/errors';
+import { localizeApiFailure, type ApiFailure } from '@/api/errors';
 import type { ConnectionTestResult } from '@/api/integrations';
 import { useLocaleStore, useT } from '@/i18n';
 import { useTheme } from '@/theme';
@@ -56,10 +56,11 @@ export function ChannelCardHeader({
 /** Real connection-test rows, verbatim from the agent (never paraphrased). */
 export function TestResultView({ result }: { result: ConnectionTestResult }) {
   const theme = useTheme();
+  const t = useT();
   return (
     <Card inset style={{ gap: theme.rem * 0.45 }}>
       <YachaqText role="eyebrow" tracking={0.2} muted>
-        {'Resultado de la prueba'}
+        {t('integrations.test.result')}
       </YachaqText>
       {result.rows.map((row, index) => (
         <View key={`${row.test}-${index}`} style={{ gap: 2 }}>
@@ -68,7 +69,7 @@ export function TestResultView({ result }: { result: ConnectionTestResult }) {
               {row.test}
             </YachaqText>
             <YachaqText role="pill" color={row.ok ? theme.colors.strong : theme.colors.brand}>
-              {row.ok ? 'OK' : 'FALLÓ'}
+              {row.ok ? t('integrations.test.ok') : t('integrations.test.failed')}
             </YachaqText>
           </View>
           <YachaqText role="code" muted size={theme.rem * 0.72}>
@@ -88,9 +89,6 @@ export function FailureView({ failure }: { failure: ApiFailure }) {
     <Card inset style={{ gap: theme.rem * 0.35 }}>
       <YachaqText role="card" accent>
         {localizeApiFailure(failure, locale)}
-      </YachaqText>
-      <YachaqText role="code" muted size={theme.rem * 0.7}>
-        {describeApiFailure(failure)}
       </YachaqText>
     </Card>
   );

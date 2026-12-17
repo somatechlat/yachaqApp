@@ -107,11 +107,11 @@ export function ChannelsScreen() {
           gap: theme.space.gutter * 0.75,
         }}
       >
-        <Eyebrow label={'Canales'} />
-        <HeroText>{'Conecta tus cuentas'}</HeroText>
+        <Eyebrow label={t('settings.nav.channels')} />
+        <HeroText>{t('integrations.channels.hero')}</HeroText>
         <IndentBlock>
           <YachaqText role="lead">
-            {'Habla con tu agente por WhatsApp, Telegram o correo.'}
+            {t('integrations.channels.lead')}
           </YachaqText>
         </IndentBlock>
       </View>
@@ -137,9 +137,7 @@ export function ChannelsScreen() {
 
             <Card inset style={{ gap: theme.rem * 0.35 }}>
               <YachaqText role="body" muted size={theme.rem * 0.82}>
-                {
-                  'Los tokens y contraseñas viajan solo hacia tu agente y viven en su configuración. Esta app no los guarda ni los registra.'
-                }
+                {t('integrations.channels.secretsNote')}
               </YachaqText>
             </Card>
           </>

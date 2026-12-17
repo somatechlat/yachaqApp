@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { router } from 'expo-router';
 
-import { describeApiFailure, localizeApiFailure, type ApiFailure } from '@/api/errors';
+import { localizeApiFailure, type ApiFailure } from '@/api/errors';
 import {
   kokoroStatus,
   synthesizeSpeech,
@@ -110,14 +110,14 @@ export function VoiceScreen() {
         const text = result.value.text.trim();
         if (!result.value.success || text === '') {
           // Human headline; the plugin's own raw error is the small detail.
-          setLocalError('No se pudo transcribir el audio.');
+          setLocalError(t('voice.transcribe_error'));
           setLocalErrorDetail(result.value.error ?? null);
           return;
         }
         setTranscript(text);
         setLanguage(result.value.language);
       } catch (error) {
-        setLocalError('No se pudo transcribir el audio.');
+        setLocalError(t('voice.transcribe_error'));
         setLocalErrorDetail(error instanceof Error ? error.message : String(error));
       } finally {
         setTranscribing(false);
@@ -130,7 +130,7 @@ export function VoiceScreen() {
     ttsAudioUriRef.current = null;
     player.replace(null);
     await recorder.start();
-  }, [contextId, player, recorder]);
+  }, [contextId, player, recorder, t]);
 
   const handleListen = useCallback(async () => {
     if (transcript === null) return;
@@ -156,7 +156,7 @@ export function VoiceScreen() {
       }
       if (!result.value.success || result.value.audioBase64 === '') {
         // Human headline; the plugin's own raw error is the small detail.
-        setLocalError('No se pudo sintetizar la voz.');
+        setLocalError(t('voice.synth_error'));
         setLocalErrorDetail(result.value.error ?? null);
         return;
       }
@@ -166,12 +166,12 @@ export function VoiceScreen() {
       player.replace({ uri });
       player.play();
     } catch (error) {
-      setLocalError('No se pudo sintetizar la voz.');
+      setLocalError(t('voice.synth_error'));
       setLocalErrorDetail(error instanceof Error ? error.message : String(error));
     } finally {
       setTtsBusy(false);
     }
-  }, [player, playerStatus.playing, transcript]);
+  }, [player, playerStatus.playing, t, transcript]);
 
   const handleSend = useCallback(async () => {
     if (transcript === null) return;
@@ -265,7 +265,7 @@ export function VoiceScreen() {
                   ) : null}
                   {recorder.permissionBlocked ? (
                     <Button
-                      label="Abrir ajustes"
+                      label={t('voice.open_settings')}
                       variant="ghost"
                       onPress={() => void recorder.openSettings()}
                       style={{ marginTop: theme.rem * 0.4, minHeight: 44, alignSelf: 'flex-start' }}
@@ -282,7 +282,7 @@ export function VoiceScreen() {
                   style={{ flexDirection: 'row', alignItems: 'center', gap: theme.rem * 0.55 }}
                 >
                   <YachaqText role="eyebrow" tracking={0.2} muted style={{ flex: 1 }}>
-                    {'Transcripción'}
+                    {t('voice.transcription')}
                   </YachaqText>
                   {language !== '' ? (
                     <Pill label={`Whisper · ${language}`} variant="outline" />
@@ -309,7 +309,7 @@ export function VoiceScreen() {
 
                 {sent ? (
                   <YachaqText role="body" accent>
-                    {'Enviado al agente'}
+                    {t('voice.sent')}
                   </YachaqText>
                 ) : null}
               </Card>
@@ -320,9 +320,6 @@ export function VoiceScreen() {
               <Card inset style={{ gap: theme.rem * 0.35 }}>
                 <YachaqText role="card" accent>
                   {localizeApiFailure(failure, locale)}
-                </YachaqText>
-                <YachaqText role="code" muted size={theme.rem * 0.7}>
-                  {describeApiFailure(failure)}
                 </YachaqText>
               </Card>
             ) : null}
@@ -343,7 +340,7 @@ export function VoiceScreen() {
             {/* Engine rows (mock 6.1) — driven by the plugins' real status. */}
             <Card style={{ gap: theme.rem * 0.9 }}>
               <EngineRow
-                title={'Voz (TTS)'}
+                title={t('voice.engine.tts')}
                 subtitle={
                   kokoro === null
                     ? 'Kokoro'
@@ -354,7 +351,7 @@ export function VoiceScreen() {
                 active={kokoro !== null && kokoro.enabled && kokoro.modelReady}
               />
               <EngineRow
-                title={'Transcripción (STT)'}
+                title={t('voice.engine.stt')}
                 subtitle={
                   whisper === null
                     ? 'Whisper'
@@ -381,6 +378,7 @@ function EngineRow({
   active: boolean;
 }) {
   const theme = useTheme();
+  const t = useT();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.rem * 1.05 }}>
       <IconTile name="speech" size={38} />
@@ -392,7 +390,7 @@ function EngineRow({
           {subtitle}
         </YachaqText>
       </View>
-      <Pill label={active ? 'activo' : 'inactivo'} variant="outline" />
+      <Pill label={active ? t('voice.engine.active') : t('voice.engine.inactive')} variant="outline" />
     </View>
   );
 }

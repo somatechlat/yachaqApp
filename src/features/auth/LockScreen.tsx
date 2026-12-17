@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { useT } from '@/i18n';
 import { useSessionStore } from '@/state/session-store';
 import { useTheme } from '@/theme';
-import { Amauta, Button, Screen, YachaqText } from '@/ui';
+import { YachaqMark, Button, Screen, YachaqText } from '@/ui';
 
 /**
  * Locked state — the paired device is unlocked with one biometric / device
@@ -31,7 +31,7 @@ export function LockScreen() {
           gap: theme.rem * 1.1,
         }}
       >
-        <Amauta size={theme.rem * 4} />
+        <YachaqMark size={theme.rem * 4} />
         <YachaqText role="eyebrow" tracking={0.24} muted>
           {t('lock.eyebrow')}
         </YachaqText>

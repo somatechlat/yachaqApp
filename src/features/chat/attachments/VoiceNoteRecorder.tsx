@@ -25,12 +25,13 @@ import { LEVEL_HISTORY_SIZE, useVoiceRecorder } from './useVoiceRecorder';
  */
 export function VoiceLevelMeter({ history }: { history: readonly number[] }) {
   const theme = useTheme();
+  const t = useT();
   const offset = history.length - LEVEL_HISTORY_SIZE;
   const bars = Array.from({ length: LEVEL_HISTORY_SIZE }, (_, index) => history[offset + index] ?? 0);
 
   return (
     <View
-      accessibilityLabel="Nivel de micrófono real"
+      accessibilityLabel={t('voice.level_meter')}
       style={{
         flexDirection: 'row',
         alignItems: 'flex-end',
@@ -121,7 +122,7 @@ export function VoiceNoteRecorder({ onRecorded, trailing, style }: VoiceNoteReco
           </YachaqText>
           {recorder.permissionBlocked ? (
             <Button
-              label="Abrir ajustes"
+              label={t('common.open_settings')}
               variant="ghost"
               onPress={() => void recorder.openSettings()}
               style={{ marginTop: theme.rem * 0.4, minHeight: 44, alignSelf: 'flex-start' }}

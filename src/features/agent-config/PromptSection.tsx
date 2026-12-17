@@ -3,10 +3,26 @@ import { TextInput, View } from 'react-native';
 
 import { MASTER_PROMPT_FILE, type AgentPromptEntry } from '@/api/agent-config';
 import { useT } from '@/i18n';
+import type { MessageKey } from '@/i18n/messages';
 import { useAgentConfigStore } from '@/state/agent-config-store';
 import { useTheme } from '@/theme';
 import { Button, Card, Pill, YachaqText } from '@/ui';
 import { MetaLine, SaveStatusLine, SectionBody, SectionTitle } from './parts';
+
+/**
+ * Real server `entry.state` strings (`helpers/editor.py:build_prompt_catalog`)
+ * mapped to human labels — the raw values are English server text and must not
+ * leak into the UI. Unknown future values fall back to the raw state, which is
+ * still honest (real data) rather than a wrong translation.
+ */
+const PROMPT_STATE_KEYS: Record<string, MessageKey> = {
+  'Overridden here': 'settings.agent.state.overridden',
+  'Overridden here (empty)': 'settings.agent.state.overriddenEmpty',
+  Inherited: 'settings.agent.state.inherited',
+  'Plugin-provided': 'settings.agent.state.plugin',
+  Conflict: 'settings.agent.state.conflict',
+  Unavailable: 'settings.agent.state.unavailable',
+};
 
 /** The master prompt entry as the agent currently reports it. */
 function currentEntry(): AgentPromptEntry | null {
@@ -54,7 +70,7 @@ export function PromptSection() {
         <Card style={{ gap: theme.space.gutter * 0.7 }}>
           {entry === null ? (
             <YachaqText role="body" muted>
-              El agente no reportó el prompt principal.
+              {t('settings.agent.prompt.empty')}
             </YachaqText>
           ) : (
             <>
@@ -68,17 +84,24 @@ export function PromptSection() {
                 <YachaqText role="card" weight={700} style={{ flex: 1 }}>
                   {entry.groupLabel}
                 </YachaqText>
-                <Pill label={entry.state} variant={entry.hasOverride ? 'brand' : 'outline'} />
+                <Pill
+                  label={
+                    PROMPT_STATE_KEYS[entry.state] !== undefined
+                      ? t(PROMPT_STATE_KEYS[entry.state])
+                      : entry.state
+                  }
+                  variant={entry.hasOverride ? 'brand' : 'outline'}
+                />
               </View>
 
               <View style={{ gap: theme.space.gutter * 0.2 }}>
-                <MetaLine label="Archivo" value={entry.filename} mono />
-                <MetaLine label="Origen" value={entry.source || '—'} />
+                <MetaLine label={t('settings.agent.prompt.file')} value={entry.filename} mono />
+                <MetaLine label={t('settings.agent.prompt.source')} value={entry.source || '—'} />
               </View>
 
               {unreadable ? (
                 <YachaqText role="body" muted>
-                  {`El agente no pudo leer este prompt: ${entry.error}`}
+                  {t('settings.agent.prompt.unreadable')}
                 </YachaqText>
               ) : (
                 <TextInput
@@ -91,7 +114,7 @@ export function PromptSection() {
                   multiline
                   textAlignVertical="top"
                   accessibilityLabel={t('settings.agent.prompt')}
-                  placeholder="Escribe las instrucciones del agente…"
+                  placeholder={t('settings.agent.prompt.placeholder')}
                   placeholderTextColor={theme.colors.muted}
                   style={{
                     minHeight: theme.rem * 16,
@@ -111,23 +134,23 @@ export function PromptSection() {
 
               {entry.dynamicProcessor ? (
                 <YachaqText role="body" muted size={theme.rem * 0.78}>
-                  Este prompt incluye un procesador dinámico en el agente.
+                  {t('settings.agent.prompt.dynamic')}
                 </YachaqText>
               ) : null}
 
               {!canSave && dirty && draft.trim() === '' ? (
                 <YachaqText role="body" muted size={theme.rem * 0.82}>
-                  El prompt no puede estar vacío.
+                  {t('settings.agent.prompt.emptyWarn')}
                 </YachaqText>
               ) : null}
 
               <View style={{ flexDirection: 'row', gap: theme.space.gutter * 0.5 }}>
                 <Button
-                  label="Guardar"
+                  label={t('common.save')}
                   variant="primary"
                   busy={saving}
                   disabled={!canSave}
-                  accessibilityHint="Guarda el prompt en el agente"
+                  accessibilityHint={t('settings.agent.prompt.saveHint')}
                   onPress={() => {
                     void savePrompt(draft).then((ok) => {
                       if (ok) acceptSaved();
@@ -136,10 +159,10 @@ export function PromptSection() {
                 />
                 {entry.hasOverride ? (
                   <Button
-                    label="Restaurar original"
+                    label={t('settings.agent.prompt.reset')}
                     variant="ghost"
                     disabled={saving}
-                    accessibilityHint="Elimina la personalización de este prompt"
+                    accessibilityHint={t('settings.agent.prompt.resetHint')}
                     onPress={() => {
                       void resetPrompt().then((ok) => {
                         if (ok) acceptSaved();
@@ -149,7 +172,7 @@ export function PromptSection() {
                 ) : null}
               </View>
 
-              <SaveStatusLine save={promptSave} savedLabel="Guardado en el agente" />
+              <SaveStatusLine save={promptSave} savedLabel={t('settings.agent.prompt.saved')} />
             </>
           )}
         </Card>

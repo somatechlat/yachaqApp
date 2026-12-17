@@ -46,7 +46,7 @@ export function AttachmentImage({ attachment, width, height, onOpen }: Attachmen
       }}
       disabled={failed}
       accessibilityRole="button"
-      accessibilityLabel={`Ver imagen ${attachment.name}`}
+      accessibilityLabel={t('chat.media.view_image').replace('{name}', attachment.name)}
       style={{
         width,
         height,
@@ -65,7 +65,7 @@ export function AttachmentImage({ attachment, width, height, onOpen }: Attachmen
             size={theme.rem * 0.78}
             style={{ textAlign: 'center' }}
           >
-            No se pudo cargar la imagen.
+            {t('chat.media.image_error')}
           </YachaqText>
           <Pressable
             onPress={onRetry}

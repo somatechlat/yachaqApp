@@ -13,6 +13,8 @@ import {
   type ImportFileInput,
   type MemorySearchSnapshot,
 } from '@/api/knowledge';
+import { useLocaleStore } from '@/i18n';
+import { translate } from '@/i18n/messages';
 import { useChatStore } from '@/state/chat-store';
 
 /**
@@ -279,7 +281,7 @@ export const useKnowledgeStore = create<KnowledgeState>((set, get) => {
       // secondary detail under it.
       set({
         busyAction: null,
-        actionMessage: 'Conocimiento re-indexado.',
+        actionMessage: translate(useLocaleStore.getState().locale, 'knowledge.action.reindexed'),
         actionDetail: result.value.message,
         contextId,
       });
@@ -314,7 +316,7 @@ export const useKnowledgeStore = create<KnowledgeState>((set, get) => {
       // kept verbatim as the small secondary detail under it.
       set({
         busyAction: null,
-        actionMessage: 'Archivos importados.',
+        actionMessage: translate(useLocaleStore.getState().locale, 'knowledge.action.imported'),
         actionDetail: message,
         contextId,
       });

@@ -176,7 +176,7 @@ export function DeviceScreen() {
           </YachaqText>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.rem * 0.5, justifyContent: 'center', marginTop: theme.rem * 0.55 }}>
             {keyInfo !== null ? <Chip label={t(BACKEND_KEYS[keyInfo.backend])} /> : null}
-            {keyInfo?.hardwareBacked === true ? <Chip label="Seguro" /> : null}
+            {keyInfo?.hardwareBacked === true ? <Chip label={t('device.key.secure')} /> : null}
           </View>
         </Card>
 

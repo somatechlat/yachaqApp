@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
+import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
 import { YachaqText } from './Text';
 
@@ -124,6 +125,7 @@ export interface CodeBoxesProps {
  */
 export function CodeBoxes({ value, onChange, length = 6, autoFocus = true }: CodeBoxesProps) {
   const theme = useTheme();
+  const t = useT();
   const [focused, setFocused] = useState(false);
   const digits = value.slice(0, length).split('');
 
@@ -162,7 +164,7 @@ export function CodeBoxes({ value, onChange, length = 6, autoFocus = true }: Cod
         maxLength={length}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        accessibilityLabel="Confirmation code"
+        accessibilityLabel={t('confirm.code_label')}
         style={{
           position: 'absolute',
           inset: 0,

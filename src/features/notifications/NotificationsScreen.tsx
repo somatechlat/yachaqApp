@@ -11,7 +11,7 @@ import {
 import { useFocusEffect } from 'expo-router';
 
 import { fetchBanners, type ServerBanner, type ServerBannerKind } from '@/api/banners';
-import { describeApiFailure, localizeApiFailure, type ApiFailure } from '@/api/errors';
+import { localizeApiFailure, type ApiFailure } from '@/api/errors';
 import {
   clearNotifications,
   fetchNotifications,
@@ -21,9 +21,10 @@ import {
   type NotificationsSnapshot,
 } from '@/api/notifications';
 import { useLocaleStore, useT } from '@/i18n';
+import { translate } from '@/i18n/messages';
 import { useTheme, type YachaqTheme } from '@/theme';
 import {
-  Amauta,
+  YachaqMark,
   AppBar,
   Button,
   Card,
@@ -107,20 +108,25 @@ function bannerTileStyle(kind: ServerBannerKind, theme: YachaqTheme): TileStyle 
   }
 }
 
+/** Localized lookup for the plain (non-hook) label helpers — `models-store` precedent. */
+function tr(key: Parameters<typeof translate>[1]): string {
+  return translate(useLocaleStore.getState().locale, key);
+}
+
 /** Human label for the agent's real notification `type`. */
 function typeLabel(type: NotificationKind): string {
   switch (type) {
     case 'success':
-      return 'Completado';
+      return tr('notifications.type.success');
     case 'warning':
-      return 'Aviso';
+      return tr('notifications.type.warning');
     case 'error':
-      return 'Error';
+      return tr('notifications.type.error');
     case 'progress':
-      return 'En curso';
+      return tr('notifications.type.progress');
     case 'info':
     default:
-      return 'Información';
+      return tr('notifications.type.info');
   }
 }
 
@@ -128,12 +134,12 @@ function typeLabel(type: NotificationKind): string {
 function bannerKindLabel(kind: ServerBannerKind): string {
   switch (kind) {
     case 'warning':
-      return 'Aviso';
+      return tr('notifications.type.warning');
     case 'error':
-      return 'Error';
+      return tr('notifications.type.error');
     case 'info':
     default:
-      return 'Información';
+      return tr('notifications.type.info');
   }
 }
 
@@ -156,8 +162,8 @@ function startOfDay(date: Date): number {
 /** Real day buckets over the real timestamps: "Hoy", "Ayer", or the date. */
 function dayLabel(date: Date, now: Date): string {
   const diffDays = Math.round((startOfDay(now) - startOfDay(date)) / 86_400_000);
-  if (diffDays === 0) return 'Hoy';
-  if (diffDays === 1) return 'Ayer';
+  if (diffDays === 0) return tr('conversations.today');
+  if (diffDays === 1) return tr('conversations.yesterday');
   return `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}/${date.getFullYear()}`;
 }
 
@@ -307,6 +313,7 @@ function BannerRow({
   onDismiss: () => void;
 }) {
   const theme = useTheme();
+  const t = useT();
   const tile = bannerTileStyle(banner.kind, theme);
   const subtitle = bannerKindLabel(banner.kind);
   const cta = banner.cta;
@@ -360,7 +367,7 @@ function BannerRow({
           <IconBtn
             name="close"
             onPress={onDismiss}
-            accessibilityLabel="Descartar aviso"
+            accessibilityLabel={t('notifications.dismiss')}
             color={theme.colors.muted}
             style={{ marginRight: theme.rem * 0.7 }}
           />
@@ -379,7 +386,7 @@ function BannerRow({
               variant="ghost"
               onPress={() => {
                 void Linking.openURL(cta.url).catch(() => {
-                  Alert.alert('No se pudo abrir el enlace.');
+                  Alert.alert(t('notifications.open_link_error'));
                 });
               }}
             />
@@ -473,12 +480,12 @@ export function NotificationsScreen() {
     if (busy) return;
     Alert.alert(
       // Literal Spanish — not present in `src/i18n/messages.ts` (see summary).
-      '¿Borrar todas las notificaciones?',
+      t('notifications.clear.confirm'),
       undefined,
       [
         { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Borrar',
+          text: t('notifications.clear.confirm_action'),
           style: 'destructive',
           onPress: () => {
             void (async () => {
@@ -517,7 +524,7 @@ export function NotificationsScreen() {
       <AppBar
         left={
           <IconTile name="notifications" solid size={34}>
-            <Amauta size={20} onBrandGround />
+            <YachaqMark size={20} onBrandGround />
           </IconTile>
         }
         title={t('notifications.hero')}
@@ -559,9 +566,6 @@ export function NotificationsScreen() {
             <YachaqText role="card" accent style={{ textAlign: 'center' }}>
               {localizeApiFailure(load.failure, locale)}
             </YachaqText>
-            <YachaqText role="code" muted size={theme.rem * 0.7} style={{ textAlign: 'center' }}>
-              {describeApiFailure(load.failure)}
-            </YachaqText>
           </View>
         ) : null}
 
@@ -570,16 +574,13 @@ export function NotificationsScreen() {
             <YachaqText role="card" accent>
               {localizeApiFailure(bannerLoad.failure, locale)}
             </YachaqText>
-            <YachaqText role="code" muted size={theme.rem * 0.7}>
-              {describeApiFailure(bannerLoad.failure)}
-            </YachaqText>
           </Card>
         ) : null}
 
         {banners.length > 0 ? (
           <View style={{ gap: theme.rem * 0.6 }}>
             <YachaqText role="eyebrow" tracking={0.2} muted>
-              Avisos del servidor
+              {t('notifications.server_banners')}
             </YachaqText>
             <Card style={{ padding: 0 }}>
               {banners.map((banner, index) => (
@@ -615,16 +616,13 @@ export function NotificationsScreen() {
             <YachaqText role="card" accent>
               {localizeApiFailure(actionFailure, locale)}
             </YachaqText>
-            <YachaqText role="code" muted size={theme.rem * 0.7}>
-              {describeApiFailure(actionFailure)}
-            </YachaqText>
           </Card>
         ) : null}
 
         {nothingAtAll ? (
           <EmptyState
             icon="notifications"
-            title="Todo en orden"
+            title={t('notifications.all_clear')}
             body={t('notifications.empty.body')}
           />
         ) : null}

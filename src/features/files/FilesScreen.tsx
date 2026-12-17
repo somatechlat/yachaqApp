@@ -23,11 +23,12 @@ import {
   type WorkDirUploadFile,
 } from '@/api/files';
 import { useLocaleStore, useT } from '@/i18n';
+import { translate } from '@/i18n/messages';
 import { useFilesRootStore } from '@/state/files-store';
 import { useSessionStore } from '@/state/session-store';
 import { useTheme } from '@/theme';
 import {
-  Amauta,
+  YachaqMark,
   Button,
   Card,
   EmptyState,
@@ -113,8 +114,12 @@ const EMPTY_SEGMENTS: string[] = [];
 const EMPTY_CRUMBS: CrumbSpec[] = [];
 
 /** Honest guard-refusal texts (never a silent clamp on user actions). */
-const OUTSIDE_ROOT_NOTICE = 'Esta ruta está fuera de la carpeta visible del agente.';
-const LINK_OUTSIDE_ROOT_NOTICE = 'Este acceso directo apunta fuera de la carpeta visible del agente.';
+function outsideRootNotice(): string {
+  return translate(useLocaleStore.getState().locale, 'files.notice.outsideRoot');
+}
+function linkOutsideRootNotice(): string {
+  return translate(useLocaleStore.getState().locale, 'files.notice.linkOutsideRoot');
+}
 
 /** A symlink entry may only be opened when its real target stays under the root. */
 function symlinkInsideRoot(entry: WorkDirEntry, rootPath: string): boolean {
@@ -194,7 +199,7 @@ export function FilesScreen() {
         rootRef.current = null;
         setRootState({
           kind: 'error',
-          message: 'La carpeta de este proyecto no es válida.',
+          message: t('files.root.invalidProject'),
           failure: apiFailure('invalid_response', `Project folder name rejected: ${project.name}`),
         });
         return null;
@@ -212,7 +217,7 @@ export function FilesScreen() {
       rootRef.current = null;
       setRootState({
         kind: 'error',
-        message: 'No se pudo leer la carpeta de trabajo del agente.',
+        message: t('files.root.workdirError'),
         failure: result.failure,
       });
       return null;
@@ -220,10 +225,10 @@ export function FilesScreen() {
     return {
       source: 'workdir',
       rootPath: result.value.rootPath,
-      label: 'Directorio de trabajo',
+      label: t('files.root.workdirLabel'),
       detail: result.value.workdirPath,
     };
-  }, [project]);
+  }, [project, t]);
 
   /**
    * Full reload: resolve the root (real `workdir_path` or the project folder),
@@ -308,7 +313,7 @@ export function FilesScreen() {
     if (root === null) return;
     const safe = resolveUnderRoot(entry.path, root.rootPath);
     if (safe === null) {
-      setNotice({ tone: 'error', text: OUTSIDE_ROOT_NOTICE });
+      setNotice({ tone: 'error', text: outsideRootNotice() });
       return;
     }
     setNotice(null);
@@ -330,12 +335,12 @@ export function FilesScreen() {
       if (root === null) return;
       const safe = resolveUnderRoot(entry.path, root.rootPath);
       if (safe === null) {
-        setNotice({ tone: 'error', text: OUTSIDE_ROOT_NOTICE });
+        setNotice({ tone: 'error', text: outsideRootNotice() });
         return;
       }
       if (entry.is_dir) {
         if (!symlinkInsideRoot(entry, root.rootPath)) {
-          setNotice({ tone: 'error', text: LINK_OUTSIDE_ROOT_NOTICE });
+          setNotice({ tone: 'error', text: linkOutsideRootNotice() });
           return;
         }
         setQuery('');
@@ -356,7 +361,7 @@ export function FilesScreen() {
       if (root === null) return;
       const safe = resolveUnderRoot(path, root.rootPath);
       if (safe === null) {
-        setNotice({ tone: 'error', text: OUTSIDE_ROOT_NOTICE });
+        setNotice({ tone: 'error', text: outsideRootNotice() });
         return;
       }
       setQuery('');
@@ -374,11 +379,11 @@ export function FilesScreen() {
       if (root === null) return;
       const safe = resolveUnderRoot(entry.path, root.rootPath);
       if (safe === null) {
-        setNotice({ tone: 'error', text: OUTSIDE_ROOT_NOTICE });
+        setNotice({ tone: 'error', text: outsideRootNotice() });
         return;
       }
       if (!symlinkInsideRoot(entry, root.rootPath)) {
-        setNotice({ tone: 'error', text: LINK_OUTSIDE_ROOT_NOTICE });
+        setNotice({ tone: 'error', text: linkOutsideRootNotice() });
         return;
       }
       setBusy('download');
@@ -390,10 +395,12 @@ export function FilesScreen() {
       }
       setNotice({
         tone: 'ok',
-        text: `Descargado «${result.value.fileName}» · ${formatBytes(result.value.sizeBytes)}`,
+        text: t('files.notice.downloaded')
+          .replace('{name}', result.value.fileName)
+          .replace('{size}', formatBytes(result.value.sizeBytes)),
       });
     },
-    [locale],
+    [locale, t],
   );
 
   const handleDelete = useCallback(
@@ -403,13 +410,13 @@ export function FilesScreen() {
       const safe = resolveUnderRoot(entry.path, root.rootPath);
       const current = resolveUnderRoot(activePath, root.rootPath);
       if (safe === null || current === null) {
-        setNotice({ tone: 'error', text: OUTSIDE_ROOT_NOTICE });
+        setNotice({ tone: 'error', text: outsideRootNotice() });
         return;
       }
-      Alert.alert('Eliminar', `¿Eliminar «${entry.name}»?`, [
+      Alert.alert(t('conversations.delete'), t('files.delete.message').replace('{name}', entry.name), [
         { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Eliminar',
+          text: t('conversations.delete'),
           style: 'destructive',
           onPress: () => {
             void (async () => {
@@ -445,7 +452,7 @@ export function FilesScreen() {
       const current = resolveUnderRoot(activePath, root.rootPath);
       if (safe === null || current === null) {
         setRename(null);
-        setNotice({ tone: 'error', text: OUTSIDE_ROOT_NOTICE });
+        setNotice({ tone: 'error', text: outsideRootNotice() });
         return;
       }
       setBusy('rename');
@@ -472,14 +479,14 @@ export function FilesScreen() {
     // Uploads land in the folder currently on screen — always under the root.
     const destination = resolveUnderRoot(activePath, root.rootPath);
     if (destination === null) {
-      setNotice({ tone: 'error', text: OUTSIDE_ROOT_NOTICE });
+      setNotice({ tone: 'error', text: outsideRootNotice() });
       return;
     }
     let picked: WorkDirUploadFile[] | null = null;
     try {
       picked = await pickWorkDirUploadFiles();
     } catch {
-      setNotice({ tone: 'error', text: 'No se pudieron leer los archivos seleccionados.' });
+      setNotice({ tone: 'error', text: t('files.upload.readError') });
       return;
     }
     if (picked === null || picked.length === 0) return;
@@ -489,7 +496,7 @@ export function FilesScreen() {
     setBusy(null);
     if (!result.ok) {
       if (result.failure.status === 413) {
-        setNotice({ tone: 'error', text: 'Un archivo supera el tamaño máximo que acepta el agente.' });
+        setNotice({ tone: 'error', text: t('files.upload.tooLarge') });
       } else {
         setNotice({ tone: 'error', text: localizeApiFailure(result.failure, locale) });
       }
@@ -506,20 +513,31 @@ export function FilesScreen() {
       setNotice({
         tone: 'error',
         text:
-          'No se pudo subir ningún archivo. Revisa los permisos y el espacio disponible.' +
-          (names === '' ? '' : ` Sin subir: ${names}`),
+          t('files.upload.allFailed') +
+          (names === '' ? '' : t('files.upload.notUploaded').replace('{names}', names)),
       });
     } else if (value.failed.length > 0) {
       setNotice({
         tone: 'error',
-        text: `Se subieron ${value.successful.length} de ${total} archivos. Sin subir: ${names}`,
+        text: t('files.upload.partial')
+          .replace('{uploaded}', String(value.successful.length))
+          .replace('{total}', String(total))
+          .replace('{names}', names),
       });
     } else if (value.successful.length === 1) {
-      setNotice({ tone: 'ok', text: `Se subió 1 archivo: ${value.successful.join(', ')}` });
+      setNotice({
+        tone: 'ok',
+        text: t('files.upload.one').replace('{names}', value.successful.join(', ')),
+      });
     } else {
-      setNotice({ tone: 'ok', text: `Se subieron ${value.successful.length} archivos: ${value.successful.join(', ')}` });
+      setNotice({
+        tone: 'ok',
+        text: t('files.upload.many')
+          .replace('{count}', String(value.successful.length))
+          .replace('{names}', value.successful.join(', ')),
+      });
     }
-  }, [activePath, applyListing, locale]);
+  }, [activePath, applyListing, locale, t]);
 
   /* --------------------------------------------------------------- render */
 
@@ -529,7 +547,10 @@ export function FilesScreen() {
       ? null
       : `${t('device.scopes')}: ${fileScopes.map((scope) => scopeLabel(scope, t)).join(' · ')}`;
 
-  const countLabel = `${entries.length} ${entries.length === 1 ? 'elemento' : 'elementos'}`;
+  const countLabel = (entries.length === 1 ? t('files.list.countOne') : t('files.list.countMany')).replace(
+    '{count}',
+    String(entries.length),
+  );
   const atRoot = rootNow !== null && activePath !== null && activePath === rootNow.rootPath;
 
   /** Breadcrumb is root-relative only: there is no crumb above the root. */
@@ -568,7 +589,7 @@ export function FilesScreen() {
             borderColor: theme.colors.border,
           }}
         >
-          <Amauta size={22} />
+          <YachaqMark size={22} />
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
           <YachaqText role="body" weight={700} size={theme.rem * 1.25}>
@@ -581,12 +602,12 @@ export function FilesScreen() {
           ) : null}
         </View>
         {rootNow !== null ? (
-          <UploadButton label="Subir" busy={busy === 'upload'} onPress={() => void handleUpload()} />
+          <UploadButton label={t('files.upload.button')} busy={busy === 'upload'} onPress={() => void handleUpload()} />
         ) : null}
       </View>
 
       {paired ? (
-        <SearchBar value={query} onChangeText={setQuery} placeholder="Buscar en archivos" />
+        <SearchBar value={query} onChangeText={setQuery} placeholder={t('files.search.placeholder')} />
       ) : null}
 
       {notice !== null ? (
@@ -618,12 +639,12 @@ export function FilesScreen() {
               onPress={openWorkDir}
               hitSlop={6}
               accessibilityRole="button"
-              accessibilityLabel="Todos mis archivos"
+              accessibilityLabel={t('files.allFiles')}
               style={{ flexDirection: 'row', alignItems: 'center', gap: theme.rem * 0.35, alignSelf: 'flex-start' }}
             >
               <Icon name="back" size={15} color={theme.colors.brand} />
               <YachaqText role="body" weight={700} size={theme.rem * 0.88} color={theme.colors.brand}>
-                Todos mis archivos
+                {t('files.allFiles')}
               </YachaqText>
             </Pressable>
           ) : null}
@@ -703,8 +724,8 @@ export function FilesScreen() {
       query.trim() !== '' ? (
         <EmptyState
           icon="search"
-          title="Sin coincidencias"
-          body={`No hay elementos que coincidan con «${query.trim()}».`}
+          title={t('files.empty.noMatches')}
+          body={t('files.empty.noMatchesBody').replace('{query}', query.trim())}
         />
       ) : (
         <EmptyState
@@ -712,16 +733,16 @@ export function FilesScreen() {
           title={
             atRoot
               ? rootNow?.source === 'project'
-                ? 'Este proyecto aún no tiene archivos'
-                : 'El agente aún no tiene archivos aquí'
-              : 'Carpeta vacía'
+                ? t('files.empty.projectRoot')
+                : t('files.empty.workdirRoot')
+              : t('files.empty.folder')
           }
           body={
             atRoot
-              ? 'Los archivos que cree o suba aparecerán en esta carpeta.'
-              : 'No hay elementos en esta carpeta.'
+              ? t('files.empty.rootBody')
+              : t('files.empty.folderBody')
           }
-          action={{ label: 'Subir archivos', onPress: () => void handleUpload() }}
+          action={{ label: t('files.upload.action'), onPress: () => void handleUpload() }}
         />
       );
   } else {

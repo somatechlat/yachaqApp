@@ -18,7 +18,8 @@ import {
   type WhatsappChannelConfig,
   type WhatsappQrState,
 } from '@/api/integrations';
-import { useT } from '@/i18n';
+import { useLocaleStore, useT } from '@/i18n';
+import { translate } from '@/i18n/messages';
 import { useTheme } from '@/theme';
 import { Button, Card, IconTile, Segment, Toggle, YachaqText } from '@/ui';
 
@@ -194,10 +195,10 @@ export function WhatsappCard({
         return;
       }
       setPluginOn(value ? 'enabled' : 'disabled');
-      setNote(value ? 'WhatsApp activado' : 'WhatsApp desactivado');
+      setNote(value ? t('integrations.whatsapp.on') : t('integrations.whatsapp.off'));
       void refreshHealth();
     },
-    [draft, refreshHealth],
+    [draft, refreshHealth, t],
   );
 
   const runTest = useCallback(async () => {
@@ -222,9 +223,9 @@ export function WhatsappCard({
     const saved = await savePluginConfig(WHATSAPP_PLUGIN, whatsappSettings(draft));
     if (!mounted.current) return;
     setSaving(false);
-    if (saved.ok) setNote('Configuración guardada');
+    if (saved.ok) setNote(t('integrations.saved'));
     else setActionFailure(saved.failure);
-  }, [draft]);
+  }, [draft, t]);
 
   const restoreDefaults = useCallback(async () => {
     setNote(null);
@@ -236,8 +237,8 @@ export function WhatsappCard({
       return;
     }
     setDraft(parseWhatsappConfig(res.value));
-    setNote('Valores predeterminados cargados — pulsa Guardar para aplicarlos');
-  }, []);
+    setNote(t('integrations.defaultsLoaded'));
+  }, [t]);
 
   const runDisconnect = useCallback(async () => {
     setDisconnecting(true);
@@ -250,17 +251,17 @@ export function WhatsappCard({
       setActionFailure(res.failure);
       return;
     }
-    setNote(res.value.message !== '' ? res.value.message : 'Account disconnected');
+    setNote(res.value.message !== '' ? res.value.message : t('integrations.whatsapp.disconnectedFallback'));
     void refreshHealth();
-  }, [refreshHealth]);
+  }, [refreshHealth, t]);
 
   const confirmDisconnect = useCallback(() => {
     Alert.alert(
-      '¿Desconectar WhatsApp?',
-      'Se eliminará la sesión vinculada. Deberás escanear un código QR nuevo para volver a conectar.',
+      t('integrations.whatsapp.disconnect.title'),
+      t('integrations.whatsapp.disconnect.body'),
       [
         { text: t('common.cancel'), style: 'cancel' },
-        { text: 'Desconectar', style: 'destructive', onPress: () => void runDisconnect() },
+        { text: t('integrations.whatsapp.disconnect.action'), style: 'destructive', onPress: () => void runDisconnect() },
       ],
     );
   }, [runDisconnect, t]);
@@ -269,10 +270,10 @@ export function WhatsappCard({
 
   const status: { tone: StatusTone; label: string } =
     qrState?.status === 'connected' || health?.success
-      ? { tone: 'connected', label: 'Conectado' }
+      ? { tone: 'connected', label: t('integrations.status.connected') }
       : health !== null
-        ? { tone: 'off', label: 'Sin conexión' }
-        : { tone: 'attention', label: 'Sin datos' };
+        ? { tone: 'off', label: t('integrations.status.offline') }
+        : { tone: 'attention', label: t('integrations.status.noData') };
 
   const showQrPanel = pairing || qrState !== null;
 
@@ -283,8 +284,8 @@ export function WhatsappCard({
         title={'WhatsApp'}
         subtitle={
           draft.mode === 'self-chat'
-            ? 'Tu número personal · modo auto-chat'
-            : 'Número dedicado para el agente'
+            ? t('integrations.whatsapp.mode.selfchat.sub')
+            : t('integrations.whatsapp.mode.dedicated.sub')
         }
         status={status}
       />
@@ -293,11 +294,11 @@ export function WhatsappCard({
       {showQrPanel ? (
         <Card inset style={{ gap: theme.rem * 0.7, alignItems: 'stretch' }}>
           <YachaqText role="eyebrow" tracking={0.2} muted>
-            {'Vincular con QR'}
+            {t('integrations.whatsapp.pair')}
           </YachaqText>
           <YachaqText role="body">
             {qrState === null
-              ? 'Generando código QR…'
+              ? t('integrations.whatsapp.qr.generating')
               : qrStatusLabel(qrState.status)}
           </YachaqText>
           {qrState !== null && qrState.message !== '' ? (
@@ -308,12 +309,12 @@ export function WhatsappCard({
           {qrState?.qr != null ? <QrImage dataUrl={qrState.qr} /> : null}
           {qrState?.status === 'waiting_scan' ? (
             <YachaqText role="body" muted size={theme.rem * 0.84}>
-              {'Abre WhatsApp en tu teléfono › Dispositivos vinculados › Vincular un dispositivo y escanea este código.'}
+              {t('integrations.whatsapp.qr.instructions')}
             </YachaqText>
           ) : null}
           {qrState?.status === 'connected' ? (
             <YachaqText role="body" accent>
-              {'¡Listo! WhatsApp está vinculado a tu agente.'}
+              {t('integrations.whatsapp.qr.done')}
             </YachaqText>
           ) : null}
           {qrFailure !== null ? <FailureView failure={qrFailure} /> : null}
@@ -326,20 +327,20 @@ export function WhatsappCard({
       {/* Actions */}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.rem * 0.55 }}>
         <Button
-          label={'Vincular con QR'}
+          label={t('integrations.whatsapp.pair')}
           busy={saving}
           disabled={toggling || disconnecting}
           onPress={() => void startPairing()}
         />
         <Button
-          label={'Probar conexión'}
+          label={t('integrations.test.run')}
           variant="ghost"
           busy={testing}
           onPress={() => void runTest()}
         />
         {health?.success || qrState?.status === 'connected' ? (
           <Button
-            label={'Desconectar'}
+            label={t('integrations.whatsapp.disconnect.action')}
             variant="ghost"
             busy={disconnecting}
             onPress={confirmDisconnect}
@@ -353,7 +354,7 @@ export function WhatsappCard({
       {actionFailure !== null ? <FailureView failure={actionFailure} /> : null}
       {note !== null ? <ActionNote text={note} accent /> : null}
       {health !== null && !health.success && !showQrPanel ? (
-        <ActionNote text={'El informe del puente no confirma una sesión activa. Vincula con QR para conectar.'} />
+        <ActionNote text={t('integrations.whatsapp.noSession')} />
       ) : null}
 
       {/* Configuration */}
@@ -367,44 +368,44 @@ export function WhatsappCard({
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.rem * 0.7 }}>
           <YachaqText role="body" weight={600} style={{ flex: 1 }}>
-            {'Conexión activa'}
+            {t('integrations.whatsapp.active')}
           </YachaqText>
           <Toggle
             value={draft.enabled && pluginOn === 'enabled'}
             onChange={(value) => void onToggleActive(value)}
-            accessibilityLabel={'Activar WhatsApp'}
+            accessibilityLabel={t('integrations.whatsapp.enable')}
           />
         </View>
         <YachaqText role="code" muted size={theme.rem * 0.72}>
-          {'Activa el plugin y el procesamiento de mensajes de WhatsApp en el agente.'}
+          {t('integrations.whatsapp.active.hint')}
         </YachaqText>
 
         <View style={{ gap: theme.rem * 0.35 }}>
           <YachaqText role="eyebrow" tracking={0.2} muted>
-            {'Modo'}
+            {t('integrations.whatsapp.mode')}
           </YachaqText>
           <Segment
             options={[
-              { value: 'self-chat', label: 'Mi chat' },
-              { value: 'dedicated', label: 'Número dedicado' },
+              { value: 'self-chat', label: t('integrations.whatsapp.mode.selfchat') },
+              { value: 'dedicated', label: t('integrations.whatsapp.mode.dedicated') },
             ]}
             value={draft.mode}
             onChange={(mode) => setDraft({ ...draft, mode })}
-            accessibilityLabel={'Modo de WhatsApp'}
+            accessibilityLabel={t('integrations.whatsapp.mode.label')}
           />
         </View>
 
         <CommaListInput
-          label={'Números permitidos'}
+          label={t('integrations.whatsapp.allowedNumbers')}
           value={draft.allowedNumbers}
           onChange={(allowedNumbers) => setDraft({ ...draft, allowedNumbers })}
-          placeholder={'34652029134, 1234567890'}
-          hint={'Con la lista vacía, cualquiera que escriba a este número puede llegar a tu agente.'}
+          placeholder={t('integrations.whatsapp.allowedNumbers.placeholder')}
+          hint={t('integrations.whatsapp.allowedNumbers.hint')}
         />
 
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.rem * 0.55 }}>
-          <Button label={'Guardar'} busy={saving} onPress={() => void runSave()} />
-          <Button label={'Restaurar valores'} variant="ghost" onPress={() => void restoreDefaults()} />
+          <Button label={t('common.save')} busy={saving} onPress={() => void runSave()} />
+          <Button label={t('integrations.restoreDefaults')} variant="ghost" onPress={() => void restoreDefaults()} />
         </View>
       </View>
     </Card>
@@ -420,6 +421,7 @@ export function WhatsappCard({
  */
 function QrImage({ dataUrl }: { dataUrl: string }) {
   const theme = useTheme();
+  const t = useT();
   if (dataUrl.startsWith('data:image/')) {
     return (
       <View
@@ -434,7 +436,7 @@ function QrImage({ dataUrl }: { dataUrl: string }) {
           source={{ uri: dataUrl }}
           style={{ width: theme.rem * 12, height: theme.rem * 12 }}
           contentFit="contain"
-          accessibilityLabel={'Código QR para vincular WhatsApp'}
+          accessibilityLabel={t('integrations.whatsapp.qr.imageLabel')}
         />
       </View>
     );
@@ -442,7 +444,7 @@ function QrImage({ dataUrl }: { dataUrl: string }) {
   return (
     <View style={{ gap: theme.rem * 0.35 }}>
       <YachaqText role="body" muted size={theme.rem * 0.82}>
-        {'El agente devolvió el código de vinculación como texto:'}
+        {t('integrations.whatsapp.qr.textFallback')}
       </YachaqText>
       <YachaqText role="code" style={{ flexWrap: 'wrap' }}>
         {dataUrl}
@@ -452,14 +454,15 @@ function QrImage({ dataUrl }: { dataUrl: string }) {
 }
 
 function qrStatusLabel(status: WhatsappQrState['status']): string {
+  const locale = useLocaleStore.getState().locale;
   switch (status) {
     case 'waiting_qr':
-      return 'Generando código QR…';
+      return translate(locale, 'integrations.whatsapp.qr.generating');
     case 'waiting_scan':
-      return 'Esperando el escaneo…';
+      return translate(locale, 'integrations.whatsapp.qr.waitingScan');
     case 'connected':
-      return 'Conectado';
+      return translate(locale, 'integrations.status.connected');
     case 'error':
-      return 'Error del puente';
+      return translate(locale, 'integrations.whatsapp.qr.error');
   }
 }

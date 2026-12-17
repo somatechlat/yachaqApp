@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, Alert, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams, type Href } from 'expo-router';
 
-import { describeApiFailure, localizeApiFailure, apiFailure, type ApiFailure } from '@/api/errors';
+import { localizeApiFailure, apiFailure, type ApiFailure } from '@/api/errors';
 import { deleteProject, loadProject, type ProjectData } from '@/api/projects';
 import { useT, useLocaleStore } from '@/i18n';
 import { useFilesRootStore } from '@/state/files-store';
@@ -87,12 +87,12 @@ export function ProjectDetailScreen() {
   const doDelete = useCallback(
     (project: ProjectData) => {
       Alert.alert(
-        'Eliminar proyecto',
-        `¿Eliminar «${project.title || project.name}»? Esta acción borra sus archivos.`,
+        t('projects.detail.deleteTitle'),
+        t('projects.detail.deleteMessage').replace('{name}', project.title || project.name),
         [
           { text: t('common.cancel'), style: 'cancel' },
           {
-            text: 'Eliminar',
+            text: t('conversations.delete'),
             style: 'destructive',
             onPress: () => {
               void (async () => {
@@ -143,7 +143,7 @@ export function ProjectDetailScreen() {
         <YachaqText role="body" weight={700} size={theme.rem * 1.25} numberOfLines={1} style={{ flex: 1 }}>
           {title}
         </YachaqText>
-        {chat.bound ? <GrayPill label="en uso" /> : null}
+        {chat.bound ? <GrayPill label={t('projects.list.inUse')} /> : null}
       </View>
 
       <View style={{ paddingHorizontal: theme.space.gutter, gap: theme.rem * 1.05, paddingBottom: theme.rem * 2 }}>
@@ -161,9 +161,6 @@ export function ProjectDetailScreen() {
             <YachaqText role="card" accent style={{ textAlign: 'center' }}>
               {localizeApiFailure(load.failure, locale)}
             </YachaqText>
-            <YachaqText role="code" muted size={theme.rem * 0.7} style={{ textAlign: 'center' }}>
-              {describeApiFailure(load.failure)}
-            </YachaqText>
             <Button label={t('common.retry')} variant="ghost" onPress={() => void load_()} />
           </View>
         )}
@@ -171,17 +168,22 @@ export function ProjectDetailScreen() {
         {project !== null && (
           <>
             <HeroCard
-              kick="Proyecto"
+              kick={t('projects.detail.kick')}
               title={project.title || project.name}
               body={project.description || project.name}
             >
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.rem * 0.5, marginTop: theme.rem * 0.5 }}>
-                <GrayPill label={`${project.instructionFilesCount + project.knowledgeFilesCount} elementos`} />
+                <GrayPill
+                  label={t('projects.detail.elements').replace(
+                    '{count}',
+                    String(project.instructionFilesCount + project.knowledgeFilesCount),
+                  )}
+                />
                 {project.gitStatus.isGitRepo && project.gitStatus.currentBranch !== '' ? (
                   <GrayPill label={`git: ${project.gitStatus.currentBranch}`} />
                 ) : null}
                 {project.gitStatus.isGitRepo ? (
-                  <GrayPill label={project.gitStatus.isDirty ? 'sucio' : 'limpio'} />
+                  <GrayPill label={project.gitStatus.isDirty ? t('projects.detail.gitDirty') : t('projects.detail.gitClean')} />
                 ) : null}
               </View>
               {project.gitStatus.error !== null ? (
@@ -191,22 +193,22 @@ export function ProjectDetailScreen() {
               ) : null}
             </HeroCard>
 
-            <SectLabel>Trabajo</SectLabel>
+            <SectLabel>{t('projects.detail.workSection')}</SectLabel>
             <ListGroup>
               <ActionRow
                 icon="folder"
-                title="Archivos del proyecto"
-                subtitle="Abre en Archivos, limitado a este proyecto"
+                title={t('projects.detail.openFiles')}
+                subtitle={t('projects.detail.openFilesHint')}
                 onPress={() => openFiles(project)}
                 divider={false}
               />
               <ActionRow
                 icon="chat"
-                title={chat.bound ? 'Quitar de este chat' : 'Usar en este chat'}
+                title={chat.bound ? t('projects.chat.unbind') : t('projects.chat.bind')}
                 subtitle={
                   chat.contextId === null
-                    ? 'Abre un chat para usar este proyecto allí.'
-                    : 'El agente trabaja dentro del proyecto'
+                    ? t('projects.chat.noChatHint')
+                    : t('projects.detail.bindHint')
                 }
                 onPress={chat.contextId === null ? undefined : () => void chat.toggle()}
                 divider={false}
@@ -214,12 +216,12 @@ export function ProjectDetailScreen() {
             </ListGroup>
             <ErrorLine failure={chatFailure} />
 
-            <SectLabel>Gestión</SectLabel>
+            <SectLabel>{t('projects.detail.manageSection')}</SectLabel>
             <ListGroup>
               <ActionRow
                 icon="edit"
-                title="Editar"
-                subtitle="Nombre, instrucciones y estructura"
+                title={t('projects.detail.edit')}
+                subtitle={t('projects.detail.editHint')}
                 onPress={() =>
                   router.push({ pathname: '/projects/new', params: { edit: project.name } } as Href)
                 }
@@ -227,8 +229,8 @@ export function ProjectDetailScreen() {
               />
               <ActionRow
                 icon="export"
-                title="Duplicar"
-                subtitle="Copia el proyecto y sus ajustes"
+                title={t('projects.detail.duplicate')}
+                subtitle={t('projects.detail.duplicateHint')}
                 onPress={() =>
                   router.push({ pathname: '/projects/new', params: { duplicate: project.name } } as Href)
                 }
@@ -236,9 +238,9 @@ export function ProjectDetailScreen() {
               />
               <ActionRow
                 icon="close"
-                title="Eliminar proyecto"
+                title={t('projects.detail.deleteTitle')}
                 titleColor={DANGER}
-                subtitle={deleting ? 'Eliminando…' : 'Requiere confirmación'}
+                subtitle={deleting ? t('projects.detail.deleting') : t('projects.detail.deleteHint')}
                 onPress={deleting ? undefined : () => doDelete(project)}
                 divider={false}
               />

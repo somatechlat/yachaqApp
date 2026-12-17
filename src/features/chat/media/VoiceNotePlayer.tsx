@@ -132,7 +132,7 @@ export function VoiceNotePlayer({ attachment, tone }: VoiceNotePlayerProps) {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.rem * 0.45, paddingVertical: theme.rem * 0.35 }}>
           <MaterialIcons name="error-outline" size={18} color={onUser ? theme.colors.onUser : accent} />
           <YachaqText role="body" size={theme.rem * 0.78} color={onUser ? theme.colors.onUser : accent}>
-            No se pudo cargar el audio.
+            {t('chat.media.audio_error')}
           </YachaqText>
           <Pressable
             onPress={cached.retry}
@@ -153,7 +153,7 @@ export function VoiceNotePlayer({ attachment, tone }: VoiceNotePlayerProps) {
             onPress={toggle}
             disabled={cached.status !== 'ready'}
             accessibilityRole="button"
-            accessibilityLabel={playing ? 'Pausar nota de voz' : 'Reproducir nota de voz'}
+            accessibilityLabel={playing ? t('chat.media.voice_pause') : t('chat.media.voice_play')}
             hitSlop={6}
             style={{
               width: 44,
@@ -179,7 +179,7 @@ export function VoiceNotePlayer({ attachment, tone }: VoiceNotePlayerProps) {
               onLayout={onTrackLayout}
               disabled={durationSec <= 0}
               accessibilityRole="adjustable"
-              accessibilityLabel="Posición de la nota de voz"
+              accessibilityLabel={t('chat.media.voice_position')}
               hitSlop={8}
               style={{ paddingVertical: theme.rem * 0.42, minHeight: 24, justifyContent: 'center' }}
             >

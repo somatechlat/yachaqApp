@@ -127,9 +127,14 @@ never placeholder. Field names come from handler source, never invented.
 
 | Item | Status | Owner |
 |---|---|---|
-| Full `tsc` + `eslint` clean, design-parity sweep | 🟡 | full tree `tsc` + `eslint` clean (both builders + voice fixes integrated); final on-device visual sweep pending |
+| Full `tsc` + `eslint` clean, design-parity sweep | ✅ | full tree `tsc` clean + `eslint` 0 errors (i18n merge + brand rename verified); final on-device visual sweep pending |
 | Device E2E: picture preview + voice note + previews (test chats deleted via `api_terminate_chat`) | ⏳ | me + you (phone attached) |
-| Commit `app/` only — author `somaplanet`, no AI attribution | ✅ | `a17fa56` + follow-up commit pushed |
+| Commit `app/` only — author `somaplanet`, no AI attribution | ✅ | `a17fa56` + `ee31b09` + `dd406e9` + `45ac4b8` pushed |
+| **i18n extraction — every screen** (640 keys ES+EN merged, 0 hardcoded UI literals left in screens) | ✅ | full sweep audited per screen: JSX text, literal props, Alerts, key refs all clean |
+| **Honest errors** — raw server/code detail removed from all UI (log-only), calm localized sentences | ✅ | `describeApiFailure` sweep + VoiceDictation/MessageMedia/memory-store |
+| **Banner WhatsApp chip truth** — real `test_connection` pairing state, never the plugin toggle | ✅ | `useActionBannerState` |
+| **Brand "Yachaq" only** — `Amauta`/`amauta` purged from code, assets, design, docs (component → `YachaqMark`) | ✅ | 0 hits tree-wide |
+| **Settings UX mocks** (Instrucciones organizadas · Proveedores y claves · Dispositivos + "Desvincular") | ✅ | `design/yachaq-settings-ux.html` — **awaiting your approval to build** |
 | Redeploy `manari-agent-zero` (whisper language + preload + `transcribe_audio` tool, memory-create fix) | 🔑 | **you: deploy method needed** |
 | ~~Rotate exposed keys~~ | ➖ | **not needed** — user confirms they expire soon (2026-12-17) |
 
@@ -137,12 +142,12 @@ never placeholder. Field names come from handler source, never invented.
 
 ## Remaining work, in order
 
-1. ⏳ **i18n extraction** (~150 strings → ES+EN keys) + **locale switcher UI** (InterfaceScreen).
-2. ⏳ **Device E2E** (voice note transcript + answer, picture preview, projects → Files rooted, banner rotation), then any fixes.
-3. 🔑 **manari redeploy** + generic connector packaging (`_yachaq_connector` plugin + QR panel) — audit of stock-endpoint parity pending.
-4. ❌ **Chat-export UI** (real `exportChat` is built, needs a surface in Exportar).
+1. ⏳ **Locale switcher UI** (InterfaceScreen → `useLocaleStore.setLocale`) — strings are all keyed now; the switcher is the only missing piece.
+2. ⏳ **Build the approved settings-UX mocks** into real screens: organized prompt editor, Proveedores y claves UX, Dispositivos rework (incl. real "Desvincular este dispositivo" with confirm).
+3. ⏳ **Device E2E** (voice note transcript + answer, picture preview, projects → Files rooted, banner rotation), then any fixes.
+4. 🔑 **manari redeploy** + generic connector packaging (`_yachaq_connector` plugin + QR panel) — audit of stock-endpoint parity pending.
 5. ❌ **Notification settings** surface (per-type prefs) — or consciously descope.
-6. ⏳ **Verification pass** (tsc/eslint + S10e sweep) → **E2E on phone** → **commit**.
-7. 🔑 **Redeploy manari** + **rotate keys**.
+6. ❌ **Knowledge Base** decision: quick cleanup vs full "aprendizaje" redesign (user to pick).
+7. ❌ **Document editor** Phase 1+2 (docx preview + edit-by-conversation) — user to confirm.
 
 *Update this file whenever a status changes. It commits with the app.*

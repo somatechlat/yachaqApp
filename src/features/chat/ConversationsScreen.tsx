@@ -9,7 +9,7 @@ import {
   View,
 } from 'react-native';
 
-import { describeApiFailure, localizeApiFailure, type ApiFailure } from '@/api/errors';
+import { localizeApiFailure, type ApiFailure } from '@/api/errors';
 import { useT, useLocaleStore } from '@/i18n';
 import {
   formatMessageCount,
@@ -19,7 +19,7 @@ import {
   type ConversationEntry,
 } from '@/state/conversations-store';
 import { useTheme } from '@/theme';
-import { Amauta, Button, Card, EmptyState, Icon, IconTile, Screen, SearchBar, YachaqText } from '@/ui';
+import { YachaqMark, Button, Card, EmptyState, Icon, IconTile, Screen, SearchBar, YachaqText } from '@/ui';
 
 import { useHistoryPreviews } from './historyPreviews';
 
@@ -52,7 +52,7 @@ function BrandGlyph({ size = 34 }: { size?: number }) {
         flexShrink: 0,
       }}
     >
-      <Amauta size={Math.round(size * 0.62)} onBrandGround />
+      <YachaqMark size={Math.round(size * 0.62)} onBrandGround />
     </View>
   );
 }
@@ -172,6 +172,7 @@ interface RowProps {
 
 function ConversationRow({ entry, preview, meta, pinned, onPress, onLongPress }: RowProps) {
   const theme = useTheme();
+  const t = useT();
   return (
     <Pressable
       onPress={onPress}
@@ -179,7 +180,7 @@ function ConversationRow({ entry, preview, meta, pinned, onPress, onLongPress }:
       delayLongPress={350}
       accessibilityRole="button"
       accessibilityLabel={entry.name}
-      accessibilityHint="Mantén pulsado para más acciones"
+      accessibilityHint={t('conversations.row.hint')}
       style={({ pressed }) => ({
         flexDirection: 'row',
         alignItems: 'center',
@@ -276,7 +277,7 @@ function ActionsMenu({
       <Pressable
         onPress={onClose}
         accessibilityRole="button"
-        accessibilityLabel="Cerrar"
+        accessibilityLabel={t('common.close')}
         style={{
           flex: 1,
           backgroundColor: 'rgba(0,0,0,0.45)',
@@ -295,29 +296,29 @@ function ActionsMenu({
             {confirming ? (
               <View style={{ padding: theme.rem * 1.2, gap: theme.rem * 0.9 }}>
                 <YachaqText role="body" muted size={theme.rem * 0.92}>
-                  ¿Eliminar esta conversación?
+                  {t('conversations.delete.confirm_body')}
                 </YachaqText>
                 <Button
-                  label="Sí, eliminar"
+                  label={t('conversations.delete.confirm')}
                   busy={busy}
                   onPress={onConfirmDelete}
-                  accessibilityHint="Elimina la conversación en el agente"
+                  accessibilityHint={t('conversations.delete.hint')}
                 />
-                <MenuItem label="Cancelar" onPress={onDelete} busy={busy} />
+                <MenuItem label={t('common.cancel')} onPress={onDelete} busy={busy} />
               </View>
             ) : (
               <View>
                 <MenuItem label={t('conversations.open')} onPress={onOpen} busy={busy} />
                 <View style={{ height: theme.space.hairline, backgroundColor: theme.colors.border }} />
                 <MenuItem
-                  label={pinned ? 'Desfijar' : t('conversations.pin')}
+                  label={pinned ? t('conversations.unpin') : t('conversations.pin')}
                   onPress={onTogglePin}
                   busy={busy}
                 />
                 <View style={{ height: theme.space.hairline, backgroundColor: theme.colors.border }} />
                 <MenuItem label={t('conversations.delete')} onPress={onDelete} busy={busy} danger />
                 <View style={{ height: theme.space.hairline, backgroundColor: theme.colors.border }} />
-                <MenuItem label="Cancelar" onPress={onClose} busy={busy} />
+                <MenuItem label={t('common.cancel')} onPress={onClose} busy={busy} />
               </View>
             )}
           </Card>
@@ -533,9 +534,6 @@ export function ConversationsScreen() {
             <YachaqText role="body" accent size={theme.rem * 0.9}>
               {localizeApiFailure(actionError, locale)}
             </YachaqText>
-            <YachaqText role="code" muted size={theme.rem * 0.7}>
-              {describeApiFailure(actionError)}
-            </YachaqText>
           </View>
         ) : null}
 
@@ -550,10 +548,7 @@ export function ConversationsScreen() {
             <YachaqText role="body" accent size={theme.rem * 0.95}>
               {localizeApiFailure(error, locale)}
             </YachaqText>
-            <YachaqText role="code" muted size={theme.rem * 0.72}>
-              {describeApiFailure(error)}
-            </YachaqText>
-            <Button label="Reintentar" onPress={() => void refresh()} />
+            <Button label={t('common.retry')} onPress={() => void refresh()} />
           </View>
         ) : null}
 
@@ -570,14 +565,14 @@ export function ConversationsScreen() {
           filter === 'archived' ? (
             <EmptyState
               icon="chat"
-              title="Sin conversaciones archivadas"
-              body="Tu agente no archiva conversaciones; las verás todas en «Todas»."
+              title={t('conversations.archived.title')}
+              body={t('conversations.archived.body')}
             />
           ) : (
             <EmptyState
               icon="search"
-              title="Sin resultados"
-              body="Ninguna conversación coincide con tu búsqueda."
+              title={t('common.no_results')}
+              body={t('conversations.search.empty.body')}
             />
           )
         ) : null}

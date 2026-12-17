@@ -2,6 +2,8 @@ import { create } from 'zustand';
 
 import { localTimeZone, pollSnapshot } from '@/api/chat';
 import type { ApiFailure } from '@/api/errors';
+import { useLocaleStore } from '@/i18n';
+import { translate, type MessageKey } from '@/i18n/messages';
 import {
   MEMORY_SEARCH_LIMIT,
   bulkDeleteMemoryRecords,
@@ -15,6 +17,11 @@ import {
   type MemorySearchSnapshot,
 } from '@/api/memory';
 import { useChatStore } from '@/state/chat-store';
+
+/** Localized UI text in a plain module (the `modelsErrorText` precedent). */
+function tr(key: MessageKey): string {
+  return translate(useLocaleStore.getState().locale, key);
+}
 
 /**
  * Memory-manager state — backed entirely by the paired agent's live
@@ -247,11 +254,11 @@ export const useMemoryStore = create<MemoryState>((set, get) => {
       if (!result.ok) {
         set({
           busyAction: null,
-          actionFailure: { failure: result.failure, label: 'No se pudo crear el recuerdo.' },
+          actionFailure: { failure: result.failure, label: tr('memory.action.created_error') },
         });
         return false;
       }
-      set({ busyAction: null, actionMessage: 'Recuerdo guardado.' });
+      set({ busyAction: null, actionMessage: tr('memory.action.created') });
       await refresh(true);
       return true;
     },
@@ -271,11 +278,11 @@ export const useMemoryStore = create<MemoryState>((set, get) => {
       if (!result.ok) {
         set({
           busyAction: null,
-          actionFailure: { failure: result.failure, label: 'No se pudo guardar el recuerdo.' },
+          actionFailure: { failure: result.failure, label: tr('memory.action.save_error') },
         });
         return false;
       }
-      set({ busyAction: null, actionMessage: 'Recuerdo actualizado.' });
+      set({ busyAction: null, actionMessage: tr('memory.action.updated') });
       await refresh(true);
       return true;
     },
@@ -287,7 +294,7 @@ export const useMemoryStore = create<MemoryState>((set, get) => {
       if (!result.ok) {
         set({
           busyAction: null,
-          actionFailure: { failure: result.failure, label: 'No se pudo eliminar el recuerdo.' },
+          actionFailure: { failure: result.failure, label: tr('memory.action.delete_error') },
         });
         return false;
       }
@@ -295,7 +302,7 @@ export const useMemoryStore = create<MemoryState>((set, get) => {
       // kept verbatim as the small secondary detail — real data, never a label.
       set({
         busyAction: null,
-        actionMessage: 'Recuerdo eliminado.',
+        actionMessage: tr('memory.action.deleted'),
         actionDetail: result.value,
       });
       await refresh(true);
@@ -311,7 +318,7 @@ export const useMemoryStore = create<MemoryState>((set, get) => {
           busyAction: null,
           actionFailure: {
             failure: result.failure,
-            label: 'No se pudieron eliminar los recuerdos seleccionados.',
+            label: tr('memory.action.bulk_delete_error'),
           },
         });
         return false;
@@ -320,7 +327,7 @@ export const useMemoryStore = create<MemoryState>((set, get) => {
       // failed counts) is kept verbatim as the small secondary detail.
       set({
         busyAction: null,
-        actionMessage: 'Eliminación de recuerdos completada.',
+        actionMessage: tr('memory.action.bulk_deleted'),
         actionDetail: result.value,
       });
       await refresh(true);

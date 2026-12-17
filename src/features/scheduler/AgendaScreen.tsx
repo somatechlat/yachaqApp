@@ -8,7 +8,7 @@ import { useSchedulerStore } from '@/state/scheduler-store';
 import { useTheme } from '@/theme';
 import {
   AppBar,
-  Amauta,
+  YachaqMark,
   Button,
   Card,
   EmptyState,
@@ -93,7 +93,7 @@ export function AgendaScreen() {
               overflow: 'hidden',
             }}
           >
-            <Amauta size={22} />
+            <YachaqMark size={22} />
           </View>
         }
         title={t('agenda.tasks')}
@@ -140,7 +140,7 @@ export function AgendaScreen() {
         {status === 'error' && failure !== null ? (
           <Card style={{ marginTop: theme.space.gutter, gap: theme.space.gutter * 0.7 }}>
             <YachaqText role="card" weight={700}>
-              No se pudieron cargar las tareas programadas.
+              {t('agenda.load_error')}
             </YachaqText>
             <YachaqText role="body" muted>
               {localizeApiFailure(failure, locale)}
@@ -153,25 +153,25 @@ export function AgendaScreen() {
           <>
             <Segment
               options={[
-                { value: 'active', label: 'Activas' },
-                { value: 'completed', label: 'Ejecutadas' },
-                { value: 'all', label: 'Todas' },
+                { value: 'active', label: t('agenda.filter.active') },
+                { value: 'completed', label: t('agenda.filter.completed') },
+                { value: 'all', label: t('agenda.filter.all') },
               ]}
               value={filter}
               onChange={setFilter}
-              accessibilityLabel="Filtro de tareas"
+              accessibilityLabel={t('agenda.filter.label')}
             />
 
             {filter === 'completed' ? (
               <YachaqText role="code" muted size={theme.rem * 0.72}>
-                Tareas que ya se ejecutaron al menos una vez.
+                {t('agenda.filter.completed_note')}
               </YachaqText>
             ) : null}
 
             {actionFailure !== null ? (
               <Card inset style={{ gap: theme.rem * 0.6 }}>
                 <YachaqText role="body" muted>
-                  No se pudo completar la acción. {localizeApiFailure(actionFailure, locale)}
+                  {t('agenda.action_error')} {localizeApiFailure(actionFailure, locale)}
                 </YachaqText>
                 <Button label={t('common.close')} variant="ghost" onPress={clearActionFailure} />
               </Card>
@@ -188,8 +188,8 @@ export function AgendaScreen() {
               ) : (
                 <EmptyState
                   icon="scheduler"
-                  title="No hay tareas en esta vista"
-                  body="Cambia el filtro o crea una nueva tarea programada."
+                  title={t('agenda.filtered_empty.title')}
+                  body={t('agenda.filtered_empty.body')}
                 />
               )
             ) : (
@@ -275,18 +275,18 @@ function WeeklySummary({ tasks, now }: { tasks: SchedulerTask[]; now: number }) 
       </YachaqText>
 
       <View style={{ flexDirection: 'row', gap: theme.rem * 0.6 }}>
-        <MetricTile icon="check" label="Activas" value={String(activeCount)} />
+        <MetricTile icon="check" label={t('agenda.filter.active')} value={String(activeCount)} />
         <MetricTile icon="sync" label={t('agenda.paused')} value={String(pausedCount)} />
       </View>
 
       <Card style={{ gap: 2 }}>
         <Field
           label={t('agenda.last_run')}
-          value={runLabel(latestRun, now, 'Sin ejecuciones registradas')}
+          value={runLabel(latestRun, now, t('agenda.no_runs'))}
         />
         <Field
           label={t('agenda.next_run')}
-          value={runLabel(nextRun, now, 'Sin programación próxima')}
+          value={runLabel(nextRun, now, t('agenda.no_schedule'))}
         />
       </Card>
     </View>

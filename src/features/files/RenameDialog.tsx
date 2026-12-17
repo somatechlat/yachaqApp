@@ -48,10 +48,10 @@ export function RenameDialog({ currentName, busy, error, onCancel, onConfirm }: 
     >
       <Pressable onPress={() => undefined} style={{ width: '100%', maxWidth: theme.rem * 22 }}>
         <Card style={{ gap: theme.rem * 0.85 }}>
-          <YachaqText role="card">Renombrar</YachaqText>
+          <YachaqText role="card">{t('files.rename.title')}</YachaqText>
           <View style={{ gap: theme.rem * 0.35 }}>
             <YachaqText role="eyebrow" tracking={0.2} muted>
-              Nuevo nombre
+              {t('files.rename.newName')}
             </YachaqText>
             <TextInput
               value={draft}
@@ -82,7 +82,7 @@ export function RenameDialog({ currentName, busy, error, onCancel, onConfirm }: 
           <View style={{ flexDirection: 'row', gap: theme.rem * 0.7, marginTop: theme.rem * 0.2 }}>
             <Button label={t('common.cancel')} variant="ghost" onPress={onCancel} disabled={busy} />
             <Button
-              label="Guardar"
+              label={t('common.save')}
               onPress={() => onConfirm(trimmed)}
               disabled={!valid}
               busy={busy}

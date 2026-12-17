@@ -3,6 +3,7 @@ import { Pressable, TextInput, View } from 'react-native';
 
 import type { SchedulerTaskCreateInput } from '@/api/scheduler';
 import { useT } from '@/i18n';
+import type { MessageKey } from '@/i18n/messages';
 import { useTheme } from '@/theme';
 import { Button, Card, Segment, YachaqText } from '@/ui';
 
@@ -18,14 +19,14 @@ import { Button, Card, Segment, YachaqText } from '@/ui';
 type Frequency = 'daily' | 'weekly';
 
 /** Cron weekday tokens (names are unambiguous across cron implementations). */
-const WEEKDAYS: { token: string; short: string }[] = [
-  { token: 'sun', short: 'Dom' },
-  { token: 'mon', short: 'Lun' },
-  { token: 'tue', short: 'Mar' },
-  { token: 'wed', short: 'Mié' },
-  { token: 'thu', short: 'Jue' },
-  { token: 'fri', short: 'Vie' },
-  { token: 'sat', short: 'Sáb' },
+const WEEKDAYS: { token: string; shortKey: MessageKey }[] = [
+  { token: 'sun', shortKey: 'agenda.weekday_short.sun' },
+  { token: 'mon', shortKey: 'agenda.weekday_short.mon' },
+  { token: 'tue', shortKey: 'agenda.weekday_short.tue' },
+  { token: 'wed', shortKey: 'agenda.weekday_short.wed' },
+  { token: 'thu', shortKey: 'agenda.weekday_short.thu' },
+  { token: 'fri', shortKey: 'agenda.weekday_short.fri' },
+  { token: 'sat', shortKey: 'agenda.weekday_short.sat' },
 ];
 
 export interface NewTaskFormProps {
@@ -73,12 +74,12 @@ export function NewTaskForm({ busy, onCancel, onSubmit }: NewTaskFormProps) {
 
       <View style={{ gap: theme.rem * 0.3 }}>
         <YachaqText role="label" muted>
-          Nombre de la tarea
+          {t('agenda.form.name_label')}
         </YachaqText>
         <TextInput
           value={name}
           onChangeText={setName}
-          placeholder="Nombre"
+          placeholder={t('agenda.form.name_placeholder')}
           placeholderTextColor={theme.colors.subtle}
           style={inputStyle}
           editable={!busy}
@@ -87,12 +88,12 @@ export function NewTaskForm({ busy, onCancel, onSubmit }: NewTaskFormProps) {
 
       <View style={{ gap: theme.rem * 0.3 }}>
         <YachaqText role="label" muted>
-          Instrucción para el agente
+          {t('agenda.instruction_label')}
         </YachaqText>
         <TextInput
           value={prompt}
           onChangeText={setPrompt}
-          placeholder="¿Qué debe ejecutar el agente?"
+          placeholder={t('agenda.form.prompt_placeholder')}
           placeholderTextColor={theme.colors.subtle}
           multiline
           numberOfLines={3}
@@ -103,18 +104,18 @@ export function NewTaskForm({ busy, onCancel, onSubmit }: NewTaskFormProps) {
 
       <Segment
         options={[
-          { value: 'daily', label: 'Diaria' },
-          { value: 'weekly', label: 'Semanal' },
+          { value: 'daily', label: t('agenda.form.daily') },
+          { value: 'weekly', label: t('agenda.form.weekly') },
         ]}
         value={frequency}
         onChange={setFrequency}
-        accessibilityLabel="Frecuencia"
+        accessibilityLabel={t('agenda.schedule')}
       />
 
       <View style={{ flexDirection: 'row', gap: theme.rem * 0.7 }}>
         <View style={{ flex: 1, gap: theme.rem * 0.3 }}>
           <YachaqText role="label" muted>
-            Hora
+            {t('agenda.form.hour')}
           </YachaqText>
           <TextInput
             value={hour}
@@ -127,7 +128,7 @@ export function NewTaskForm({ busy, onCancel, onSubmit }: NewTaskFormProps) {
         </View>
         <View style={{ flex: 1, gap: theme.rem * 0.3 }}>
           <YachaqText role="label" muted>
-            Minuto
+            {t('agenda.form.minute')}
           </YachaqText>
           <TextInput
             value={minute}
@@ -143,7 +144,7 @@ export function NewTaskForm({ busy, onCancel, onSubmit }: NewTaskFormProps) {
       {frequency === 'weekly' ? (
         <View style={{ gap: theme.rem * 0.3 }}>
           <YachaqText role="label" muted>
-            Día de la semana
+            {t('agenda.form.weekday_label')}
           </YachaqText>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.rem * 0.35 }}>
             {WEEKDAYS.map((day) => {
@@ -155,7 +156,7 @@ export function NewTaskForm({ busy, onCancel, onSubmit }: NewTaskFormProps) {
                   disabled={busy}
                   accessibilityRole="radio"
                   accessibilityState={{ selected: on }}
-                  accessibilityLabel={day.short}
+                  accessibilityLabel={t(day.shortKey)}
                   style={{
                     borderRadius: theme.radius.pill,
                     borderWidth: theme.space.hairline,
@@ -166,7 +167,7 @@ export function NewTaskForm({ busy, onCancel, onSubmit }: NewTaskFormProps) {
                   }}
                 >
                   <YachaqText role="pill" color={on ? theme.colors.onBrand : theme.colors.muted}>
-                    {day.short}
+                    {t(day.shortKey)}
                   </YachaqText>
                 </Pressable>
               );
@@ -178,15 +179,15 @@ export function NewTaskForm({ busy, onCancel, onSubmit }: NewTaskFormProps) {
       {!valid && (name.length > 0 || prompt.length > 0) ? (
         <YachaqText role="code" muted size={theme.rem * 0.72}>
           {hourNumber === null || minuteNumber === null
-            ? 'Hora inválida: usa 0–23 para la hora y 0–59 para los minutos.'
-            : 'Escribe un nombre y una instrucción para crear la tarea.'}
+            ? t('agenda.form.invalid_time')
+            : t('agenda.form.missing_fields')}
         </YachaqText>
       ) : null}
 
       <View style={{ flexDirection: 'row', gap: theme.rem * 0.5 }}>
         <Button label={t('common.cancel')} variant="ghost" disabled={busy} onPress={onCancel} />
         <Button
-          label="Crear tarea"
+          label={t('agenda.form.submit')}
           variant="primary"
           disabled={!valid}
           busy={busy}

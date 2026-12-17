@@ -7,7 +7,8 @@ import {
   setProviderApiKey,
   type ModelConfigSnapshot,
 } from '@/api/model-config';
-import { describeApiFailure, type ApiFailure } from '@/api/errors';
+import { localizeApiFailure, type ApiFailure } from '@/api/errors';
+import { useLocaleStore } from '@/i18n';
 
 /**
  * Model configuration state — backed entirely by the paired agent's live
@@ -111,7 +112,7 @@ export const useModelsStore = create<ModelsState>((set, get) => ({
   },
 }));
 
-/** Localized failure text helper for views. */
+/** Localized, human failure text for views — never the raw log detail. */
 export function modelsErrorText(failure: ApiFailure | null, fallback: string): string {
-  return failure ? describeApiFailure(failure) : fallback;
+  return failure ? localizeApiFailure(failure, useLocaleStore.getState().locale) : fallback;
 }

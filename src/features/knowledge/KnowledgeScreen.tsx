@@ -8,11 +8,12 @@ import {
   type MemorySearchSnapshot,
 } from '@/api/knowledge';
 import { useLocaleStore, useT } from '@/i18n';
+import type { Translate } from '@/i18n/messages';
 import { useKnowledgeStore } from '@/state/knowledge-store';
 import { useTheme } from '@/theme';
 import {
   AppBar,
-  Amauta,
+  YachaqMark,
   Button,
   Card,
   EmptyState,
@@ -103,7 +104,7 @@ export function KnowledgeScreen() {
     })();
   };
 
-  const collections = useMemo(() => groupCollections(snapshot), [snapshot]);
+  const collections = useMemo(() => groupCollections(snapshot, t), [snapshot, t]);
   const countMode = useMemo(() => {
     if (query.trim() !== '') return 'filtered' as const;
     if (snapshot !== null && snapshot.memories.length >= SEARCH_RESULT_LIMIT) {
@@ -137,7 +138,7 @@ export function KnowledgeScreen() {
               overflow: 'hidden',
             }}
           >
-            <Amauta size={22} />
+            <YachaqMark size={22} />
           </View>
         }
         title={t('knowledge.eyebrow')}
@@ -179,10 +180,10 @@ export function KnowledgeScreen() {
             {t('knowledge.hero')}
           </YachaqText>
           <YachaqText role="display" size={theme.rem * 1.4} numberOfLines={1}>
-            {snapshot !== null ? collectionsCountLabel(collections.length) : t('knowledge.collections')}
+            {snapshot !== null ? collectionsCountLabel(collections.length, t) : t('knowledge.collections')}
           </YachaqText>
           <YachaqText role="body" muted size={theme.rem * 0.85}>
-            {snapshot !== null ? countsLabel(snapshot, t('knowledge.items')) : t('knowledge.lead')}
+            {snapshot !== null ? countsLabel(snapshot, t) : t('knowledge.lead')}
           </YachaqText>
         </Card>
 
@@ -198,7 +199,7 @@ export function KnowledgeScreen() {
         {status === 'error' && failure !== null ? (
           <Card style={{ gap: theme.space.gutter * 0.7 }}>
             <YachaqText role="card" weight={700}>
-              No se pudo cargar el conocimiento.
+              {t('knowledge.load_error')}
             </YachaqText>
             <YachaqText role="body" muted>
               {localizeApiFailure(failure, locale)}
@@ -214,7 +215,7 @@ export function KnowledgeScreen() {
                 options={scopeOptions}
                 value={activeSubdir}
                 onChange={(value) => void selectSubdir(value)}
-                accessibilityLabel="Alcance de memoria"
+                accessibilityLabel={t('memory.scope.label')}
               />
             ) : null}
 
@@ -249,7 +250,7 @@ export function KnowledgeScreen() {
                     key={row.key}
                     icon="knowledge"
                     title={row.title}
-                    subtitle={collectionSubtitle(row, countMode)}
+                    subtitle={collectionSubtitle(row, countMode, t)}
                     divider={index < collections.length - 1}
                   />
                 ))}
@@ -258,8 +259,8 @@ export function KnowledgeScreen() {
               query.trim() !== '' ? (
                 <EmptyState
                   icon="search"
-                  title="Sin resultados"
-                  body="No hay coincidencias para esta búsqueda."
+                  title={t('common.no_results')}
+                  body={t('common.search.empty.body')}
                 />
               ) : (
                 <EmptyState
@@ -282,8 +283,8 @@ export function KnowledgeScreen() {
                   </YachaqText>
                   <YachaqText role="body" muted>
                     {pathFailure !== null
-                      ? `No se pudo leer la ruta. ${localizeApiFailure(pathFailure, locale)}`
-                      : 'Sin contexto de agente todavía.'}
+                      ? `${t('knowledge.path_error')} ${localizeApiFailure(pathFailure, locale)}`
+                      : t('knowledge.no_context')}
                   </YachaqText>
                 </>
               )}
@@ -310,7 +311,7 @@ export function KnowledgeScreen() {
 
             {contextId === null ? (
               <YachaqText role="code" muted size={theme.rem * 0.72}>
-                Importar y re-indexar requieren una conversación activa del agente.
+                {t('knowledge.needs_context')}
               </YachaqText>
             ) : null}
 
@@ -335,7 +336,7 @@ export function KnowledgeScreen() {
             {actionFailure !== null ? (
               <Card inset style={{ gap: theme.rem * 0.6 }}>
                 <YachaqText role="body" muted>
-                  No se pudo completar la acción. {localizeApiFailure(actionFailure, locale)}
+                  {`${t('knowledge.action_error')} ${localizeApiFailure(actionFailure, locale)}`}
                 </YachaqText>
                 <Button
                   label={t('common.close')}
@@ -362,8 +363,7 @@ export function KnowledgeScreen() {
                 </YachaqText>
               </View>
               <YachaqText role="body" muted size={theme.rem * 0.84}>
-                El agente no expone copias de seguridad del conocimiento en su API de memoria. Si
-                tienes una tarea de respaldo programada, se muestra en Agenda.
+                {t('knowledge.backup.body')}
               </YachaqText>
             </Card>
           </>
@@ -387,7 +387,7 @@ interface CollectionRow {
 }
 
 /** Group real `knowledge_source` rows by their real source file. */
-function groupCollections(snapshot: MemorySearchSnapshot | null): CollectionRow[] {
+function groupCollections(snapshot: MemorySearchSnapshot | null, t: Translate): CollectionRow[] {
   const byKey = new Map<string, CollectionRow>();
   for (const item of snapshot?.memories ?? []) {
     if (!item.knowledgeSource) continue;
@@ -399,7 +399,7 @@ function groupCollections(snapshot: MemorySearchSnapshot | null): CollectionRow[
     } else {
       byKey.set(key, {
         key,
-        title: sourceTitle(item),
+        title: sourceTitle(item, t),
         fileType: item.fileType,
         chunkCount: 1,
       });
@@ -420,8 +420,8 @@ function sourceKey(item: KnowledgeMemory): string {
  * to show, so the title is the generic "Documento sin nombre" — the raw record
  * id is never rendered as a title (it stays the internal grouping key only).
  */
-function sourceTitle(item: KnowledgeMemory): string {
-  return item.sourceFile !== '' ? item.sourceFile : item.sourcePath !== '' ? item.sourcePath : 'Documento sin nombre';
+function sourceTitle(item: KnowledgeMemory, t: Translate): string {
+  return item.sourceFile !== '' ? item.sourceFile : item.sourcePath !== '' ? item.sourcePath : t('knowledge.unnamed');
 }
 
 type CountMode = 'total' | 'filtered' | 'capped';
@@ -431,29 +431,37 @@ type CountMode = 'total' | 'filtered' | 'capped';
  * loaded; with an active query it counts matches, and when the agent hit the
  * row window the count is a floor ("12+").
  */
-function collectionSubtitle(row: CollectionRow, mode: CountMode): string {
+function collectionSubtitle(row: CollectionRow, mode: CountMode, t: Translate): string {
   const count =
     mode === 'filtered'
-      ? `${row.chunkCount} coincidencias`
+      ? t('knowledge.count.matches').replace('{count}', String(row.chunkCount))
       : mode === 'capped'
-        ? `${row.chunkCount}+ fragmentos`
-        : `${row.chunkCount} fragmentos`;
+        ? t('knowledge.count.chunks_capped').replace('{count}', String(row.chunkCount))
+        : t('knowledge.count.chunks').replace('{count}', String(row.chunkCount));
   return row.fileType === '' ? count : `${count} · ${row.fileType.toUpperCase()}`;
 }
 
 /** Gallery headline "4 colecciones" with the real number of collection rows. */
-function collectionsCountLabel(count: number): string {
-  return count === 1 ? '1 colección' : `${count} colecciones`;
+function collectionsCountLabel(count: number, t: Translate): string {
+  return count === 1
+    ? t('knowledge.count.collections_one')
+    : t('knowledge.count.collections_many').replace('{count}', String(count));
 }
 
 /**
  * The hero lead uses the agent's real counters: `total_count` (rows in this
  * view) against `total_db_count` (everything indexed in this scope).
  */
-function countsLabel(snapshot: MemorySearchSnapshot, items: string): string {
+function countsLabel(snapshot: MemorySearchSnapshot, t: Translate): string {
   const indexed = snapshot.totalDbCount;
+  const items = t('knowledge.items');
   if (indexed !== null && indexed !== snapshot.totalCount) {
-    return `${snapshot.totalCount} ${items} de ${indexed} en el índice`;
+    return t('knowledge.count.indexed_of')
+      .replace('{count}', String(snapshot.totalCount))
+      .replace('{items}', items)
+      .replace('{indexed}', String(indexed));
   }
-  return `${snapshot.totalCount} ${items} en el índice`;
+  return t('knowledge.count.indexed')
+    .replace('{count}', String(snapshot.totalCount))
+    .replace('{items}', items);
 }

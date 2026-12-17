@@ -2,14 +2,14 @@ import { Image, type ImageSourcePropType, type ImageStyle, type StyleProp } from
 import { useTheme } from '../theme/ThemeProvider';
 
 /**
- * The Yachaq *amauta* mark (Andean staff-bearer). This is the brand logo used
+ * The Yachaq brand mark (Andean staff-bearer). This is the brand logo used
  * wherever a mark is required: wordmark lockup, app bars, chat avatar, welcome.
  *
  * The PNG is recoloured per surface by swapping the asset — three pre-tinted
  * variants (white / ink / brand) so the mark is always crisp and correct on
  * dark, light and brand grounds without runtime tinting artefacts.
  */
-export interface AmautaProps {
+export interface YachaqMarkProps {
   /** Rendered box size (width = height). */
   size: number;
   /**
@@ -23,17 +23,17 @@ export interface AmautaProps {
   accessibilityLabel?: string;
 }
 
-const white = require('../../assets/yachaq-amauta-white.png');
-const ink = require('../../assets/yachaq-amauta-ink.png');
-const brandMark = require('../../assets/yachaq-amauta-brand.png');
+const white = require('../../assets/yachaq-mark-white.png');
+const ink = require('../../assets/yachaq-mark-ink.png');
+const brandMark = require('../../assets/yachaq-mark-brand.png');
 
-export function Amauta({
+export function YachaqMark({
   size,
   onBrandGround = false,
   brand = false,
   style,
   accessibilityLabel = 'Yachaq',
-}: AmautaProps) {
+}: YachaqMarkProps) {
   const theme = useTheme();
   let source: ImageSourcePropType;
   if (brand) source = brandMark;

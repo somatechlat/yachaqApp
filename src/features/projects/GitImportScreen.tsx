@@ -93,59 +93,59 @@ export function GitImportScreen() {
           style={{ width: 36, height: 36, borderRadius: theme.radius.card }}
         />
         <YachaqText role="body" weight={700} size={theme.rem * 1.25} style={{ flex: 1 }}>
-          Importar desde Git
+          {t('projects.import.title')}
         </YachaqText>
       </View>
 
       <View style={{ paddingHorizontal: theme.space.gutter, gap: theme.rem * 0.9, paddingBottom: theme.rem * 2 }}>
         <HeroCard
-          kick="Clonar repositorio"
-          title="Trae tu trabajo existente"
-          body="El agente clona el repositorio y lo convierte en un proyecto con archivos, instrucciones y estructura propias."
+          kick={t('projects.import.heroKick')}
+          title={t('projects.import.heroTitle')}
+          body={t('projects.import.heroBody')}
         />
 
-        <SectLabel>Repositorio</SectLabel>
+        <SectLabel>{t('projects.import.sectionRepo')}</SectLabel>
         <FieldInput
-          label="Nombre (carpeta)"
+          label={t('projects.field.name')}
           value={name}
           onChangeText={setName}
-          placeholder="ventas"
+          placeholder={t('projects.import.namePlaceholder')}
           mono
-          accessibilityLabel="Nombre de la carpeta del proyecto"
+          accessibilityLabel={t('projects.import.nameA11y')}
         />
         {trimmedName !== '' && !nameValid ? (
           <YachaqText role="body" size={theme.rem * 0.78} color="#D9534F">
-            {'El nombre no puede tener barras ni ser "." o "..".'}
+            {t('projects.name.invalid')}
           </YachaqText>
         ) : null}
         <FieldInput
-          label="URL del repositorio"
+          label={t('projects.import.urlLabel')}
           value={gitUrl}
           onChangeText={setGitUrl}
           placeholder="https://github.com/equipo/ventas.git"
           mono
           keyboardType="url"
           autoCapitalize="none"
-          accessibilityLabel="URL del repositorio"
+          accessibilityLabel={t('projects.import.urlLabel')}
         />
         <FieldInput
-          label="Token de acceso (opcional)"
+          label={t('projects.import.tokenLabel')}
           value={gitToken}
           onChangeText={setGitToken}
           secureTextEntry
           autoCapitalize="none"
-          accessibilityLabel="Token de acceso"
+          accessibilityLabel={t('projects.import.tokenA11y')}
         />
 
         <Button
-          label="Clonar y crear proyecto"
+          label={t('projects.import.submit')}
           onPress={() => void submit()}
           busy={cloning}
           disabled={!nameValid || !urlValid}
           style={{ alignSelf: 'stretch', marginTop: theme.rem * 0.5 }}
         />
         <Button
-          label="Cancelar"
+          label={t('common.cancel')}
           variant="ghost"
           onPress={() => (router.canGoBack() ? router.back() : router.replace('/projects'))}
           style={{ alignSelf: 'stretch' }}

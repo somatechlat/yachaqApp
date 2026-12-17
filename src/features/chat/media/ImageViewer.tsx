@@ -43,7 +43,7 @@ function ViewerContent({ attachment, onClose }: ViewerContentProps) {
           ) : (
             <>
               <YachaqText role="body" color="#ffffff" size={theme.rem * 0.92}>
-                No se pudo cargar la imagen.
+                {t('chat.media.image_error')}
               </YachaqText>
               <Pressable
                 onPress={cached.retry}

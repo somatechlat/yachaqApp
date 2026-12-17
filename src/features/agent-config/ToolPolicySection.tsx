@@ -119,8 +119,7 @@ export function ToolPolicySection() {
       <SectionBody>
         <Card style={{ gap: theme.space.gutter * 0.7 }}>
           <YachaqText role="body" muted size={theme.rem * 0.82}>
-            Qué herramientas puede usar este perfil. Se guardan solo las reglas
-            explícitas; el agente hereda el resto.
+            {t('settings.agent.tp.intro')}
           </YachaqText>
 
           <Segment<ModeChoice>
@@ -128,25 +127,25 @@ export function ToolPolicySection() {
             value={mode}
             onChange={onChangeMode}
             options={[
-              { value: 'inherit', label: 'Heredada' },
-              { value: 'off', label: 'Bloqueada' },
-              { value: 'custom', label: 'Personalizada' },
+              { value: 'inherit', label: t('settings.agent.tp.mode.inherit') },
+              { value: 'off', label: t('settings.agent.tp.mode.off') },
+              { value: 'custom', label: t('settings.agent.tp.mode.custom') },
             ]}
           />
 
           <YachaqText role="body" muted size={theme.rem * 0.82}>
             {mode === 'inherit'
-              ? 'Usa la política heredada del agente, sin reglas propias de este perfil.'
+              ? t('settings.agent.tp.desc.inherit')
               : mode === 'off'
-                ? 'Todas las herramientas quedan bloqueadas para este perfil.'
-                : 'Defines qué herramientas se permiten o se bloquean.'}
+                ? t('settings.agent.tp.desc.off')
+                : t('settings.agent.tp.desc.custom')}
           </YachaqText>
 
           {mode === 'custom' ? (
             <>
               <View style={{ gap: theme.space.gutter * 0.5 }}>
                 <PolicyDefaultRow
-                  label="Herramientas sin regla"
+                  label={t('settings.agent.tp.defaultRule')}
                   value={defaultRule}
                   onChange={(value) => {
                     setDefaultRule(value);
@@ -155,7 +154,7 @@ export function ToolPolicySection() {
                   disabled={saving}
                 />
                 <PolicyDefaultRow
-                  label="Herramientas MCP sin regla"
+                  label={t('settings.agent.tp.mcpRule')}
                   value={mcpRule}
                   onChange={(value) => {
                     setMcpRule(value);
@@ -180,11 +179,13 @@ export function ToolPolicySection() {
                   }}
                 >
                   <YachaqText role="body" weight={600} size={theme.rem * 0.85} style={{ flex: 1 }}>
-                    Personalizar herramientas
+                    {t('settings.agent.tp.customize')}
                   </YachaqText>
                   <Pill
                     variant="outline"
-                    label={`${explicitCount} con regla · ${tools.catalog.length} total`}
+                    label={t('settings.agent.tp.counts')
+                      .replace('{explicit}', String(explicitCount))
+                      .replace('{total}', String(tools.catalog.length))}
                   />
                   <YachaqText role="body" muted>
                     {expanded ? '▲' : '▼'}
@@ -195,7 +196,7 @@ export function ToolPolicySection() {
               {expanded ? (
                 tools.catalog.length === 0 ? (
                   <YachaqText role="body" muted size={theme.rem * 0.82}>
-                    El agente no reportó herramientas configurables.
+                    {t('settings.agent.tp.empty')}
                   </YachaqText>
                 ) : (
                   <View>
@@ -215,7 +216,7 @@ export function ToolPolicySection() {
               {retainedIds.length > 0 ? (
                 <View style={{ gap: theme.space.gutter * 0.4 }}>
                   <YachaqText role="label" muted size={theme.rem * 0.72}>
-                    Reglas guardadas que ya no están en el catálogo
+                    {t('settings.agent.tp.retained')}
                   </YachaqText>
                   {retainedIds.map((id) => (
                     <ToolPolicyRowView
@@ -225,7 +226,7 @@ export function ToolPolicySection() {
                         name: id,
                         label: id,
                         origin: '',
-                        description: 'No aparece en el catálogo actual del agente.',
+                        description: t('settings.agent.tp.retained.desc'),
                         available: false,
                         toolNames: [],
                         parentTool: null,
@@ -243,23 +244,25 @@ export function ToolPolicySection() {
 
           <View style={{ gap: theme.space.gutter * 0.2 }}>
             <YachaqText role="label" muted size={theme.rem * 0.72}>
-              Política efectiva
+              {t('settings.agent.tp.effective')}
             </YachaqText>
             <YachaqText role="body" size={theme.rem * 0.85}>
-              {`${tools.effectivePolicy.allowed.length} permitidas · ${tools.effectivePolicy.blocked.length} bloqueadas`}
+              {t('settings.agent.tp.effectiveCounts')
+                .replace('{allowed}', String(tools.effectivePolicy.allowed.length))
+                .replace('{blocked}', String(tools.effectivePolicy.blocked.length))}
             </YachaqText>
             <Pill
               variant={tools.hasOverride ? 'brand' : 'outline'}
-              label={tools.hasOverride ? 'Con personalización' : 'Sin personalización'}
+              label={tools.hasOverride ? t('settings.agent.tp.customized') : t('settings.agent.tp.notCustomized')}
             />
           </View>
 
           <Button
-            label="Guardar política"
+            label={t('settings.agent.tp.save')}
             variant="primary"
             busy={saving}
             disabled={!dirty}
-            accessibilityHint="Guarda la política de herramientas en el agente"
+            accessibilityHint={t('settings.agent.tp.saveHint')}
             onPress={() => {
               const patch = patchFromDraft(mode, defaultRule, mcpRule, overrides);
               void saveToolPolicy(patch).then((ok) => {
@@ -268,7 +271,7 @@ export function ToolPolicySection() {
             }}
           />
 
-          <SaveStatusLine save={toolSave} savedLabel="Guardado en el agente" />
+          <SaveStatusLine save={toolSave} savedLabel={t('settings.agent.prompt.saved')} />
         </Card>
       </SectionBody>
     </>
@@ -289,6 +292,7 @@ function PolicyDefaultRow({
   disabled: boolean;
 }) {
   const theme = useTheme();
+  const t = useT();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.space.gutter * 0.5 }}>
       <YachaqText role="body" size={theme.rem * 0.82} style={{ flex: 1 }}>
@@ -299,8 +303,8 @@ function PolicyDefaultRow({
         value={value}
         onChange={onChange}
         options={[
-          { value: 'allow', label: 'Permitir' },
-          { value: 'block', label: 'Bloquear' },
+          { value: 'allow', label: t('settings.agent.tp.allow') },
+          { value: 'block', label: t('settings.agent.tp.block') },
         ]}
       />
     </View>
@@ -359,10 +363,11 @@ function PolicyChoice({
   onChange: (choice: RowChoice) => void;
 }) {
   const theme = useTheme();
+  const t = useT();
   const options: { key: RowChoice; label: string }[] = [
-    { key: 'default', label: 'Predet.' },
-    { key: 'allow', label: 'Permitir' },
-    { key: 'block', label: 'Bloquear' },
+    { key: 'default', label: t('settings.agent.tp.default') },
+    { key: 'allow', label: t('settings.agent.tp.allow') },
+    { key: 'block', label: t('settings.agent.tp.block') },
   ];
   return (
     <View

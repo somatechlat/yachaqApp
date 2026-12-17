@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
+import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
 import { YachaqText } from './Text';
 
@@ -18,12 +19,13 @@ export interface NavHeaderProps {
  */
 export function NavHeader({ title, badge, onBack }: NavHeaderProps) {
   const theme = useTheme();
+  const t = useT();
   return (
     <View style={{ gap: theme.space.gutter * 0.7 }}>
       <Pressable
         onPress={onBack ?? (() => router.back())}
         accessibilityRole="button"
-        accessibilityLabel="Back"
+        accessibilityLabel={t('common.back')}
         hitSlop={8}
         style={({ pressed }) => ({
           alignSelf: 'flex-start',

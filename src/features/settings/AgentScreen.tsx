@@ -3,10 +3,11 @@ import { useCallback, useState, type ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { listAgentProfiles, resolveAgentProfileId } from '@/api/agent-config';
-import { useT } from '@/i18n';
+import { useLocaleStore, useT } from '@/i18n';
+import { translate } from '@/i18n/messages';
 import { useConnectionStore, type ConnectionStatus } from '@/state/connection-store';
 import { useTheme } from '@/theme';
-import { Amauta, Card, IconBtn, IconTile, ListRow, Screen, YachaqText } from '@/ui';
+import { YachaqMark, Card, IconBtn, IconTile, ListRow, Screen, YachaqText } from '@/ui';
 import type { IconName } from '@/ui';
 
 /* ---------------------------------------------------------------- mock atoms */
@@ -118,7 +119,7 @@ export function AgentScreen() {
         const resolved = await resolveAgentProfileId();
         if (cancelled) return;
         if (!resolved.ok) {
-          setAgentName('Agente');
+          setAgentName(translate(useLocaleStore.getState().locale, 'settings.agent.name.fallback'));
           return;
         }
         const catalog = await listAgentProfiles();
@@ -140,13 +141,13 @@ export function AgentScreen() {
   const entries: Entry[] = [
     {
       icon: 'data',
-      title: 'Memoria',
-      subtitle: 'Lo que tu agente recuerda',
+      title: t('settings.nav.memory'),
+      subtitle: t('settings.nav.memory.sub'),
       href: '/memory',
     },
     {
       icon: 'agent',
-      title: 'Configuración del agente',
+      title: t('settings.agent.title'),
       subtitle: t('settings.nav.agent.sub'),
       href: '/settings/agent',
     },
@@ -210,13 +211,13 @@ export function AgentScreen() {
         {/* Hero (mock `.hero`): glyph, serif agent name, real live status. */}
         <Card plan style={{ alignItems: 'center', gap: theme.rem * 0.35, padding: theme.rem * 1.3 }}>
           <IconTile name="agent" size={62} solid>
-            <Amauta size={34} onBrandGround />
+            <YachaqMark size={34} onBrandGround />
           </IconTile>
           <YachaqText role="display" size={theme.rem * 1.55} numberOfLines={1} style={{ marginTop: theme.rem * 0.45 }}>
             {agentName ?? t('common.loading')}
           </YachaqText>
           <YachaqText role="body" muted size={theme.rem * 0.85}>
-            Asistente autónomo
+            {t('settings.agent.assistant')}
           </YachaqText>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.rem * 0.5, justifyContent: 'center', marginTop: theme.rem * 0.55 }}>
             <DotPill label={connectionText(connectionStatus, t)} />

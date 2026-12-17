@@ -8,7 +8,7 @@ import {
   View,
 } from 'react-native';
 
-import { describeApiFailure, localizeApiFailure, type ApiFailure } from '@/api/errors';
+import { localizeApiFailure, type ApiFailure } from '@/api/errors';
 import { fetchHistory, lastMessagePreview } from '@/api/history';
 import { useLocaleStore, useT } from '@/i18n';
 import {
@@ -19,7 +19,7 @@ import {
 } from '@/state/conversations-store';
 import { useTheme } from '@/theme';
 import {
-  Amauta,
+  YachaqMark,
   Card,
   EmptyState,
   Icon,
@@ -73,7 +73,7 @@ function BrandGlyph({ size = 34 }: { size?: number }) {
         flexShrink: 0,
       }}
     >
-      <Amauta size={Math.round(size * 0.62)} onBrandGround />
+      <YachaqMark size={Math.round(size * 0.62)} onBrandGround />
     </View>
   );
 }
@@ -99,7 +99,7 @@ function TopBar({ right }: { right?: React.ReactNode }) {
           {t('home.greeting')}
         </YachaqText>
         <YachaqText role="display" size={theme.rem * 1.2} numberOfLines={1}>
-          ¿Qué creamos hoy?
+          {t('home.title')}
         </YachaqText>
       </View>
       {right}
@@ -160,7 +160,11 @@ interface RecentRowProps {
 
 function RecentRow({ entry, preview, time, tokens, onPress }: RecentRowProps) {
   const theme = useTheme();
-  const meta = [time, tokens === null ? '' : `${tokens} tokens`]
+  const t = useT();
+  const meta = [
+    time,
+    tokens === null ? '' : t('home.recent.tokens').replace('{count}', String(tokens)),
+  ]
     .filter((part) => part !== '')
     .join(' · ');
   return (
@@ -306,9 +310,6 @@ export function HomeScreen() {
             <YachaqText role="body" accent size={theme.rem * 0.9}>
               {localizeApiFailure(actionError, locale)}
             </YachaqText>
-            <YachaqText role="code" muted size={theme.rem * 0.7}>
-              {describeApiFailure(actionError)}
-            </YachaqText>
           </View>
         ) : null}
 
@@ -318,7 +319,7 @@ export function HomeScreen() {
           <QuickTile
             icon="files"
             title={t('files.hero')}
-            body="Explora tus archivos"
+            body={t('home.quick.files')}
             onPress={() => router.push('/files')}
           />
           <QuickTile
@@ -336,7 +337,7 @@ export function HomeScreen() {
           <QuickTile
             icon="settings"
             title={t('settings.eyebrow')}
-            body="Modelo · interfaz"
+            body={t('home.quick.settings')}
             onPress={() => router.push('/settings')}
           />
         </View>
@@ -347,9 +348,6 @@ export function HomeScreen() {
           <View style={{ gap: theme.rem * 0.3, paddingVertical: theme.rem }}>
             <YachaqText role="body" accent size={theme.rem * 0.9}>
               {localizeApiFailure(conversationsError, locale)}
-            </YachaqText>
-            <YachaqText role="code" muted size={theme.rem * 0.7}>
-              {describeApiFailure(conversationsError)}
             </YachaqText>
           </View>
         ) : null}

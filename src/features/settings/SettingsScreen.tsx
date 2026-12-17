@@ -5,7 +5,7 @@ import { Alert, View } from 'react-native';
 import { fetchBanners, type ServerBanner } from '@/api/banners';
 import { pollSnapshot } from '@/api/chat';
 import { currentAppVersion } from '@/api/device-info';
-import { describeApiFailure, localizeApiFailure, type ApiFailure } from '@/api/errors';
+import { localizeApiFailure, type ApiFailure } from '@/api/errors';
 import { disconnectAgentSocket } from '@/api/socket';
 import { isBiometricLockEnabled, setBiometricLock } from '@/auth/security-prefs';
 import { clearSession } from '@/auth/token-store';
@@ -14,7 +14,7 @@ import { useLocaleStore, useT } from '@/i18n';
 import { useSessionStore } from '@/state/session-store';
 import { useTheme } from '@/theme';
 import {
-  Amauta,
+  YachaqMark,
   Button,
   Card,
   IconTile,
@@ -31,6 +31,7 @@ import { isSystemStatusBanner } from '../notifications/banner-placement';
 /** The brand-tinted "paired / not paired" status chip on the device card. */
 function StatusPill({ paired }: { paired: boolean }) {
   const theme = useTheme();
+  const t = useT();
   return (
     <View
       style={{
@@ -47,7 +48,7 @@ function StatusPill({ paired }: { paired: boolean }) {
     >
       <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: theme.colors.brand }} />
       <YachaqText role="pill" color={theme.colors.brand}>
-        {paired ? 'Vinculado' : 'Sin vincular'}
+        {paired ? t('settings.status.paired') : t('settings.status.unpaired')}
       </YachaqText>
     </View>
   );
@@ -133,10 +134,10 @@ export function SettingsScreen() {
   const host = serverUrl ? serverUrl.replace(/^https?:\/\//, '') : t('app.name');
 
   const unpair = () => {
-    Alert.alert(t('settings.sign_out'), `¿Seguro que quieres desvincular ${host}?`, [
+    Alert.alert(t('settings.sign_out'), t('settings.sign_out.confirm').replace('{host}', host), [
       { text: t('common.cancel'), style: 'cancel' },
       {
-        text: 'Desvincular',
+        text: t('settings.sign_out.confirm_action'),
         style: 'destructive',
         onPress: async () => {
           disconnectAgentSocket();
@@ -170,7 +171,7 @@ export function SettingsScreen() {
             backgroundColor: theme.colors.brand,
           }}
         >
-          <Amauta size={22} onBrandGround />
+          <YachaqMark size={22} onBrandGround />
         </View>
         <YachaqText role="body" weight={700} size={theme.rem * 1.25}>
           {t('tabs.settings')}
@@ -186,7 +187,7 @@ export function SettingsScreen() {
             status pill, and the real connection metrics. */}
         <Card plan style={{ alignItems: 'center', gap: theme.rem * 0.35, padding: theme.rem * 1.3 }}>
           <IconTile name="verified" size={62} solid>
-            <Amauta size={34} onBrandGround />
+            <YachaqMark size={34} onBrandGround />
           </IconTile>
           <YachaqText role="display" size={theme.rem * 1.55} numberOfLines={1} style={{ marginTop: theme.rem * 0.45 }}>
             {host}
@@ -198,15 +199,15 @@ export function SettingsScreen() {
             <StatusPill paired={paired} />
           </View>
           <View style={{ flexDirection: 'row', gap: theme.rem * 0.6, alignSelf: 'stretch', marginTop: theme.rem * 0.75 }}>
-            <MetricTile icon="parity" label="Latencia" value={latencyMs === null ? '—' : `${latencyMs} ms`} />
-            <MetricTile icon="data" label="Espacio" value="—" />
+            <MetricTile icon="parity" label={t('settings.metric.latency')} value={latencyMs === null ? '—' : `${latencyMs} ms`} />
+            <MetricTile icon="data" label={t('settings.metric.space')} value="—" />
           </View>
         </Card>
 
         {/* Sistema — the agent's real system-status banners ("System
             Resources" style: real CPU / memoria / disco data) or an honest
             empty state. Alerts never live here (see `banner-placement.ts`). */}
-        <SettingsGroup label="Sistema">
+        <SettingsGroup label={t('settings.group.system')}>
           <View
             style={{
               paddingHorizontal: theme.rem * 1,
@@ -215,15 +216,12 @@ export function SettingsScreen() {
             }}
           >
             <YachaqText role="body" weight={600} size={theme.rem * 0.92}>
-              Estado del servidor
+              {t('settings.system.status')}
             </YachaqText>
             {systemFailure !== null ? (
               <>
                 <YachaqText role="body" muted size={theme.rem * 0.84}>
                   {localizeApiFailure(systemFailure, locale)}
-                </YachaqText>
-                <YachaqText role="code" muted size={theme.rem * 0.7}>
-                  {describeApiFailure(systemFailure)}
                 </YachaqText>
               </>
             ) : systemBanners === null ? null : systemBanners.length > 0 ? (
@@ -244,10 +242,10 @@ export function SettingsScreen() {
             ) : (
               <>
                 <YachaqText role="body" muted size={theme.rem * 0.84}>
-                  Todo en orden
+                  {t('settings.system.ok')}
                 </YachaqText>
                 <YachaqText role="code" muted size={theme.rem * 0.72}>
-                  Sin avisos: el servidor no ha publicado información del sistema por ahora.
+                  {t('settings.system.empty')}
                 </YachaqText>
               </>
             )}
@@ -256,11 +254,11 @@ export function SettingsScreen() {
 
         <View style={{ gap: theme.rem * 1.5 }}>
           {/* Canales first — the easiest to find row in the hub. */}
-          <SettingsGroup label="Conexiones">
+          <SettingsGroup label={t('settings.group.connections')}>
             <SettingsNavRow
               icon="link"
-              title="Canales"
-              subtitle="WhatsApp · Telegram · correo"
+              title={t('settings.nav.channels')}
+              subtitle={t('settings.nav.channels.sub')}
               // Route owned by the sibling building the integrations screen.
               onPress={() => router.push('/integrations' as Href)}
               last
@@ -270,7 +268,7 @@ export function SettingsScreen() {
           <SettingsGroup label={t('settings.group.intelligence')}>
             <SettingsNavRow
               icon="agent"
-              title="Configuración del agente"
+              title={t('settings.agent.title')}
               subtitle={t('settings.nav.agent.sub')}
               onPress={() => router.push('/settings/agent')}
             />
@@ -308,13 +306,13 @@ export function SettingsScreen() {
           <SettingsGroup label={t('settings.group.data')}>
             <SettingsNavRow
               icon="export"
-              title="Copia de seguridad"
+              title={t('settings.nav.backup')}
               subtitle={t('settings.nav.export.sub')}
               onPress={() => router.push('/export')}
             />
             <SettingsNavRow
               icon="devices"
-              title="Dispositivo y acceso"
+              title={t('settings.nav.device_access')}
               subtitle={t('settings.nav.devices.sub')}
               onPress={() => router.push('/device')}
               last

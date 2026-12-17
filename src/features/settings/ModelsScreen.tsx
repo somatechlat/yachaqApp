@@ -303,7 +303,7 @@ function Providers({
                   <TextInput
                     value={draft}
                     onChangeText={setDraft}
-                    placeholder="sk-..."
+                    placeholder={t('settings.models.keyPlaceholder')}
                     placeholderTextColor={theme.colors.muted}
                     secureTextEntry
                     autoCapitalize="none"

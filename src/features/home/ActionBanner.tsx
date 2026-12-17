@@ -10,7 +10,6 @@ import {
   type ScrollViewInstance,
 } from 'react-native';
 
-import type { PluginToggleState } from '@/api/integrations';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
 import { YachaqText } from '@/ui';
@@ -51,13 +50,16 @@ const OK_BG = 'rgba(34,180,110,0.15)';
  */
 function PageCounter({ index, onBrandGround = false }: { index: number; onBrandGround?: boolean }) {
   const theme = useTheme();
+  const t = useT();
   return (
     <YachaqText
       role="code"
       size={9}
       letterSpacing={1.26}
       color={onBrandGround ? theme.colors.heroMuted : theme.colors.subtle}
-      accessibilityLabel={`Tarjeta ${index + 1} de ${PAGE_COUNT}`}
+      accessibilityLabel={t('home.banner.card_of')
+        .replace('{current}', String(index + 1))
+        .replace('{total}', String(PAGE_COUNT))}
     >
       {`${index + 1} / ${PAGE_COUNT}`}
     </YachaqText>
@@ -252,18 +254,31 @@ function Spacer() {
 
 /** Real count chip: `1 proyecto` / `N proyectos`; unknown → honest absence. */
 function ProjectsChip({ fact }: { fact: BannerFact<number> }) {
+  const t = useT();
   if (fact.state !== 'ready' || fact.value === null) return null;
-  return <StateChip tone="brand" label={`${fact.value} ${fact.value === 1 ? 'proyecto' : 'proyectos'}`} />;
+  return (
+    <StateChip
+      tone="brand"
+      label={(fact.value === 1 ? t('home.banner.projects.one') : t('home.banner.projects.other')).replace(
+        '{count}',
+        String(fact.value),
+      )}
+    />
+  );
 }
 
-/** Real channel chip: the plugin's real toggle state; unknown → "Sin datos". */
-function WhatsappChip({ fact }: { fact: BannerFact<PluginToggleState> }) {
+/**
+ * Real channel chip: the bridge's own pairing state (`test_connection` says
+ * `success` only when WhatsApp is really linked) — never the plugin toggle,
+ * which would claim "Conectado" for a plugin that was merely enabled.
+ */
+function WhatsappChip({ fact }: { fact: BannerFact<boolean> }) {
   const t = useT();
   if (fact.state === 'loading') return null;
   if (fact.state === 'error' || fact.value === null) {
-    return <StateChip tone="gray" label="Sin datos" />;
+    return <StateChip tone="gray" label={t('home.banner.no_data')} />;
   }
-  return fact.value === 'enabled' ? (
+  return fact.value ? (
     <StateChip tone="ok" label={t('chat.status.connected')} />
   ) : (
     <StateChip tone="gray" label={t('chat.not_paired.title')} />
@@ -360,13 +375,13 @@ export function ActionBanner({ onStartChat, startingChat }: ActionBannerProps) {
                 <CardHead
                   onBrandGround
                   kicker={t('tabs.chat')}
-                  title="Iniciar una conversación"
-                  body="Pregúntale lo que necesites."
+                  title={t('home.banner.chat.title')}
+                  body={t('home.banner.chat.body')}
                 />
                 <FooterRow marginTop={11}>
                   <BannerCta
                     variant="dark"
-                    label="Empezar"
+                    label={t('home.banner.chat.cta')}
                     busy={startingChat}
                     onPress={onStartChat}
                   />
@@ -383,16 +398,16 @@ export function ActionBanner({ onStartChat, startingChat }: ActionBannerProps) {
                 <CardHead
                   kicker={t('voice.eyebrow')}
                   title={t('voice.hero')}
-                  body="Graba y el agente responde en el chat."
+                  body={t('home.banner.voice.body')}
                 />
                 <FooterRow marginTop={11}>
                   <BannerCta
                     variant="pri"
-                    label="Grabar ahora"
+                    label={t('home.banner.voice.cta')}
                     onPress={() => router.push('/chat?voice=1')}
                   />
                   <Spacer />
-                  <StateChip tone="gray" label="por turnos" />
+                  <StateChip tone="gray" label={t('home.banner.voice.turns')} />
                   <PageCounter index={1} />
                 </FooterRow>
               </BannerCard>
@@ -402,12 +417,12 @@ export function ActionBanner({ onStartChat, startingChat }: ActionBannerProps) {
             <View style={{ width: pageWidth }}>
               <BannerCard
                 onPress={() => router.push('/projects/new')}
-                accessibilityLabel="Crear proyecto"
+                accessibilityLabel={t('home.banner.projects.title')}
               >
                 <CardHead
                   kicker={t('tabs.projects')}
-                  title="Crear proyecto"
-                  body="Un espacio de trabajo con archivos e instrucciones propias."
+                  title={t('home.banner.projects.title')}
+                  body={t('home.banner.projects.body')}
                 />
                 <FooterRow marginTop={10}>
                   <ProjectsChip fact={facts.projects} />
@@ -421,12 +436,12 @@ export function ActionBanner({ onStartChat, startingChat }: ActionBannerProps) {
             <View style={{ width: pageWidth }}>
               <BannerCard
                 onPress={() => router.push('/integrations')}
-                accessibilityLabel="Vincular WhatsApp"
+                accessibilityLabel={t('home.banner.whatsapp.title')}
               >
                 <CardHead
-                  kicker="Canales"
-                  title="Vincular WhatsApp"
-                  body="Responde desde tu WhatsApp."
+                  kicker={t('home.banner.whatsapp.kicker')}
+                  title={t('home.banner.whatsapp.title')}
+                  body={t('home.banner.whatsapp.body')}
                 />
                 <FooterRow marginTop={10}>
                   <WhatsappChip fact={facts.whatsapp} />
@@ -454,7 +469,9 @@ export function ActionBanner({ onStartChat, startingChat }: ActionBannerProps) {
             onPress={() => goTo(index)}
             hitSlop={{ top: 20, bottom: 20, left: 4, right: 4 }}
             accessibilityRole="button"
-            accessibilityLabel={`Ir a la tarjeta ${index + 1} de ${PAGE_COUNT}`}
+            accessibilityLabel={t('home.banner.goto_card')
+              .replace('{current}', String(index + 1))
+              .replace('{total}', String(PAGE_COUNT))}
             style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
           >
             <View
@@ -476,7 +493,7 @@ export function ActionBanner({ onStartChat, startingChat }: ActionBannerProps) {
         color={theme.colors.subtle}
         style={{ textTransform: 'uppercase', textAlign: 'center', marginTop: 6 }}
       >
-        Rotación automática · 5 s · deslizable
+        {t('home.banner.auto_rotate')}
       </YachaqText>
     </View>
   );

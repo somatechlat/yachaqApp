@@ -14,7 +14,8 @@ import {
   parseChatProjectRef,
   type ChatProjectRef,
 } from '@/api/projects';
-import { describeApiFailure, type ApiFailure } from '@/api/errors';
+import { localizeApiFailure, type ApiFailure } from '@/api/errors';
+import { useLocaleStore, useT } from '@/i18n';
 import { useChatStore } from '@/state/chat-store';
 import { useTheme } from '@/theme';
 import { Icon, type IconName, YachaqText } from '@/ui';
@@ -405,6 +406,7 @@ export interface ColorSwatchesProps {
 /** Project colour picker (mock 2.1): 32px dots on 44px targets. */
 export function ColorSwatches({ value, onChange }: ColorSwatchesProps) {
   const theme = useTheme();
+  const t = useT();
   return (
     <View style={{ flexDirection: 'row', gap: theme.rem * 0.25, flexWrap: 'wrap' }}>
       {PROJECT_COLORS.map((color) => {
@@ -415,7 +417,7 @@ export function ColorSwatches({ value, onChange }: ColorSwatchesProps) {
             onPress={() => onChange(color)}
             accessibilityRole="radio"
             accessibilityState={{ selected: on }}
-            accessibilityLabel={`Color ${color}`}
+            accessibilityLabel={t('projects.new.colorA11y').replace('{value}', color)}
             hitSlop={6}
             style={({ pressed }) => ({
               width: 44,
@@ -503,13 +505,17 @@ export function useProjectChatBinding(name: string): ProjectChatBinding {
   return { contextId, bound, busy, failure, toggle };
 }
 
-/** Small real-error line under a group (the server's own error text). */
+/**
+ * Small real-error line under a group — the human localized sentence (the raw
+ * server detail is log-only and must never surface in the UI).
+ */
 export function ErrorLine({ failure }: { failure: ApiFailure | null }) {
   const theme = useTheme();
+  const locale = useLocaleStore((state) => state.locale);
   if (failure === null) return null;
   return (
-    <YachaqText role="code" muted size={theme.rem * 0.68} style={{ marginTop: theme.rem * 0.35 }}>
-      {describeApiFailure(failure)}
+    <YachaqText role="body" accent size={theme.rem * 0.82}>
+      {localizeApiFailure(failure, locale)}
     </YachaqText>
   );
 }

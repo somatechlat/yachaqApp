@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, RefreshControl, ScrollView, TextInput, View } from 'react-native';
 
-import { describeApiFailure, localizeApiFailure } from '@/api/errors';
+import { localizeApiFailure } from '@/api/errors';
 import { MEMORY_SEARCH_LIMIT, type MemoryRecord, type MemorySearchSnapshot } from '@/api/memory';
 import { useLocaleStore, useT } from '@/i18n';
+import type { Translate } from '@/i18n/messages';
 import { useMemoryStore } from '@/state/memory-store';
 import { useTheme } from '@/theme';
 import {
@@ -125,12 +126,12 @@ export function MemoryScreen() {
 
   const confirmDelete = (memory: MemoryRecord) => {
     Alert.alert(
-      'Eliminar recuerdo',
-      '¿Seguro que quieres eliminar este recuerdo? Esta acción no se puede deshacer.',
+      t('memory.delete.title'),
+      t('memory.delete.body'),
       [
         { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Eliminar',
+          text: t('memory.delete'),
           style: 'destructive',
           onPress: () => {
             void (async () => {
@@ -151,12 +152,15 @@ export function MemoryScreen() {
     const count = selectedIds.length;
     if (count === 0) return;
     Alert.alert(
-      'Eliminar recuerdos',
-      `¿Seguro que quieres eliminar ${count === 1 ? 'este recuerdo' : `estos ${count} recuerdos`}? Esta acción no se puede deshacer.`,
+      t('memory.delete.bulk_title'),
+      (count === 1 ? t('memory.delete.bulk_body_one') : t('memory.delete.bulk_body_many')).replace(
+        '{count}',
+        String(count),
+      ),
       [
         { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Eliminar',
+          text: t('memory.delete'),
           style: 'destructive',
           onPress: () => {
             void (async () => {
@@ -175,7 +179,7 @@ export function MemoryScreen() {
 
   return (
     <Screen scroll={false}>
-      <NavHeader title="Memoria" />
+      <NavHeader title={t('memory.title')} />
 
       <ScrollView
         style={{ flex: 1 }}
@@ -201,18 +205,17 @@ export function MemoryScreen() {
             counts in the count line. */}
         <Card style={{ gap: theme.rem * 0.45 }}>
           <YachaqText role="eyebrow" size={8.5} tracking={0.16} accent>
-            Memoria
+            {t('memory.title')}
           </YachaqText>
           <YachaqText role="display" size={theme.rem * 1.4}>
-            Lo que tu agente recuerda
+            {t('memory.hero')}
           </YachaqText>
           <YachaqText role="body" muted size={theme.rem * 0.85}>
-            Recuerdos guardados por tu agente en tus conversaciones, y conocimiento importado que
-            usa al responder.
+            {t('memory.lead')}
           </YachaqText>
           {snapshot !== null ? (
             <YachaqText role="label" accent weight={700} style={{ marginTop: theme.rem * 0.25 }}>
-              {countLine(snapshot, query)}
+              {countLine(snapshot, query, t)}
             </YachaqText>
           ) : null}
         </Card>
@@ -229,13 +232,10 @@ export function MemoryScreen() {
         {status === 'error' && failure !== null ? (
           <Card style={{ gap: theme.space.gutter * 0.7 }}>
             <YachaqText role="card" weight={700}>
-              No se pudo cargar la memoria del agente.
+              {t('memory.load_error')}
             </YachaqText>
             <YachaqText role="body" muted>
               {localizeApiFailure(failure, locale)}
-            </YachaqText>
-            <YachaqText role="code" muted size={theme.rem * 0.7}>
-              {describeApiFailure(failure)}
             </YachaqText>
             <Button label={t('common.retry')} variant="primary" onPress={() => void reload()} />
           </Card>
@@ -246,7 +246,7 @@ export function MemoryScreen() {
             <View style={{ flexDirection: 'row', gap: theme.rem * 0.6 }}>
               {!adding ? (
                 <Button
-                  label="Agregar recuerdo"
+                  label={t('memory.add')}
                   variant="primary"
                   disabled={busyAction !== null}
                   onPress={() => setAdding(true)}
@@ -254,7 +254,7 @@ export function MemoryScreen() {
                 />
               ) : null}
               <Button
-                label={selectMode ? 'Cancelar selección' : 'Seleccionar'}
+                label={selectMode ? t('memory.select.cancel') : t('memory.select.start')}
                 variant="ghost"
                 disabled={busyAction !== null}
                 onPress={() => {
@@ -279,28 +279,28 @@ export function MemoryScreen() {
                   setEditingId(null);
                   void selectSubdir(value);
                 }}
-                accessibilityLabel="Alcance de memoria"
+                accessibilityLabel={t('memory.scope.label')}
               />
             ) : null}
 
             <SearchBar
               value={query}
               onChangeText={setQuery}
-              placeholder="Buscar en la memoria"
+              placeholder={t('memory.search')}
             />
 
             {adding ? (
               <Card style={{ gap: theme.rem * 0.6 }}>
                 <YachaqText role="eyebrow" size={8.5} tracking={0.15} muted>
-                  Nuevo recuerdo
+                  {t('memory.new')}
                 </YachaqText>
                 <TextInput
                   value={addDraft}
                   onChangeText={setAddDraft}
                   multiline
                   autoFocus
-                  accessibilityLabel="Contenido del nuevo recuerdo"
-                  placeholder="Escribe el recuerdo que quieres guardar…"
+                  accessibilityLabel={t('memory.new.content_label')}
+                  placeholder={t('memory.new.placeholder')}
                   placeholderTextColor={theme.colors.muted}
                   style={{
                     minHeight: theme.rem * 6,
@@ -317,7 +317,7 @@ export function MemoryScreen() {
                 />
                 <View style={{ flexDirection: 'row', gap: theme.rem * 0.6 }}>
                   <Button
-                    label="Guardar"
+                    label={t('common.save')}
                     variant="primary"
                     busy={busyAction === 'save'}
                     disabled={busyAction !== null || addDraft.trim() === ''}
@@ -337,8 +337,8 @@ export function MemoryScreen() {
                 </View>
                 <YachaqText role="code" muted size={theme.rem * 0.72}>
                   {activeSubdir === ''
-                    ? 'Se guardará en el alcance de memoria actual.'
-                    : `Se guardará en el alcance “${activeSubdir}”.`}
+                    ? t('memory.save_scope.default')
+                    : t('memory.save_scope.named').replace('{scope}', activeSubdir)}
                 </YachaqText>
               </Card>
             ) : null}
@@ -346,18 +346,20 @@ export function MemoryScreen() {
             {selectMode ? (
               <Card inset style={{ gap: theme.rem * 0.7 }}>
                 <YachaqText role="label" weight={700}>
-                  {`${selectedIds.length} de ${rows.length} seleccionados`}
+                  {t('memory.selected.count')
+                    .replace('{selected}', String(selectedIds.length))
+                    .replace('{total}', String(rows.length))}
                 </YachaqText>
                 <View style={{ flexDirection: 'row', gap: theme.rem * 0.6 }}>
                   <Button
-                    label="Seleccionar todo"
+                    label={t('memory.select.all')}
                     variant="ghost"
                     disabled={busyAction !== null || rows.length === 0}
                     onPress={() => setSelectedIds(rows.map((row) => row.id))}
                     style={{ flex: 1 }}
                   />
                   <Button
-                    label="Quitar selección"
+                    label={t('memory.select.none')}
                     variant="ghost"
                     disabled={busyAction !== null || selectedIds.length === 0}
                     onPress={() => setSelectedIds([])}
@@ -365,7 +367,7 @@ export function MemoryScreen() {
                   />
                 </View>
                 <Button
-                  label="Eliminar seleccionados"
+                  label={t('memory.delete.selected')}
                   variant="primary"
                   busy={busyAction === 'bulk_delete'}
                   disabled={busyAction !== null || selectedIds.length === 0}
@@ -409,15 +411,15 @@ export function MemoryScreen() {
               query.trim() !== '' ? (
                 <EmptyState
                   icon="search"
-                  title="Sin resultados"
-                  body="No hay coincidencias para esta búsqueda."
+                  title={t('common.no_results')}
+                  body={t('common.search.empty.body')}
                 />
               ) : (
                 <EmptyState
                   icon="agent"
-                  title="Aún no hay recuerdos"
-                  body="Tu agente guardará aquí lo que aprenda en tus conversaciones."
-                  action={{ label: 'Agregar recuerdo', onPress: () => setAdding(true) }}
+                  title={t('memory.empty.title')}
+                  body={t('memory.empty.body')}
+                  action={{ label: t('memory.add'), onPress: () => setAdding(true) }}
                 />
               )
             ) : null}
@@ -445,9 +447,6 @@ export function MemoryScreen() {
                 <YachaqText role="body" muted>
                   {actionFailure.label} {localizeApiFailure(actionFailure.failure, locale)}
                 </YachaqText>
-                <YachaqText role="code" muted size={theme.rem * 0.7}>
-                  {describeApiFailure(actionFailure.failure)}
-                </YachaqText>
                 <Button
                   label={t('common.close')}
                   variant="ghost"
@@ -468,19 +467,33 @@ export function MemoryScreen() {
  * indexed in this scope). When the agent hit the row window the count is a
  * floor ("200+ recuerdos"); with a query it counts real matches.
  */
-function countLine(snapshot: MemorySearchSnapshot, query: string): string {
+function countLine(snapshot: MemorySearchSnapshot, query: string, t: Translate): string {
   const capped = snapshot.memories.length >= MEMORY_SEARCH_LIMIT;
   const indexed = snapshot.totalDbCount;
-  const indexSuffix =
-    indexed !== null && indexed !== snapshot.totalCount ? ` de ${indexed} en el índice` : '';
+  const withIndex = indexed !== null && indexed !== snapshot.totalCount;
 
   if (query.trim() !== '') {
     const matches =
-      snapshot.totalCount === 1 ? '1 coincidencia' : `${snapshot.totalCount} coincidencias`;
-    return `${matches}${indexSuffix}`;
+      snapshot.totalCount === 1
+        ? t('memory.count.matches_one')
+        : t('memory.count.matches_many').replace('{count}', String(snapshot.totalCount));
+    return withIndex
+      ? t('memory.count.matches_indexed')
+          .replace('{matches}', matches)
+          .replace('{count}', String(indexed))
+      : matches;
   }
 
   const count =
-    snapshot.totalCount === 1 && !capped ? '1 recuerdo' : `${snapshot.totalCount}${capped ? '+' : ''} recuerdos`;
-  return `${count}${indexSuffix === '' ? ' en el índice' : indexSuffix}`;
+    snapshot.totalCount === 1 && !capped
+      ? t('memory.count.memories_one')
+      : t('memory.count.memories_many').replace(
+          '{count}',
+          `${snapshot.totalCount}${capped ? '+' : ''}`,
+        );
+  return withIndex
+    ? t('memory.count.memories_of_indexed')
+        .replace('{count}', count)
+        .replace('{indexed}', String(indexed))
+    : t('memory.count.memories_indexed').replace('{count}', count);
 }

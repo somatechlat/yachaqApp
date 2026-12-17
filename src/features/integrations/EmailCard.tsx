@@ -17,6 +17,7 @@ import {
   type EmailChannelConfig,
   type PluginToggleState,
 } from '@/api/integrations';
+import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
 import { Button, Card, EmptyState, IconTile, Segment, Toggle, YachaqText } from '@/ui';
 
@@ -46,6 +47,7 @@ export function EmailCard({
   toggle: PluginToggleState;
 }) {
   const theme = useTheme();
+  const t = useT();
 
   const [draft, setDraft] = useState<EmailChannelConfig>(config);
   const [pluginOn, setPluginOn] = useState<PluginToggleState>(toggle);
@@ -97,9 +99,9 @@ export function EmailCard({
     const saved = await savePluginConfig(EMAIL_PLUGIN, emailSettings(draft));
     if (!mounted.current) return;
     setSaving(false);
-    if (saved.ok) setNote('Configuración guardada');
+    if (saved.ok) setNote(t('integrations.saved'));
     else setActionFailure(saved.failure);
-  }, [draft]);
+  }, [draft, t]);
 
   const onTogglePlugin = useCallback(async (value: boolean) => {
     setNote(null);
@@ -113,8 +115,8 @@ export function EmailCard({
       return;
     }
     setPluginOn(value ? 'enabled' : 'disabled');
-    setNote(value ? 'Plugin de correo activado' : 'Plugin de correo desactivado');
-  }, []);
+    setNote(value ? t('integrations.email.plugin.on') : t('integrations.email.plugin.off'));
+  }, [t]);
 
   const restoreDefaults = useCallback(async () => {
     setNote(null);
@@ -126,8 +128,8 @@ export function EmailCard({
       return;
     }
     setDraft(parseEmailConfig(res.value));
-    setNote('Valores predeterminados cargados — pulsa Guardar para aplicarlos');
-  }, []);
+    setNote(t('integrations.defaultsLoaded'));
+  }, [t]);
 
   /* Honest status: "Verificado" only after the real transport test passes. */
   const hasAccount = draft.handlers.some(
@@ -136,23 +138,26 @@ export function EmailCard({
   const status: { tone: StatusTone; label: string } =
     testResult !== null
       ? testResult.success
-        ? { tone: 'connected', label: 'Verificado' }
-        : { tone: 'attention', label: 'Error de prueba' }
+        ? { tone: 'connected', label: t('integrations.status.verified') }
+        : { tone: 'attention', label: t('integrations.status.testError') }
       : !hasAccount
-        ? { tone: 'off', label: 'Sin configurar' }
+        ? { tone: 'off', label: t('integrations.status.notConfigured') }
         : pluginOn === 'disabled'
-          ? { tone: 'off', label: 'Desactivado' }
-          : { tone: 'off', label: 'Configurado' };
+          ? { tone: 'off', label: t('integrations.status.disabled') }
+          : { tone: 'off', label: t('integrations.status.configured') };
 
   return (
     <Card style={{ gap: theme.rem * 0.9 }}>
       <ChannelCardHeader
         icon={<IconTile name="send" size={38} />}
-        title={'Correo'}
+        title={t('integrations.email.title')}
         subtitle={
           draft.handlers.length === 0
-            ? 'Sin cuentas configuradas'
-            : `${draft.handlers.length} ${draft.handlers.length === 1 ? 'cuenta configurada' : 'cuentas configuradas'}`
+            ? t('integrations.email.noAccounts')
+            : t(draft.handlers.length === 1 ? 'integrations.email.accounts.one' : 'integrations.email.accounts.many').replace(
+                '{count}',
+                String(draft.handlers.length),
+              )
         }
         status={status}
       />
@@ -160,10 +165,10 @@ export function EmailCard({
       {draft.handlers.length === 0 ? (
         <EmptyState
           icon="send"
-          title={'Sin cuentas'}
-          body={'Conecta una bandeja IMAP o Exchange para que tu agente lea y responda correos.'}
+          title={t('integrations.email.empty.title')}
+          body={t('integrations.email.empty.body')}
           action={{
-            label: 'Añadir cuenta',
+            label: t('integrations.email.addAccount'),
             onPress: () => setDraft({ ...draft, handlers: [defaultEmailHandler()] }),
           }}
         />
@@ -172,18 +177,21 @@ export function EmailCard({
           <Card key={index} inset style={{ gap: theme.rem * 0.7 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.rem * 0.7 }}>
               <YachaqText role="eyebrow" tracking={0.2} muted style={{ flex: 1 }}>
-                {handler.name.trim() !== '' ? handler.name : handler.username.trim() !== '' ? handler.username : `Cuenta ${index + 1}`}
+                {handler.name.trim() !== '' ? handler.name : handler.username.trim() !== '' ? handler.username : t('integrations.email.accountName').replace('{n}', String(index + 1))}
               </YachaqText>
               <Toggle
                 value={handler.enabled}
                 onChange={(enabled) => replaceHandler(index, { ...handler, enabled })}
-                accessibilityLabel={`Activar ${handler.name || `cuenta ${index + 1}`}`}
+                accessibilityLabel={t('integrations.email.toggleAccount').replace(
+                  '{name}',
+                  handler.name || t('integrations.email.accountNameLower').replace('{n}', String(index + 1)),
+                )}
               />
             </View>
 
             <View style={{ gap: theme.rem * 0.35 }}>
               <YachaqText role="eyebrow" tracking={0.2} muted>
-                {'Proveedor'}
+                {t('integrations.email.provider')}
               </YachaqText>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.rem * 0.45 }}>
                 {Object.entries(EMAIL_PROVIDER_PRESETS).map(([id, preset]) => (
@@ -199,38 +207,38 @@ export function EmailCard({
 
             <View style={{ gap: theme.rem * 0.35 }}>
               <YachaqText role="eyebrow" tracking={0.2} muted>
-                {'Tipo de cuenta'}
+                {t('integrations.email.accountType')}
               </YachaqText>
               <Segment
                 options={[
-                  { value: 'imap', label: 'IMAP' },
-                  { value: 'exchange', label: 'Exchange' },
+                  { value: 'imap', label: t('integrations.email.type.imap') },
+                  { value: 'exchange', label: t('integrations.email.type.exchange') },
                 ]}
                 value={handler.accountType}
                 onChange={(accountType) => replaceHandler(index, { ...handler, accountType })}
-                accessibilityLabel={'Tipo de cuenta de correo'}
+                accessibilityLabel={t('integrations.email.accountType.label')}
               />
             </View>
 
             <LabeledInput
-              label={'Nombre'}
+              label={t('integrations.field.name')}
               value={handler.name}
               onChangeText={(name) => replaceHandler(index, { ...handler, name })}
-              placeholder={'soporte'}
+              placeholder={t('integrations.email.name.placeholder')}
               mono
               autoCapitalize="none"
             />
             <LabeledInput
-              label={'Usuario'}
+              label={t('integrations.field.user')}
               value={handler.username}
               onChangeText={(username) => replaceHandler(index, { ...handler, username })}
-              placeholder={'tu@correo.com'}
+              placeholder={t('integrations.email.user.placeholder')}
               mono
               keyboardType="email-address"
               autoCapitalize="none"
             />
             <LabeledInput
-              label={'Contraseña'}
+              label={t('integrations.field.password')}
               value={handler.password}
               onChangeText={(password) => replaceHandler(index, { ...handler, password })}
               secure
@@ -240,7 +248,7 @@ export function EmailCard({
 
             <View style={{ flexDirection: 'row', gap: theme.rem * 0.55 }}>
               <LabeledInput
-                label={'Servidor IMAP'}
+                label={t('integrations.field.imapServer')}
                 value={handler.imapServer}
                 onChangeText={(imapServer) => replaceHandler(index, { ...handler, imapServer })}
                 placeholder={'imap.gmail.com'}
@@ -249,7 +257,7 @@ export function EmailCard({
                 style={{ flex: 3 }}
               />
               <LabeledInput
-                label={'Puerto'}
+                label={t('integrations.field.port')}
                 value={String(handler.imapPort)}
                 onChangeText={(text) =>
                   replaceHandler(index, {
@@ -264,7 +272,7 @@ export function EmailCard({
             </View>
             <View style={{ flexDirection: 'row', gap: theme.rem * 0.55 }}>
               <LabeledInput
-                label={'Servidor SMTP'}
+                label={t('integrations.field.smtpServer')}
                 value={handler.smtpServer}
                 onChangeText={(smtpServer) => replaceHandler(index, { ...handler, smtpServer })}
                 placeholder={'smtp.gmail.com'}
@@ -273,7 +281,7 @@ export function EmailCard({
                 style={{ flex: 3 }}
               />
               <LabeledInput
-                label={'Puerto'}
+                label={t('integrations.field.port')}
                 value={String(handler.smtpPort)}
                 onChangeText={(text) =>
                   replaceHandler(index, {
@@ -289,14 +297,14 @@ export function EmailCard({
 
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.rem * 0.55 }}>
               <Button
-                label={'Probar conexión'}
+                label={t('integrations.test.run')}
                 variant="ghost"
                 busy={testing && testIndex === index}
                 disabled={testing && testIndex !== index}
                 onPress={() => void runTest(index, handler)}
               />
               <Button
-                label={'Eliminar cuenta'}
+                label={t('integrations.email.removeAccount')}
                 variant="ghost"
                 onPress={() => {
                   setDraft({ ...draft, handlers: draft.handlers.filter((_, i) => i !== index) });
@@ -309,7 +317,7 @@ export function EmailCard({
               />
             </View>
             <YachaqText role="code" muted size={theme.rem * 0.72}>
-              {'Si las pruebas pasan, el agente envía un correo de prueba real a esta bandeja.'}
+              {t('integrations.email.testNote')}
             </YachaqText>
 
             {testIndex === index && testResult !== null ? <TestResultView result={testResult} /> : null}
@@ -320,12 +328,12 @@ export function EmailCard({
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.rem * 0.55 }}>
         <Button
-          label={'Añadir cuenta'}
+          label={t('integrations.email.addAccount')}
           variant="ghost"
           onPress={() => setDraft({ ...draft, handlers: [...draft.handlers, defaultEmailHandler()] })}
         />
-        <Button label={'Guardar'} busy={saving} onPress={() => void runSave()} />
-        <Button label={'Restaurar valores'} variant="ghost" onPress={() => void restoreDefaults()} />
+        <Button label={t('common.save')} busy={saving} onPress={() => void runSave()} />
+        <Button label={t('integrations.restoreDefaults')} variant="ghost" onPress={() => void restoreDefaults()} />
       </View>
 
       <View
@@ -338,22 +346,22 @@ export function EmailCard({
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.rem * 0.7 }}>
           <YachaqText role="body" weight={600} style={{ flex: 1 }}>
-            {'Plugin activo'}
+            {t('integrations.plugin.active')}
           </YachaqText>
           <Toggle
             value={pluginOn === 'enabled'}
             onChange={(value) => void onTogglePlugin(value)}
-            accessibilityLabel={'Activar el plugin de correo'}
+            accessibilityLabel={t('integrations.email.plugin.toggle')}
           />
         </View>
         <YachaqText role="code" muted size={theme.rem * 0.72}>
-          {'Cada cuenta también necesita su propio interruptor «activa» arriba.'}
+          {t('integrations.email.plugin.hint')}
         </YachaqText>
       </View>
 
       {actionFailure !== null ? <FailureView failure={actionFailure} /> : null}
       {note !== null ? <ActionNote text={note} accent /> : null}
-      {toggling ? <ActionNote text={'Aplicando…'} /> : null}
+      {toggling ? <ActionNote text={t('integrations.applying')} /> : null}
     </Card>
   );
 }

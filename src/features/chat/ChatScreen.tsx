@@ -14,8 +14,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { AgentLogItem, LogItemType } from '@/api/chat';
 import { connectAgentSocket, requestState } from '@/api/socket';
-import { describeApiFailure, localizeApiFailure } from '@/api/errors';
+import { localizeApiFailure } from '@/api/errors';
 import { useT, useLocaleStore } from '@/i18n';
+import type { MessageKey } from '@/i18n/messages';
 import { useChatStore, type PendingMessage } from '@/state/chat-store';
 import { humanConversationName } from '@/state/conversations-store';
 import { useSessionStore } from '@/state/session-store';
@@ -23,7 +24,7 @@ import { useUiPreferencesStore, type DetailLevel } from '@/state/ui-preferences-
 import { useTheme } from '@/theme';
 import { rem } from '@/theme/tokens';
 import {
-  Amauta,
+  YachaqMark,
   Button,
   Card,
   Icon,
@@ -66,30 +67,30 @@ import { useVoiceDictation, VoiceDictationBar } from './VoiceDictation';
 
 const POLL_INTERVAL_MS = 2500;
 
-/** Human Spanish labels for the raw log-type tokens (`item.type`). */
-const LOG_TYPE_LABELS: Record<LogItemType, string> = {
-  agent: 'Razonamiento',
-  browser: 'Explorador',
-  code_exe: 'Ejecución de código',
-  subagent: 'Subagente',
-  error: 'Error',
-  hint: 'Sugerencia',
-  info: 'Información',
-  progress: 'Progreso',
-  response: 'Respuesta',
-  tool: 'Herramienta',
-  mcp: 'Herramienta externa',
-  input: 'Entrada',
-  user: 'Mensaje',
-  util: 'Utilidad',
-  warning: 'Aviso',
+/** i18n keys for the raw log-type tokens (`item.type`). */
+const LOG_TYPE_KEYS: Record<LogItemType, MessageKey> = {
+  agent: 'chat.log.agent',
+  browser: 'chat.log.browser',
+  code_exe: 'chat.log.code_exe',
+  subagent: 'chat.log.subagent',
+  error: 'chat.log.error',
+  hint: 'chat.log.hint',
+  info: 'chat.log.info',
+  progress: 'chat.log.progress',
+  response: 'chat.log.response',
+  tool: 'chat.log.tool',
+  mcp: 'chat.log.mcp',
+  input: 'chat.log.input',
+  user: 'chat.log.user',
+  util: 'chat.log.util',
+  warning: 'chat.log.warning',
 };
 
-/** Human Spanish labels for the real tool-argument keys (`item.kvps`). */
-const KVPS_LABELS: Record<string, string> = {
-  tool_name: 'Herramienta',
-  tool_args: 'Argumentos',
-  args: 'Argumentos',
+/** i18n keys for the real tool-argument keys (`item.kvps`). */
+const KVPS_KEYS: Record<string, MessageKey> = {
+  tool_name: 'chat.kvps.tool_name',
+  tool_args: 'chat.kvps.tool_args',
+  args: 'chat.kvps.tool_args',
 };
 
 /** Log types that form the agent's "work" (thinking + tool) group. */
@@ -154,7 +155,7 @@ function deriveBlocks(messages: AgentLogItem[], showUtility: boolean): Block[] {
   return blocks;
 }
 
-/** AI avatar — the amauta mark on a tile (mock `.av.ai`). */
+/** AI avatar — the brand mark on a tile (mock `.av.ai`). */
 function AiAvatar() {
   const theme = useTheme();
   return (
@@ -171,7 +172,7 @@ function AiAvatar() {
         borderColor: theme.colors.border,
       }}
     >
-      <Amauta size={20} />
+      <YachaqMark size={20} />
     </View>
   );
 }
@@ -179,6 +180,7 @@ function AiAvatar() {
 /** Human avatar — brand fill with the "TÚ" mark (mock `.av.me`). */
 function UserAvatar() {
   const theme = useTheme();
+  const t = useT();
   return (
     <View
       style={{
@@ -191,7 +193,7 @@ function UserAvatar() {
       }}
     >
       <YachaqText role="pill" size={rem * 0.62} color={theme.colors.onUser}>
-        TÚ
+        {t('chat.avatar.you')}
       </YachaqText>
     </View>
   );
@@ -245,9 +247,6 @@ function PendingBubble({
           <View style={{ gap: rem * 0.25 }}>
             <YachaqText role="body" size={rem * 0.78} color={theme.colors.onUser}>
               {localizeApiFailure(pending.error, locale)}
-            </YachaqText>
-            <YachaqText role="code" size={rem * 0.64} color={theme.colors.onUser}>
-              {describeApiFailure(pending.error)}
             </YachaqText>
             <Pressable
               onPress={() => onRetry(pending.key)}
@@ -341,12 +340,16 @@ function AgentBubble({
 
 function StepDetail({ item, showArgs }: { item: AgentLogItem; showArgs: boolean }) {
   const theme = useTheme();
+  const t = useT();
   const [open, setOpen] = useState(false);
   const args =
     showArgs && item.kvps !== null
       ? Object.entries(item.kvps)
           .filter(([key]) => key === 'tool_name' || key === 'tool_args' || key === 'args')
-          .map(([key, value]) => `${KVPS_LABELS[key] ?? key}: ${String(value)}`)
+          .map(([key, value]) => {
+            const labelKey = KVPS_KEYS[key];
+            return `${labelKey !== undefined ? t(labelKey) : key}: ${String(value)}`;
+          })
           .join('\n')
       : '';
   const body = [args, item.content].filter((text) => text !== '').join('\n');
@@ -376,7 +379,7 @@ function StepDetail({ item, showArgs }: { item: AgentLogItem; showArgs: boolean 
       />
       <View style={{ flex: 1, minWidth: 0 }}>
         <YachaqText role="body" weight={600} muted size={rem * 0.78} numberOfLines={open ? undefined : 1}>
-          {item.heading || LOG_TYPE_LABELS[item.type] || item.type}
+          {item.heading || t(LOG_TYPE_KEYS[item.type]) || item.type}
         </YachaqText>
         {open && body !== '' ? (
           <YachaqText role="code" muted size={rem * 0.68} style={{ marginTop: rem * 0.3 }}>
@@ -392,6 +395,7 @@ function StepDetail({ item, showArgs }: { item: AgentLogItem; showArgs: boolean 
 /** The grouped agent "work" card (mock `.tool`) — collapsible, detail-governed. */
 function ProcessCard({ items, detail, showArgs }: { items: AgentLogItem[]; detail: DetailLevel; showArgs: boolean }) {
   const theme = useTheme();
+  const t = useT();
   const [open, setOpen] = useState(detail === 'all');
 
   const visible = items;
@@ -413,7 +417,7 @@ function ProcessCard({ items, detail, showArgs }: { items: AgentLogItem[]; detai
       >
         <Icon name="settings" size={15} color={theme.colors.brand} />
         <YachaqText role="pill" color={theme.colors.brand}>
-          Trabajo del agente
+          {t('chat.work.title')}
         </YachaqText>
         <View
           style={{
@@ -425,7 +429,10 @@ function ProcessCard({ items, detail, showArgs }: { items: AgentLogItem[]; detai
           }}
         >
           <YachaqText role="pill" size={rem * 0.58} color={theme.colors.brand}>
-            {`${items.length} ${items.length === 1 ? 'paso' : 'pasos'}`}
+            {(items.length === 1 ? t('chat.work.steps_one') : t('chat.work.steps_many')).replace(
+              '{count}',
+              String(items.length),
+            )}
           </YachaqText>
         </View>
         <Icon name="chevron" size={14} color={theme.colors.subtle} />
@@ -517,8 +524,8 @@ function ChatsSheet({
                     </YachaqText>
                   ) : null}
                 </Pressable>
-                <IconBtn name="sync" onPress={() => void resetChat(ctx.id)} accessibilityLabel="Reiniciar" />
-                <IconBtn name="close" onPress={() => void deleteChat(ctx.id)} accessibilityLabel="Eliminar" />
+                <IconBtn name="sync" onPress={() => void resetChat(ctx.id)} accessibilityLabel={t('chat.chats.reset')} />
+                <IconBtn name="close" onPress={() => void deleteChat(ctx.id)} accessibilityLabel={t('conversations.delete')} />
               </View>
             ))}
             {contexts.length === 0 ? <YachaqText muted>{t('chat.empty.body')}</YachaqText> : null}
@@ -561,17 +568,17 @@ function PreferencesSheet({ visible, onClose }: { visible: boolean; onClose: () 
           </YachaqText>
 
           <ScrollView style={{ marginTop: rem * 0.8, flexShrink: 1 }} showsVerticalScrollIndicator={false}>
-            <SettingsGroup label="Conversación">
+            <SettingsGroup label={t('chat.prefs.group.conversation')}>
               <SettingsToggleRow
-                title="Mostrar trabajo del agente"
-                subtitle="Ver los pasos, herramientas y argumentos que el agente usó en cada respuesta."
+                title={t('chat.prefs.show_work.title')}
+                subtitle={t('chat.prefs.show_work.sub')}
                 value={showAgentWork}
                 onValueChange={(value) => void update({ detail: value ? 'step' : 'no' })}
               />
               <SettingsToggleRow
                 last
-                title="Leer respuestas en voz alta"
-                subtitle="El agente lee cada respuesta en voz alta."
+                title={t('chat.prefs.speech.title')}
+                subtitle={t('chat.prefs.speech.sub')}
                 value={preferences.speech}
                 onValueChange={(value) => void update({ speech: value })}
               />
@@ -580,11 +587,11 @@ function PreferencesSheet({ visible, onClose }: { visible: boolean; onClose: () 
             <Pressable
               onPress={() => setAdvancedOpen((value) => !value)}
               accessibilityRole="button"
-              accessibilityLabel="Avanzado"
+              accessibilityLabel={t('chat.prefs.advanced')}
               style={{ flexDirection: 'row', alignItems: 'center', gap: rem * 0.5, marginTop: rem * 0.9, paddingVertical: rem * 0.55 }}
             >
               <YachaqText role="pill" color={theme.colors.muted} style={{ flex: 1 }}>
-                Avanzado
+                {t('chat.prefs.advanced')}
               </YachaqText>
               <View style={{ transform: [{ rotate: advancedOpen ? '90deg' : '0deg' }] }}>
                 <Icon name="chevron" size={15} color={theme.colors.subtle} />
@@ -592,7 +599,7 @@ function PreferencesSheet({ visible, onClose }: { visible: boolean; onClose: () 
             </Pressable>
 
             {advancedOpen ? (
-              <SettingsGroup label="Avanzado" style={{ marginTop: rem * 0.4 }}>
+              <SettingsGroup label={t('chat.prefs.advanced')} style={{ marginTop: rem * 0.4 }}>
                 {showAgentWork ? (
                   <View
                     style={{
@@ -604,13 +611,13 @@ function PreferencesSheet({ visible, onClose }: { visible: boolean; onClose: () 
                     }}
                   >
                     <YachaqText role="body" size={rem * 0.96} weight={600}>
-                      Nivel de detalle
+                      {t('settings.interface.detail')}
                     </YachaqText>
                     <SettingsChoice<DetailLevel>
                       options={[
-                        { value: 'list', label: 'Resumen' },
-                        { value: 'step', label: 'Detalle' },
-                        { value: 'all', label: 'Completo' },
+                        { value: 'list', label: t('chat.prefs.detail.summary') },
+                        { value: 'step', label: t('chat.prefs.detail.step') },
+                        { value: 'all', label: t('chat.prefs.detail.all') },
                       ]}
                       selected={preferences.detail}
                       onSelect={(value) => void update({ detail: value })}
@@ -618,13 +625,13 @@ function PreferencesSheet({ visible, onClose }: { visible: boolean; onClose: () 
                   </View>
                 ) : null}
                 <SettingsToggleRow
-                  title="Mensajes de utilidad"
+                  title={t('settings.interface.utility')}
                   value={preferences.utilityMessages}
                   onValueChange={(value) => void update({ utilityMessages: value })}
                 />
                 <SettingsToggleRow
                   last
-                  title="Argumentos de herramientas"
+                  title={t('settings.interface.toolargs')}
                   value={preferences.toolArguments}
                   onValueChange={(value) => void update({ toolArguments: value })}
                 />
@@ -789,7 +796,7 @@ export function ChatScreen() {
             borderColor: theme.colors.border,
           }}
         >
-          <Amauta size={22} />
+          <YachaqMark size={22} />
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
           <YachaqText role="body" weight={700} size={rem * 0.96} numberOfLines={1}>
@@ -817,7 +824,7 @@ export function ChatScreen() {
         <IconBtn
           name="menu"
           onPress={() => setChatsOpen(true)}
-          accessibilityLabel="Conversaciones"
+          accessibilityLabel={t('chat.chats.title')}
           style={{ width: 36, height: 36, borderRadius: theme.radius.card }}
         />
         <IconBtn
@@ -843,7 +850,6 @@ export function ChatScreen() {
           {status === 'error' && error !== null ? (
             <View style={{ borderWidth: 1, borderColor: theme.colors.brandLine, backgroundColor: theme.colors.brandSoft, borderRadius: 14, padding: rem * 0.9, gap: rem * 0.4 }}>
               <YachaqText role="card" accent>{localizeApiFailure(error, locale)}</YachaqText>
-              <YachaqText role="code" muted size={rem * 0.7}>{describeApiFailure(error)}</YachaqText>
               <Button label={t('chat.retry')} onPress={() => void sync()} />
             </View>
           ) : null}
@@ -910,7 +916,7 @@ export function ChatScreen() {
             {/* Human headline; the real underlying error is kept as the small
                 secondary detail instead of being shown raw as the headline. */}
             <YachaqText role="body" accent>
-              No se pudo adjuntar el archivo.
+              {t('attach.error')}
             </YachaqText>
             <YachaqText role="code" muted size={rem * 0.7}>
               {attachError}
@@ -962,7 +968,7 @@ export function ChatScreen() {
               onPress={() => void dictation.toggle()}
               disabled={dictation.status === 'transcribing'}
               accessibilityRole="button"
-              accessibilityLabel="Dictar por voz"
+              accessibilityLabel={t('chat.composer.dictate')}
               style={{
                 width: 38,
                 height: 38,

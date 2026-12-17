@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { router, useFocusEffect, type Href } from 'expo-router';
 
-import { describeApiFailure, localizeApiFailure, type ApiFailure } from '@/api/errors';
+import { localizeApiFailure, type ApiFailure } from '@/api/errors';
 import { fetchProjectList, type ProjectListEntry } from '@/api/projects';
 import { useT, useLocaleStore } from '@/i18n';
 import { useFilesRootStore } from '@/state/files-store';
@@ -65,6 +65,7 @@ function ProjectRow({
   onOpenFiles: () => void;
 }) {
   const theme = useTheme();
+  const t = useT();
   const name = project.title || project.name;
   return (
     <View style={{ borderTopWidth: divider ? theme.space.hairline : 0, borderTopColor: theme.colors.border }}>
@@ -74,7 +75,7 @@ function ProjectRow({
         title={name}
         subtitle={project.description || project.name}
         mono={!project.description}
-        right={inUse ? <DotPill label="en uso" /> : undefined}
+        right={inUse ? <DotPill label={t('projects.list.inUse')} /> : undefined}
         chevron={!inUse}
         onPress={onOpen}
         divider={false}
@@ -83,7 +84,7 @@ function ProjectRow({
       <Pressable
         onPress={onOpenFiles}
         accessibilityRole="button"
-        accessibilityLabel={`Ver archivos de ${name}`}
+        accessibilityLabel={t('projects.list.openFilesOf').replace('{name}', name)}
         style={({ pressed }) => ({
           flexDirection: 'row',
           alignItems: 'center',
@@ -96,7 +97,7 @@ function ProjectRow({
       >
         <Icon name="folder" size={15} color={accent} />
         <YachaqText role="body" weight={600} size={theme.rem * 0.78} color={accent} style={{ flex: 1 }}>
-          Ver archivos
+          {t('projects.list.openFiles')}
         </YachaqText>
         <Icon name="chevron" size={14} color={accent} />
       </Pressable>
@@ -158,7 +159,7 @@ export function ProjectsScreen() {
             <IconBtn
               name="add"
               onPress={createProject}
-              accessibilityLabel="Crear proyecto"
+              accessibilityLabel={t('projects.create')}
               color={theme.colors.onBrand}
               style={{ backgroundColor: theme.colors.brand, borderColor: theme.colors.brand }}
             />
@@ -187,9 +188,6 @@ export function ProjectsScreen() {
             <YachaqText role="card" accent style={{ textAlign: 'center' }}>
               {localizeApiFailure(load.failure, locale)}
             </YachaqText>
-            <YachaqText role="code" muted size={theme.rem * 0.7} style={{ textAlign: 'center' }}>
-              {describeApiFailure(load.failure)}
-            </YachaqText>
             <Button label={t('common.retry')} variant="ghost" onPress={() => void load_()} />
           </View>
         )}
@@ -205,9 +203,9 @@ export function ProjectsScreen() {
               <YachaqText role="body" muted size={theme.rem * 0.85} style={{ textAlign: 'center', maxWidth: theme.rem * 18 }}>
                 {t('projects.empty.body')}
               </YachaqText>
-              <Button label="Crear proyecto" onPress={createProject} style={{ marginTop: theme.rem * 0.6, alignSelf: 'stretch' }} />
+              <Button label={t('projects.create')} onPress={createProject} style={{ marginTop: theme.rem * 0.6, alignSelf: 'stretch' }} />
               <Button
-                label="Importar desde Git"
+                label={t('projects.import.title')}
                 variant="ghost"
                 onPress={() => router.push('/projects/import' as Href)}
                 style={{ alignSelf: 'stretch' }}
@@ -219,14 +217,14 @@ export function ProjectsScreen() {
         {load.kind === 'ready' && load.projects.length > 0 && (
           <>
             <HeroCard
-              kick="Espacios de trabajo"
-              title="Un lugar para cada tema"
-              body="Cada proyecto tiene sus archivos, sus instrucciones y su propio contexto para el agente."
+              kick={t('projects.hero.kick')}
+              title={t('projects.hero.title')}
+              body={t('projects.hero.body')}
             >
-              <Button label="Crear proyecto" onPress={createProject} style={{ marginTop: theme.rem * 0.6, alignSelf: 'stretch' }} />
+              <Button label={t('projects.create')} onPress={createProject} style={{ marginTop: theme.rem * 0.6, alignSelf: 'stretch' }} />
             </HeroCard>
 
-            <SectLabel>Tus proyectos</SectLabel>
+            <SectLabel>{t('projects.list.section')}</SectLabel>
             <ListGroup>
               {load.projects.map((project, index) => (
                 <ProjectRow
@@ -243,12 +241,12 @@ export function ProjectsScreen() {
               ))}
             </ListGroup>
 
-            <SectLabel>Acciones</SectLabel>
+            <SectLabel>{t('projects.actions.section')}</SectLabel>
             <ListGroup>
               <ActionRow
                 icon="link"
-                title="Importar desde Git"
-                subtitle="Clonar un repositorio existente"
+                title={t('projects.import.title')}
+                subtitle={t('projects.import.subtitle')}
                 onPress={() => router.push('/projects/import' as Href)}
                 divider={false}
               />
