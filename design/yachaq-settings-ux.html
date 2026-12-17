@@ -600,6 +600,9 @@
             <div class="btn ghost">Copiar datos para soporte</div>
             <div class="btn pri">Verificar conexión</div>
           </div>
+          <div class="actrow" style="margin-top:12px">
+            <div class="btn ghost" style="width:100%;justify-content:center;border-color:#C0392B;color:#C0392B">Desvincular este dispositivo</div>
+          </div>
         </div>
       </div><div class="sbar"></div></div>
 
@@ -620,6 +623,11 @@
     <div class="anno">
       <div class="ah">Estados de las acciones</div>
       <p><b>Verificar conexión:</b> «Verificando…» → «Verificado · hace unos segundos» (verde) o «No se pudo verificar · Reintentar». <b>Copiar datos para soporte:</b> «Copiado ✓» durante 2 s; copia solo lo visible (id, modelo, versión) — nunca claves ni huellas completas.</p>
+    </div>
+    <div class="anno">
+      <div class="ah">Desvincular este dispositivo</div>
+      <p>Botón fijo al final de la pantalla, en rojo, separado de las acciones seguras. Al tocarlo abre un <b>diálogo de confirmación</b>: «¿Desvincular este dispositivo? Dejarás de tener acceso al agente desde este teléfono.» → <b>Desvincular</b> (rojo) / <b>Cancelar</b>. Estado final honesto: «Dispositivo desvinculado» y la app vuelve al inicio de pareo. La acción real borra las credenciales del teléfono y el agente olvida el dispositivo — nada de «desvincular» de mentira.</p>
+      <p><b>Para WhatsApp:</b> el «Desconectar» del canal vive en <b>Canales</b> (endpoint real <code>disconnect</code> del puente), no aquí — cada desvinculación está donde está su conexión.</p>
     </div>
   </div>
 
