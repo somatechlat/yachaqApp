@@ -8,6 +8,7 @@ import {
   kokoroStatus,
   synthesizeSpeech,
   transcribeAudio,
+  whisperLanguageHint,
   whisperStatus,
   type KokoroStatus,
   type WhisperStatus,
@@ -98,9 +99,13 @@ export function VoiceScreen() {
       setTranscribing(true);
       setTranscript(null);
       try {
-        // The recorder wrote a real WAV; the plugin takes its base64.
+        // The recorder wrote a real WAV; the plugin takes its base64. The app's
+        // locale hints the spoken language (better than auto on short clips).
         const audioBase64 = await readFileBase64(clip.uri);
-        const result = await transcribeAudio(audioBase64, { ctxid: contextId ?? undefined });
+        const result = await transcribeAudio(audioBase64, {
+          ctxid: contextId ?? undefined,
+          language: whisperLanguageHint(useLocaleStore.getState().locale),
+        });
         if (!result.ok) {
           setFailure(result.failure);
           setLocalError(null);

@@ -81,6 +81,20 @@ export interface TranscribeOptions {
 }
 
 /**
+ * Decode-language hint derived from the app's UI locale (`es` → `es`).
+ *
+ * Whisper's auto-detection on short clips is unreliable (a real Spanish clip
+ * can be misdetected as `en`, which garbles the decode), so when the app knows
+ * the user's language we pass it explicitly. The agent validates the hint
+ * against Whisper's real language table and falls back to auto-detection for
+ * anything it does not support — so an unusual locale is safe, never broken.
+ */
+export function whisperLanguageHint(locale: string): string {
+  const base = locale.split('-')[0]?.trim().toLowerCase() ?? '';
+  return base === '' ? 'auto' : base;
+}
+
+/**
  * Transcribe real recorded audio with the agent's Whisper plugin.
  *
  * `audioBase64` is the base64 of the WAV bytes (the plugin decodes it with

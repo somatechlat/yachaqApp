@@ -3,11 +3,12 @@ import { Platform } from 'react-native';
 
 import { NotPairedError, signRequest } from '@/auth/pop';
 import { loadSession, peekSession } from '@/auth/token-store';
+import { useLocaleStore } from '@/i18n';
 
 import { refreshSession, type ApiResult } from './client';
 import { apiFailure, type ApiFailure } from './errors';
 import { downloadWorkDirFile } from './files';
-import { transcribeAudio, whisperStatus, type TranscribeResult } from './voice';
+import { transcribeAudio, whisperLanguageHint, whisperStatus, type TranscribeResult } from './voice';
 
 /**
  * Real chat-attachment media — bytes, cache and transcription for the message
@@ -306,7 +307,10 @@ export async function transcribeWavUri(
   await ensureModelReady(options.onPhase);
   options.onPhase?.('transcribing');
 
-  const attempt = () => transcribeAudio(audioBase64, { ctxid, language: 'auto' });
+  // The app's locale is the best available hint for the spoken language —
+  // forcing it beats auto-detect on short voice notes (see whisperLanguageHint).
+  const language = whisperLanguageHint(useLocaleStore.getState().locale);
+  const attempt = () => transcribeAudio(audioBase64, { ctxid, language });
   const first = await attempt();
   if (first.ok) return first;
 

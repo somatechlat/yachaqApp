@@ -136,7 +136,10 @@ never placeholder. Field names come from handler source, never invented.
 | **Brand "Yachaq" only** — `Amauta`/`amauta` purged from code, assets, design, docs (component → `YachaqMark`) | ✅ | 0 hits tree-wide |
 | **Settings UX mocks** (Instrucciones organizadas · Proveedores y claves · Dispositivos + "Desvincular") | ✅ | built into real screens: `PromptSection`/`PromptSectionCard` (section cards parsed from the real prompt, byte-identical reassembly), `ModelsScreen`/`models-parts` (search + filters + real key status), `DeviceScreen`/`device-parts` (human security cards, tech accordion, real "Desvincular" teardown) — all honest deviations documented in build reports |
 | **Locale switcher** (Ajustes → Interfaz → Idioma: Español/English) | ✅ | `InterfaceScreen` + `useLocaleStore.setLocale`, persisted |
-| Redeploy `manari-agent-zero` (whisper language + preload + `transcribe_audio` tool, memory-create fix) | 🔑 | **you: deploy method needed** |
+| **manari redeploy** — `_whisper_stt` (language `auto` fix, preload, `transcribe_audio` tool) + `_memory` (create fix) | ✅ | deployed via the agent's own code-exec channel (`api_message` → install into `/a0/plugins/`, hashes byte-verified vs source); in-place restart via signed RFC `restart_process` (no Docker restart dependency) |
+| **Whisper config fix** — saved `language: "en,es,fr"` (invalid) no longer reaches Whisper | ✅ | `_resolve_language` validates against Whisper's real language table; multi-hints/unknown codes → honest auto-detect. Deployed + verified live (`resolve('en,es,fr') → None`) |
+| **Whisper model sized for the container** — `large` OOMs the 4 GiB cgroup | ✅ | `model_size: small` (~466 MB, ~2 GB peak) — verified live: Spanish clip transcribed in 5–7 s. `medium`/`large` need ≥ 8 GB container |
+| **Spoken-language hint** — app locale drives the decode language | ✅ | `whisperLanguageHint(locale)` in `api/voice.ts`; wired in `chat-media.ts` + `VoiceScreen.tsx` (forced `es` measurably beats auto-detect on short clips) |
 | ~~Rotate exposed keys~~ | ➖ | **not needed** — user confirms they expire soon (2026-12-17) |
 
 ---
@@ -144,7 +147,7 @@ never placeholder. Field names come from handler source, never invented.
 ## Remaining work, in order
 
 1. ⏳ **Device E2E** (voice note transcript + answer, picture preview, projects → Files rooted, banner rotation, the 3 rebuilt settings screens + language switcher), then any fixes.
-2. 🔑 **manari redeploy** + generic connector packaging (`_yachaq_connector` plugin + QR panel) — audit of stock-endpoint parity pending.
+2. 🔑 **Generic connector packaging** (`_yachaq_connector` plugin + QR panel) — audit of stock-endpoint parity pending.
 3. ❌ **Notification settings** surface (per-type prefs) — or consciously descope.
 4. ❌ **Knowledge Base** decision: quick cleanup vs full "aprendizaje" redesign (user to pick).
 5. ❌ **Document editor** Phase 1+2 (docx preview + edit-by-conversation) — user to confirm.
