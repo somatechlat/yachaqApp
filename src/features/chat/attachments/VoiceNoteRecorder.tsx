@@ -15,8 +15,9 @@ import { LEVEL_HISTORY_SIZE, useVoiceRecorder } from './useVoiceRecorder';
  *
  * Records a real WAV through `useVoiceRecorder`, shows the **real** mic level
  * (RMS of captured PCM) and the **real** captured duration, and hands the
- * finished recording back as a pending attachment. No simulated waveform: the
- * meter bars are driven by measured audio buffers only.
+ * finished recording straight back — the caller sends it immediately (one
+ * journey: stop = the note sends itself). No simulated waveform: the meter
+ * bars are driven by measured audio buffers only.
  */
 /**
  * Real level meter — bar heights are the measured PCM RMS of the captured mic
@@ -133,7 +134,7 @@ export function VoiceNoteRecorder({ onRecorded, trailing, style }: VoiceNoteReco
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.rem * 0.55 }}>
         <Button
-          label={recording ? t('voice.stop') : t('voice.record')}
+          label={recording ? t('chat.composer.stop_and_send') : t('voice.record')}
           variant={recording ? 'ghost' : 'primary'}
           busy={busy || recorder.status === 'stopping'}
           onPress={() => void (recording ? handleStop() : handleRecord())}
@@ -141,6 +142,12 @@ export function VoiceNoteRecorder({ onRecorded, trailing, style }: VoiceNoteReco
         />
         {trailing}
       </View>
+
+      {recording ? (
+        <YachaqText role="code" muted size={theme.rem * 0.66}>
+          {t('chat.composer.note_mode')}
+        </YachaqText>
+      ) : null}
     </Card>
   );
 }

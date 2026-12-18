@@ -48,7 +48,7 @@ import {
   MessageMedia,
   type MessageAttachment,
 } from './media';
-import { useVoiceDictation, VoiceDictationBar } from './VoiceDictation';
+import { useVoiceDictation, VoiceDictationBar, VoiceRecordBar } from './VoiceDictation';
 
 /**
  * Chat tab — the live conversation with the connected agent. Every message is a
@@ -691,15 +691,16 @@ export function ChatScreen() {
   // `?voice=1` (Home banner "Usar voz" → "Grabar ahora"): start recording
   // once, and on stop the recording is sent directly to the chat as a real
   // voice note (transcribed in-flight so the agent answers its content) —
-  // exactly the approved banner flow. Mic denial surfaces through the
-  // dictation bar's existing honest error + "Abrir ajustes".
+  // exactly the approved banner flow, and the composer mic's own journey.
+  // Mic denial surfaces through the record bar's existing honest error +
+  // "Abrir ajustes".
   const { voice } = useLocalSearchParams<{ voice?: string }>();
   const voiceAutostarted = useRef(false);
   useEffect(() => {
     if (voice !== '1' || voiceAutostarted.current || sessionStatus !== 'paired') return;
     voiceAutostarted.current = true;
     router.setParams({ voice: undefined });
-    void dictation.toggle({ sendAsVoiceNote: true });
+    void dictation.toggle();
   }, [voice, sessionStatus, dictation]);
 
   const title = useMemo(() => {
@@ -939,73 +940,78 @@ export function ChatScreen() {
           }}
         >
           <VoiceDictationBar dictation={dictation} />
-          <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: rem * 0.55 }}>
-            <IconBtn name="add" onPress={() => setAttachOpen(true)} accessibilityLabel={t('attach.add')} />
-            <View
-              style={{
-                flex: 1,
-                flexDirection: 'row',
-                alignItems: 'center',
-                backgroundColor: theme.colors.input,
-                borderWidth: 1,
-                borderColor: theme.colors.border,
-                borderRadius: 20,
-                paddingHorizontal: rem * 1.03,
-                minHeight: 42,
-              }}
-            >
-              <TextInput
-                value={draft}
-                onChangeText={setDraft}
-                placeholder={t('chat.composer.placeholder')}
-                placeholderTextColor={theme.colors.muted}
-                multiline
-                style={{ flex: 1, color: theme.colors.text, fontSize: rem * 0.88, paddingVertical: rem * 0.55, maxHeight: 120 }}
-              />
+          {/* One journey (WhatsApp benchmark): while recording, the composer
+              becomes the record bar — stop sends the note itself. */}
+          {dictation.status === 'recording' ? (
+            <VoiceRecordBar dictation={dictation} />
+          ) : (
+            <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: rem * 0.55 }}>
+              <IconBtn name="add" onPress={() => setAttachOpen(true)} accessibilityLabel={t('attach.add')} />
+              <View
+                style={{
+                  flex: 1,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  backgroundColor: theme.colors.input,
+                  borderWidth: 1,
+                  borderColor: theme.colors.border,
+                  borderRadius: 20,
+                  paddingHorizontal: rem * 1.03,
+                  minHeight: 42,
+                }}
+              >
+                <TextInput
+                  value={draft}
+                  onChangeText={setDraft}
+                  placeholder={t('chat.composer.placeholder')}
+                  placeholderTextColor={theme.colors.muted}
+                  multiline
+                  style={{ flex: 1, color: theme.colors.text, fontSize: rem * 0.88, paddingVertical: rem * 0.55, maxHeight: 120 }}
+                />
+              </View>
+              {/* One journey: tap = voice note (sends itself on stop);
+                  long-press = text dictation to the draft. */}
+              <Pressable
+                onPress={() => void dictation.toggle()}
+                onLongPress={() => void dictation.toggle({ mode: 'dictation' })}
+                disabled={dictation.status === 'transcribing'}
+                accessibilityRole="button"
+                accessibilityLabel={t('chat.composer.record_note')}
+                accessibilityHint={t('chat.composer.dictate_hint')}
+                style={{
+                  width: 38,
+                  height: 38,
+                  borderRadius: 19,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: theme.colors.card,
+                  borderWidth: 1,
+                  borderColor: theme.colors.border,
+                  opacity: dictation.status === 'transcribing' ? 0.6 : 1,
+                }}
+              >
+                <Icon name="speech" size={18} color={theme.colors.text} />
+              </Pressable>
+              <Pressable
+                onPress={onSend}
+                disabled={!canSend}
+                accessibilityRole="button"
+                accessibilityLabel={t('chat.sending')}
+                style={{
+                  width: 38,
+                  height: 38,
+                  borderRadius: 19,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: !canSend ? theme.colors.input : theme.colors.brand,
+                  borderWidth: 1,
+                  borderColor: theme.colors.border,
+                }}
+              >
+                <Icon name="send" size={18} color={!canSend ? theme.colors.muted : theme.colors.onBrand} />
+              </Pressable>
             </View>
-            {/* Real voice dictation: tap → record → tap → Whisper → draft. */}
-            <Pressable
-              onPress={() => void dictation.toggle()}
-              disabled={dictation.status === 'transcribing'}
-              accessibilityRole="button"
-              accessibilityLabel={t('chat.composer.dictate')}
-              style={{
-                width: 38,
-                height: 38,
-                borderRadius: 19,
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: dictation.status === 'recording' ? theme.colors.brand : theme.colors.card,
-                borderWidth: 1,
-                borderColor: theme.colors.border,
-                opacity: dictation.status === 'transcribing' ? 0.6 : 1,
-              }}
-            >
-              <Icon
-                name="speech"
-                size={18}
-                color={dictation.status === 'recording' ? theme.colors.onBrand : theme.colors.text}
-              />
-            </Pressable>
-            <Pressable
-              onPress={onSend}
-              disabled={!canSend}
-              accessibilityRole="button"
-              accessibilityLabel={t('chat.sending')}
-              style={{
-                width: 38,
-                height: 38,
-                borderRadius: 19,
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: !canSend ? theme.colors.input : theme.colors.brand,
-                borderWidth: 1,
-                borderColor: theme.colors.border,
-              }}
-            >
-              <Icon name="send" size={18} color={!canSend ? theme.colors.muted : theme.colors.onBrand} />
-            </Pressable>
-          </View>
+          )}
         </View>
       </KeyboardAvoidingView>
 
@@ -1017,6 +1023,12 @@ export function ChatScreen() {
         onClose={() => setAttachOpen(false)}
         onAttach={(attachment) => {
           setAttachError(null);
+          if (attachment.kind === 'voice') {
+            // One journey: a finished voice note sends itself (no chip, no
+            // second "send") — `send` runs the real transcribe-then-send flow.
+            void send('', [attachment]);
+            return;
+          }
           setPending((prev) => [...prev, attachment]);
         }}
         onError={(error) => setAttachError(error.message)}

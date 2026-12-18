@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yachaq · Voz — benchmark de interacción (WhatsApp / Telegram)</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Playfair+Display:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0b0d; --card:#141418; --line:#23232b; --line2:#2e2e38;
+    --ink:#f4f2ee; --muted:#8d8d98;
+    --brand:#ff5a1f; --brand-press:#e04a12; --on-brand:#ffffff;
+    --serif:"Playfair Display",Georgia,serif;
+    --sans:"Geist",Inter,system-ui,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);padding:40px 28px 80px}
+  h1{font-family:var(--serif);font-size:32px;font-weight:500;margin-bottom:8px}
+  .sub{color:var(--muted);font-size:14px;line-height:1.6;max-width:820px;margin-bottom:30px}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--brand);text-transform:uppercase;margin:0 0 12px}
+  .frames{display:flex;gap:24px;flex-wrap:wrap;margin-bottom:28px}
+  .frame{width:330px}
+  .frame h3{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+  .frame h3 b{color:var(--brand)}
+  .phone{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:18px 14px 14px;display:flex;flex-direction:column;gap:10px;min-height:420px}
+  .bubble{border-radius:16px;padding:11px 13px;font-size:13.5px;line-height:1.5;max-width:88%}
+  .bubble.ai{background:#1b1b21;align-self:flex-start;border-bottom-left-radius:6px}
+  .bubble.me{background:var(--brand);color:var(--on-brand);align-self:flex-end;border-bottom-right-radius:6px}
+  .vnote{min-width:210px}
+  .vrow{display:flex;align-items:center;gap:10px}
+  .vplay{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.92);color:var(--brand);display:flex;align-items:center;justify-content:center;font-size:15px;flex:0 0 auto}
+  .wave{flex:1;display:flex;align-items:center;gap:2px;height:24px}
+  .wave i{flex:1;background:rgba(255,255,255,.5);border-radius:2px}
+  .vdur{font-family:var(--mono);font-size:11px;opacity:.92;margin-top:4px}
+  .vlabel{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;opacity:.78;margin-top:8px}
+  .vtext{font-size:12.5px;line-height:1.45;margin-top:3px}
+  .composer{margin-top:auto;display:flex;align-items:center;gap:9px;background:#101014;border:1px solid var(--line);border-radius:26px;padding:8px 11px}
+  .cbtn{width:42px;height:42px;border-radius:50%;background:#22222a;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--ink);flex:0 0 auto}
+  .cbtn.mic{background:var(--brand);color:#fff}
+  .cbtn.send{background:var(--brand);color:#fff}
+  .cfield{flex:1;color:var(--muted);font-size:13.5px}
+  .recbar{margin-top:auto;display:flex;align-items:center;gap:11px;background:#2a1206;border:1px solid var(--brand);border-radius:26px;padding:9px 12px}
+  .rectimer{font-family:var(--mono);font-size:14px;color:var(--brand);flex:0 0 auto}
+  .recwave i{background:var(--brand);opacity:.85}
+  .cancel-chip{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;display:flex;align-items:center;gap:6px}
+  .cancel-chip .dot{width:8px;height:8px;border-radius:50%;background:#c33;flex:0 0 auto}
+  .badge{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:4px 10px;border-radius:20px;margin-bottom:6px}
+  .badge.ok{background:rgba(62,207,142,.14);color:#3ecf8e}
+  .badge.bad{background:rgba(255,90,31,.14);color:var(--brand)}
+  .steps{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+  .step{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .step b{color:var(--ink)}
+  .arr{color:var(--brand)}
+  table.compare{width:100%;border-collapse:collapse;font-size:13px;max-width:980px}
+  .compare th,.compare td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+  .compare th{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .ok{color:#3ecf8e} .no{color:#ff5a1f}
+  .rule{border-top:1px solid var(--line);margin:32px 0 24px}
+  .note{color:var(--muted);font-size:13px;line-height:1.65;max-width:820px;margin-top:16px}
+  .note code{font-family:var(--mono);font-size:11px;background:#1a1a20;border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--ink)}
+</style>
+</head>
+<body>
+  <p class="eyebrow">Auditoría · Benchmark de voz</p>
+  <h1>Nota de voz al nivel de WhatsApp</h1>
+  <p class="sub">
+    Auditoría real de los <b>tres caminos de audio</b> de la app contra el estándar WhatsApp/Telegram.
+    El estándar: <b>un toque graba, un toque envía</b> — la nota nunca pasa por la caja de texto, nunca hay
+    un segundo “enviar”. Nuestro flujo probado <code>?voice=1</code> (banner) ya hace exactamente eso;
+    los otros dos caminos no. El plan: <b>un solo camino</b>.
+  </p>
+
+  <!-- ============ ESTADO ACTUAL (auditoría) ============ -->
+  <p class="eyebrow">Estado actual · los 3 caminos hoy</p>
+  <div class="frames">
+
+    <div class="frame">
+      <div class="badge bad">Camino A · mic del compositor</div>
+      <h3>Dictado — <b>no es nota de voz</b></h3>
+      <div class="phone">
+        <div class="bubble ai">¡Hola! 👋, soy Yachaq.ai, tu asistente de IA.</div>
+        <div class="composer">
+          <div class="cbtn">＋</div>
+          <div class="cfield" style="color:var(--ink)">¿Qué tiempo hace mañana…</div>
+          <div class="cbtn send">➤</div>
+        </div>
+        <div class="steps">
+          <span class="step"><b>3 pasos:</b> grabar → detener → <b>enviar otra vez</b></span>
+        </div>
+        <div class="steps"><span class="step">el audio nunca se envía — solo texto</span></div>
+      </div>
+    </div>
+
+    <div class="frame">
+      <div class="badge bad">Camino B · + → Nota de voz</div>
+      <h3>Nota <b>atrapada en la caja</b></h3>
+      <div class="phone">
+        <div class="bubble ai">¡Hola! 👋, soy Yachaq.ai, tu asistente de IA.</div>
+        <div class="composer">
+          <div class="cbtn">＋</div>
+          <div class="cfield" style="color:var(--ink)">📎 Nota de voz 0:09</div>
+          <div class="cbtn send">➤</div>
+        </div>
+        <div class="steps">
+          <span class="step"><b>3+ pasos:</b> + → grabar → detener → <b>enviar otra vez</b></span>
+        </div>
+        <div class="steps"><span class="step">el “enviar” extra es el estándar roto</span></div>
+      </div>
+    </div>
+
+    <div class="frame">
+      <div class="badge ok">Camino C · banner → Grabar ahora</div>
+      <h3><b>El correcto</b> — el estándar</h3>
+      <div class="phone">
+        <div class="bubble ai">¡Hola! 👋, soy Yachaq.ai, tu asistente de IA.</div>
+        <div class="recbar">
+          <div class="cbtn mic">■</div>
+          <div class="rectimer">0:07</div>
+          <div class="wave recwave"><i style="height:22%"></i><i style="height:58%"></i><i style="height:88%"></i><i style="height:44%"></i><i style="height:96%"></i><i style="height:36%"></i><i style="height:72%"></i><i style="height:52%"></i></div>
+          <div class="cancel-chip"><span class="dot"></span>Desliza para cancelar</div>
+        </div>
+        <div class="steps">
+          <span class="step"><b>2 pasos:</b> grabar → detener = <b>se envía sola</b></span>
+        </div>
+        <div class="steps"><span class="step">transcripción en vuelo · el agente responde</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ============ NUEVO: UN SOLO CAMINO ============ -->
+  <div class="rule"></div>
+  <p class="eyebrow">Propuesta · un solo camino (el mic del compositor adopta el Camino C)</p>
+
+  <div class="frames">
+
+    <div class="frame">
+      <h3>1 · <b>Reposo</b> — el mic es el botón de nota</h3>
+      <div class="phone">
+        <div class="bubble ai">¡Hola! 👋, soy Yachaq.ai, tu asistente de IA. ¿En qué puedo ayudarte hoy?</div>
+        <div class="composer">
+          <div class="cbtn">＋</div>
+          <div class="cfield">Mensaje para tu agente…</div>
+          <div class="cbtn mic">🎤</div>
+        </div>
+        <div class="steps">
+          <span class="step"><b>1 toque</b> = grabar · <b>pulsación larga</b> = dictado de texto</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="frame">
+      <h3>2 · <b>Grabando</b> — barra de grabación, sin caja de texto</h3>
+      <div class="phone">
+        <div class="bubble ai">¡Hola! 👋, soy Yachaq.ai, tu asistente de IA.</div>
+        <div class="recbar">
+          <div class="cbtn mic">■</div>
+          <div class="rectimer">0:07</div>
+          <div class="wave recwave">
+            <i style="height:22%"></i><i style="height:58%"></i><i style="height:88%"></i><i style="height:44%"></i><i style="height:96%"></i><i style="height:36%"></i><i style="height:72%"></i><i style="height:52%"></i><i style="height:84%"></i><i style="height:30%"></i><i style="height:66%"></i><i style="height:46%"></i>
+          </div>
+          <div class="cancel-chip"><span class="dot"></span>Desliza para cancelar</div>
+        </div>
+        <div class="steps">
+          <span class="step"><b>■ detener</b> = envío inmediato</span>
+          <span class="arr">→</span>
+          <span class="step">cancelar = descarta sin enviar</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="frame">
+      <h3>3 · <b>Enviado</b> — burbuja con audio + transcripción real</h3>
+      <div class="phone">
+        <div class="bubble me vnote">
+          <div class="vrow">
+            <div class="vplay">▶</div>
+            <div style="flex:1">
+              <div class="wave"><i style="height:30%"></i><i style="height:62%"></i><i style="height:92%"></i><i style="height:48%"></i><i style="height:78%"></i><i style="height:38%"></i><i style="height:66%"></i><i style="height:52%"></i><i style="height:86%"></i><i style="height:34%"></i></div>
+              <div class="vdur">0:07</div>
+            </div>
+          </div>
+          <div class="vlabel">Transcripción</div>
+          <div class="vtext">¿Qué tiempo hace mañana en Quito?</div>
+        </div>
+        <div class="bubble ai">Mañana en Quito habrá cielo parcialmente nublado, con máximas de 21 °C…</div>
+        <div class="composer">
+          <div class="cbtn">＋</div>
+          <div class="cfield">Mensaje para tu agente…</div>
+          <div class="cbtn mic">🎤</div>
+        </div>
+        <div class="steps">
+          <span class="step">transcripción real llega como <b>caption</b>, no como texto a reenviar</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ============ COMPARACIÓN ============ -->
+  <div class="rule"></div>
+  <p class="eyebrow">Comparación · estándar vs actual vs propuesto</p>
+  <table class="compare">
+    <tr>
+      <th>Gesto</th>
+      <th>WhatsApp / Telegram</th>
+      <th>Yachaq hoy (mic compositor)</th>
+      <th>Yachaq propuesto</th>
+    </tr>
+    <tr>
+      <td>1 toque en el mic</td>
+      <td>empieza a grabar</td>
+      <td class="ok">empieza a grabar</td>
+      <td class="ok">empieza a grabar</td>
+    </tr>
+    <tr>
+      <td>Detener</td>
+      <td><b>la nota se envía sola</b></td>
+      <td class="no">va a la caja de texto → tocar “enviar”</td>
+      <td class="ok"><b>la nota se envía sola</b></td>
+    </tr>
+    <tr>
+      <td>Cancelar</td>
+      <td>deslizar / liberar lejos</td>
+      <td class="no">no existe (se envía tarde o temprano)</td>
+      <td class="ok">“Desliza para cancelar” real</td>
+    </tr>
+    <tr>
+      <td>Resultado</td>
+      <td>burbuja con reproductor + duración + transcripción (caption)</td>
+      <td class="no">texto plano en el chat (el audio se pierde)</td>
+      <td class="ok">burbuja con audio + transcripción real como caption</td>
+    </tr>
+    <tr>
+      <td>Dictado de texto</td>
+      <td>no aplica (Gboard dictation)</td>
+      <td>ocupaba el mic principal</td>
+      <td class="ok">pulsación larga del mic → borrador</td>
+    </tr>
+    <tr>
+      <td>Modos ocultos</td>
+      <td>uno</td>
+      <td class="no">tres caminos distintos</td>
+      <td class="ok">uno</td>
+    </tr>
+  </table>
+
+  <p class="note">
+    <b>Nota de implementación.</b> El camino C ya existe y está probado en el E2E de hoy
+    (<code>useVoiceDictation.toggle({ sendAsVoiceNote: true })</code> → <code>chat-store.send</code> con la
+    transcripción real en vuelo). El cambio es de interacción, no de motor: el mic del compositor adopta ese
+    camino, la barra de grabación reemplaza el composer mientras se graba (WhatsApp style), y la transcripción
+    se muestra como <b>caption debajo del reproductor</b> en la burbuja de audio — texto real del Whisper, jamás
+    inventado. Si la transcripción falla, la nota de audio <b>se envía igual</b> y la caption muestra el estado
+    honesto (“No se pudo transcribir”), como en WhatsApp cuando no hay conexión.
+  </p>
+</body>
+</html>

@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, PanResponder, Pressable, View } from 'react-native';
 
 import { transcribeWavUri } from '@/api/chat-media';
 import { describeApiFailure, localizeApiFailure } from '@/api/errors';
@@ -13,23 +13,29 @@ import { Icon, YachaqText } from '@/ui';
 import { newAttachmentId, useVoiceRecorder, VoiceLevelMeter } from './attachments';
 
 /**
- * Composer voice dictation — real turn-based speech-to-text.
+ * Composer voice — the one audio journey (WhatsApp/Telegram benchmark).
  *
- * Tap the mic → `useVoiceRecorder` captures a real WAV through `expo-audio`
- * (level + duration shown are measured from the captured PCM) → stop → the
- * agent's real `_whisper_stt` plugin transcribes it (`transcribeAudio`, with
- * the live `ctxid`) → the transcript is placed in the draft input for review
- * before sending. In voice-note mode (`toggle({ sendAsVoiceNote: true })`, the
- * Home "Usar voz" banner) the recording itself is sent directly to the chat as
- * a voice note and transcribed in-flight. Failures are real: permission
- * denial, the web platform gap, and API/plugin errors surface as honest text
- * (`localizeApiFailure` / `describeApiFailure`), never a silent or dead button.
+ * **Tap the mic = voice note**: `useVoiceRecorder` captures a real WAV through
+ * `expo-audio` (level + duration shown are measured from the captured PCM) →
+ * stop → the note **sends itself** (`chat-store.send`, transcribed in-flight by
+ * the agent's real `_whisper_stt` plugin so the agent answers its content).
+ * There is no chip, no second "send", and the audio never touches the text
+ * input. **Long-press the mic = text dictation**: stop transcribes locally and
+ * hands the transcript to the composer's draft for review. Failures are real:
+ * permission denial, the web platform gap, and API/plugin errors surface as
+ * honest text (`localizeApiFailure` / `describeApiFailure`), never a silent or
+ * dead button.
  */
 
 export type VoiceDictationStatus = 'idle' | 'recording' | 'transcribing';
 
+/** What the current recording will do when stopped. */
+export type VoiceDictationMode = 'note' | 'dictation';
+
 export interface VoiceDictation {
   status: VoiceDictationStatus;
+  /** What the current recording will do on stop (`null` when idle). */
+  mode: VoiceDictationMode | null;
   /** Real measured mic level history (from captured PCM buffers). */
   levelHistory: readonly number[];
   /** Real elapsed recording time measured from captured audio. */
@@ -51,12 +57,14 @@ export interface VoiceDictation {
 
 export interface VoiceDictationToggleOptions {
   /**
-   * Voice-note mode: on stop the real WAV recording is sent directly to the
-   * chat as a voice note (`chat-store.send` transcribes it in-flight so the
-   * agent answers its content). When omitted, stop transcribes locally and
-   * hands the transcript to the composer's draft (plain dictation).
+   * What the recording will do on stop (default `'note'`, the one journey):
+   * `'note'` sends the real WAV directly to the chat as a voice note
+   * (`chat-store.send` transcribes it in-flight so the agent answers its
+   * content); `'dictation'` transcribes locally and hands the transcript to
+   * the composer's draft. When already recording, the mode is ignored and the
+   * current recording stops per the mode it started with.
    */
-  sendAsVoiceNote?: boolean;
+  mode?: VoiceDictationMode;
 }
 
 export function useVoiceDictation({
@@ -72,10 +80,10 @@ export function useVoiceDictation({
   const recorder = useVoiceRecorder();
 
   const [transcribing, setTranscribing] = useState(false);
+  const [mode, setMode] = useState<VoiceDictationMode | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [errorDetail, setErrorDetail] = useState<string | null>(null);
   const busyRef = useRef(false);
-  const voiceNoteRef = useRef(false);
 
   const recording = recorder.status === 'recording' || recorder.status === 'starting';
 
@@ -90,12 +98,13 @@ export function useVoiceDictation({
           const clip = await recorder.stop();
           if (clip === null) return; // recorder holds the honest error (if any)
 
-          if (voiceNoteRef.current) {
-            // Voice-note mode (Home "Usar voz"): the recording itself goes to
-            // the chat as a real voice note. `chat-store.send` runs the real
-            // transcribe-then-send flow (transcript = the message the agent
-            // reads) and holds the note honestly if no transcript is produced.
-            voiceNoteRef.current = false;
+          if (mode === 'note') {
+            // The one journey (WhatsApp standard): the recording itself goes
+            // to the chat as a real voice note and sends — no chip, no second
+            // "send". `chat-store.send` runs the real transcribe-then-send
+            // flow (transcript = the message the agent reads) and holds the
+            // note honestly if no transcript is produced.
+            setMode(null);
             await useChatStore.getState().send('', [
               {
                 id: newAttachmentId(),
@@ -110,6 +119,7 @@ export function useVoiceDictation({
             return;
           }
 
+          setMode(null);
           setTranscribing(true);
           try {
             // The recorder wrote a real WAV → the agent's real Whisper plugin
@@ -137,13 +147,15 @@ export function useVoiceDictation({
           return;
         }
 
-        voiceNoteRef.current = options?.sendAsVoiceNote === true;
-        await recorder.start(); // `false` leaves a real recorder.error to show
+        const nextMode: VoiceDictationMode = options?.mode ?? 'note';
+        setMode(nextMode);
+        const started = await recorder.start(); // `false` leaves a real recorder.error to show
+        if (!started) setMode(null);
       } finally {
         busyRef.current = false;
       }
     },
-    [ctxid, locale, onTranscript, recorder, recording],
+    [ctxid, locale, mode, onTranscript, recorder, recording],
   );
 
   const cancel = useCallback(async () => {
@@ -151,6 +163,7 @@ export function useVoiceDictation({
     busyRef.current = true;
     try {
       await recorder.cancel();
+      setMode(null);
       setError(null);
       setErrorDetail(null);
     } finally {
@@ -166,6 +179,7 @@ export function useVoiceDictation({
   return useMemo(
     () => ({
       status: transcribing ? 'transcribing' : recording ? 'recording' : 'idle',
+      mode: recording ? mode : null,
       levelHistory: recorder.levelHistory,
       durationMs: recorder.durationMs,
       error: error ?? recorder.error,
@@ -181,6 +195,7 @@ export function useVoiceDictation({
       clearError,
       error,
       errorDetail,
+      mode,
       recorder.durationMs,
       recorder.error,
       recorder.errorDetail,
@@ -195,18 +210,16 @@ export function useVoiceDictation({
 }
 
 /**
- * Recording strip above the composer: real level meter + real timer while
- * recording, a real busy state while Whisper transcribes, and honest error
- * text when anything fails.
+ * Strip above the composer: a real busy state while Whisper transcribes
+ * (dictation drafts) and honest error text when anything fails. While
+ * recording, the composer row itself becomes `VoiceRecordBar` instead.
  */
 export function VoiceDictationBar({ dictation }: { dictation: VoiceDictation }) {
   const theme = useTheme();
   const t = useT();
-  const recording = dictation.status === 'recording';
   const transcribing = dictation.status === 'transcribing';
-  const busy = recording || transcribing;
 
-  if (!busy && dictation.error === null) return null;
+  if (!transcribing && dictation.error === null) return null;
 
   return (
     <View
@@ -214,51 +227,21 @@ export function VoiceDictationBar({ dictation }: { dictation: VoiceDictation }) 
         alignSelf: 'stretch',
         marginBottom: theme.rem * 0.6,
         borderWidth: theme.space.hairline,
-        borderColor: recording ? theme.colors.brandLine : theme.colors.border,
+        borderColor: theme.colors.border,
         borderRadius: theme.radius.card,
         backgroundColor: theme.colors.card,
         padding: theme.rem * 0.8,
         gap: theme.rem * 0.55,
       }}
     >
-      {busy ? (
+      {transcribing ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.rem * 0.55 }}>
-          {transcribing ? (
-            <ActivityIndicator size="small" color={theme.colors.brand} />
-          ) : (
-            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: theme.colors.brand }} />
-          )}
+          <ActivityIndicator size="small" color={theme.colors.brand} />
           <YachaqText role="body" weight={600} style={{ flex: 1 }}>
-            {transcribing ? t('voice.transcribing') : t('voice.recording')}
+            {t('voice.transcribing')}
           </YachaqText>
-          {recording ? (
-            <>
-              <YachaqText role="code" muted>
-                {formatDurationMs(dictation.durationMs)}
-              </YachaqText>
-              <Pressable
-                onPress={() => void dictation.cancel()}
-                accessibilityRole="button"
-                accessibilityLabel={t('common.cancel')}
-                hitSlop={8}
-                style={{
-                  width: 26,
-                  height: 26,
-                  borderRadius: 13,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  borderWidth: theme.space.hairline,
-                  borderColor: theme.colors.border,
-                }}
-              >
-                <Icon name="close" size={15} color={theme.colors.muted} />
-              </Pressable>
-            </>
-          ) : null}
         </View>
       ) : null}
-
-      {recording ? <VoiceLevelMeter history={dictation.levelHistory} /> : null}
 
       {dictation.error !== null ? (
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: theme.rem * 0.5 }}>
@@ -291,6 +274,108 @@ export function VoiceDictationBar({ dictation }: { dictation: VoiceDictation }) 
           </Pressable>
         </View>
       ) : null}
+    </View>
+  );
+}
+
+/** Slide-left distance that cancels the recording (WhatsApp standard). */
+const SLIDE_CANCEL_DISTANCE = -110;
+
+/**
+ * The composer row while recording — the WhatsApp/Telegram journey:
+ * real timer + real waveform (measured from the captured PCM), one tap on ■
+ * stops **and sends** per the mode the recording started with (voice note →
+ * the note sends itself; dictation → transcript to the draft). Sliding the
+ * bar left cancels and discards; the cancel chip is the explicit tap
+ * fallback for the same honest action.
+ */
+export function VoiceRecordBar({ dictation }: { dictation: VoiceDictation }) {
+  const theme = useTheme();
+  const t = useT();
+  const [slideDx, setSlideDx] = useState(0);
+  const cancel = dictation.cancel;
+
+  const pan = useMemo(
+    () =>
+      PanResponder.create({
+        // Steal the gesture on a horizontal drag (children are tappable).
+        onMoveShouldSetPanResponderCapture: (_event, gesture) =>
+          Math.abs(gesture.dx) > 8 && Math.abs(gesture.dx) > Math.abs(gesture.dy),
+        onPanResponderMove: (_event, gesture) => setSlideDx(Math.min(0, gesture.dx)),
+        onPanResponderRelease: (_event, gesture) => {
+          if (gesture.dx <= SLIDE_CANCEL_DISTANCE) void cancel();
+          setSlideDx(0);
+        },
+        onPanResponderTerminate: () => setSlideDx(0),
+      }),
+    [cancel],
+  );
+
+  const armed = slideDx <= SLIDE_CANCEL_DISTANCE;
+
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: theme.rem * 0.55,
+        backgroundColor: theme.colors.card,
+        borderWidth: theme.space.hairline,
+        borderColor: theme.colors.brandLine,
+        borderRadius: 20,
+        paddingHorizontal: theme.rem * 0.55,
+        paddingVertical: theme.rem * 0.45,
+        minHeight: 42,
+      }}
+      {...pan.panHandlers}
+    >
+      {/* Stop = send (per the mode). One gesture, no second action. */}
+      <Pressable
+        onPress={() => void dictation.toggle()}
+        accessibilityRole="button"
+        accessibilityLabel={
+          dictation.mode === 'dictation' ? t('voice.stop') : t('chat.composer.stop_and_send')
+        }
+        hitSlop={8}
+        style={{
+          width: 38,
+          height: 38,
+          borderRadius: 19,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: theme.colors.brand,
+          transform: [{ translateX: slideDx }],
+        }}
+      >
+        <View style={{ width: 13, height: 13, borderRadius: 3, backgroundColor: theme.colors.onBrand }} />
+      </Pressable>
+
+      <View style={{ transform: [{ translateX: slideDx }] }}>
+        <YachaqText role="code" color={theme.colors.brand}>
+          {formatDurationMs(dictation.durationMs)}
+        </YachaqText>
+        <YachaqText role="code" muted size={theme.rem * 0.58}>
+          {dictation.mode === 'dictation' ? t('chat.composer.dictation_mode') : t('chat.composer.note_mode')}
+        </YachaqText>
+      </View>
+
+      <View style={{ flex: 1, transform: [{ translateX: slideDx }] }}>
+        <VoiceLevelMeter history={dictation.levelHistory} />
+      </View>
+
+      {/* Slide left to cancel — the chip is the explicit tap fallback. */}
+      <Pressable
+        onPress={() => void cancel()}
+        accessibilityRole="button"
+        accessibilityLabel={t('common.cancel')}
+        hitSlop={8}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: theme.rem * 0.25 }}
+      >
+        <Icon name="back" size={13} color={armed ? theme.colors.brand : theme.colors.muted} />
+        <YachaqText role="code" size={theme.rem * 0.56} color={armed ? theme.colors.brand : theme.colors.muted}>
+          {t('chat.composer.slide_cancel')}
+        </YachaqText>
+      </Pressable>
     </View>
   );
 }
