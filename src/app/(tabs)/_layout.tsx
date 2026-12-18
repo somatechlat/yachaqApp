@@ -20,6 +20,11 @@ export default function TabsLayout() {
   if (status === 'unknown') {
     return null;
   }
+  // A refused app-lock prompt is not "not paired" — send it to the unlock
+  // screen, never to the pairing flow (design doc §4: no misleading states).
+  if (status === 'locked') {
+    return <Redirect href="/lock" />;
+  }
   if (status !== 'paired') {
     return <Redirect href="/pair/welcome" />;
   }

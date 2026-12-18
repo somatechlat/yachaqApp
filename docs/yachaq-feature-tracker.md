@@ -144,6 +144,10 @@ never placeholder. Field names come from handler source, never invented.
 | **Unit test suite — app** (jest-expo, 29 tests) | ✅ | `api/voice.test.ts` (wire-contract parsers + language hint), `api/errors.test.ts` (§8 "no raw tech in UI" invariant + envelope extraction), `i18n/messages.test.ts` (ES/EN key parity, every referenced key resolves, brand sweep) — `npm test` |
 | **Unit tests — `_whisper_stt`** (pytest, 9 tests) | ✅ | `plugins/_whisper_stt/tests/test_language_and_config.py` (language resolution incl. the `en,es,fr` regression + config normalization) — in agent-zero's `testpaths` |
 | ~~Rotate exposed keys~~ | ➖ | **not needed** — user confirms they expire soon (2026-12-17) |
+| **App lock is opt-in** — default OFF on both platforms; prompts only if the user turns it on | ✅ | `security-prefs.ts` (`stored === 'on'` gate), i18n hints ("Solo si lo activas…"); verified on iOS: cold launch reaches pairing with no prompt |
+| **iOS build green** (Xcode 26 / Swift 6 concurrency) | ✅ | `patches/expo-modules-jsi+58.0.24.patch` (`UncheckedSendable` backport at `withEncodedValue`, upstream fix identical) + `postinstall: patch-package`; SDK bumps via `expo install --fix`; clean `pod-install` |
+| **iOS simulator audit** (unpaired surfaces + route guards) | ✅ | welcome/scan/no-camera states honest; deep-link probes: `/home`+`/chat` guard correctly; **4 findings fixed**: Tema pill was a dead no-op (now wired to the theme engine), `CameraView` children warning (overlay → absolute sibling), `/lock` claimed a protected session on an unpaired device (now routes by real status), `(tabs)` sent `locked` → pairing instead of `/lock` |
+| **iOS paired QA** (QR pairing, voice journey, files, export) | ⏳ | **needs a physical iPhone** — simulator has no camera and no Secure Enclave (hardware fact, not a bug); deploy via `expo run:ios --device` (free Apple ID signing) when the device is available |
 
 ---
 

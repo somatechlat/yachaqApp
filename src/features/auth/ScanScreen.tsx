@@ -129,19 +129,31 @@ export function ScanScreen() {
             facing="back"
             barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
             onBarcodeScanned={accepting ? onBarcodeScanned : undefined}
+          />
+          {/* Overlay sits as a sibling ABOVE the camera, never as its child —
+              expo-camera warns that CameraView children can misbehave. */}
+          <View
+            pointerEvents="none"
+            style={{
+              position: 'absolute',
+              top: 0,
+              right: 0,
+              bottom: 0,
+              left: 0,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
           >
-            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-              <View
-                style={{
-                  width: 220,
-                  height: 220,
-                  borderRadius: theme.radius.card,
-                  borderWidth: 2,
-                  borderColor: 'rgba(255,255,255,0.9)',
-                }}
-              />
-            </View>
-          </CameraView>
+            <View
+              style={{
+                width: 220,
+                height: 220,
+                borderRadius: theme.radius.card,
+                borderWidth: 2,
+                borderColor: 'rgba(255,255,255,0.9)',
+              }}
+            />
+          </View>
         </View>
       )}
 

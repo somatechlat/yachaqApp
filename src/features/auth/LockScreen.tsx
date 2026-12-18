@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 
 import { useT } from '@/i18n';
 import { useSessionStore } from '@/state/session-store';
@@ -12,13 +12,23 @@ import { YachaqMark, Button, Screen, YachaqText } from '@/ui';
  * credential prompt per app open (see `auth/app-lock.ts`). Shown instead of the
  * pairing screen when the session exists but the prompt was refused, so the UI
  * never falsely claims "not paired".
+ *
+ * Route guard (design doc §4): this screen is deep-linkable like every route,
+ * so it must never claim "Tu sesión está protegida" without a real session.
+ * Only `status === 'locked'` (paired, prompt refused) belongs here — unpaired
+ * goes to pairing, an already-unpaired-open session goes Home.
  */
 export function LockScreen() {
   const theme = useTheme();
   const t = useT();
+  const status = useSessionStore((s) => s.status);
   const unlock = useSessionStore((s) => s.unlock);
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  if (status === 'unknown') return null;
+  if (status === 'unpaired') return <Redirect href="/pair/welcome" />;
+  if (status === 'paired') return <Redirect href="/home" />;
 
   return (
     <Screen>

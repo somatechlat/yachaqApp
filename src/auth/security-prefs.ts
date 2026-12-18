@@ -2,9 +2,11 @@ import { deleteSecureItem, getSecureItem, setSecureItem } from './secure-storage
 
 /**
  * Security preferences. The one knob here is the **authentication lock**: when
- * on (the default), reading the stored session asks for the user's biometric /
- * device credential (threat model, §3, "Stolen phone → hardware-backed keystore
- * with user authentication"); when off, the session opens without a prompt.
+ * on (opt-in, from the app's Settings), reading the stored session asks for the
+ * user's biometric / device credential (threat model, §3, "Stolen phone →
+ * hardware-backed keystore with user authentication"); when off (the default),
+ * the session opens without a prompt. The lock is **never forced on**: each
+ * user enables it in Settings → Seguridad, or leaves it off.
  *
  * The flag lives in the same secure storage but is read without a prompt (it is
  * not a secret), and is cached in memory so `token-store` can decide the
@@ -13,7 +15,7 @@ import { deleteSecureItem, getSecureItem, setSecureItem } from './secure-storage
 
 const STORAGE_KEY = 'yachaq.biometric_lock';
 
-/** Safe default while the store has not hydrated: lock on. */
+/** Default while the store has not hydrated: lock off (opt-in). */
 let cached: boolean | undefined;
 
 export async function hydrateSecurityPrefs(): Promise<void> {
@@ -21,11 +23,14 @@ export async function hydrateSecurityPrefs(): Promise<void> {
     return;
   }
   const stored = await getSecureItem(STORAGE_KEY);
-  cached = stored === 'off' ? false : true;
+  // Opt-in: only an explicit 'on' enables the lock. Anything else (unset,
+  // legacy 'off', unreadable) means no gate — the user must choose it in
+  // Settings before the app ever prompts.
+  cached = stored === 'on';
 }
 
 export function isBiometricLockEnabled(): boolean {
-  return cached ?? true;
+  return cached ?? false;
 }
 
 /**

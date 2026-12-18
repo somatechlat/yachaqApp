@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { useLocaleStore, useT } from '@/i18n';
 import type { Locale } from '@/i18n/messages';
+import { useThemePreferenceStore, type ThemePreference } from '@/state/theme-store';
 import {
   useUiPreferencesStore,
   type ChatWidth,
@@ -99,12 +100,27 @@ function BehaviourRow({
   );
 }
 
+/**
+ * Map the agent-sync vocabulary (`ThemeSetting`: 'dark' | 'light' | 'auto') to
+ * the theme engine's (`ThemePreference`: 'system' follows the OS). The pill and
+ * the engine must never drift — the selector drives the real theme.
+ */
+const toThemePreference = (setting: ThemeSetting): ThemePreference =>
+  setting === 'auto' ? 'system' : setting;
+const toThemeSetting = (preference: ThemePreference): ThemeSetting =>
+  preference === 'system' ? 'auto' : preference;
+
 export function InterfaceScreen() {
   const theme = useTheme();
   const t = useT();
   const locale = useLocaleStore((state) => state.locale);
   const setLocale = useLocaleStore((state) => state.setLocale);
   const { preferences, update, setControl, refresh } = useUiPreferencesStore();
+  // The Tema pill is a live control: it reads and writes the theme engine
+  // (which ThemeProvider applies), with `update({ theme })` kept as the
+  // agent-preferences mirror. Before this bridge the pill was a no-op.
+  const themePreference = useThemePreferenceStore((state) => state.preference);
+  const setThemePreference = useThemePreferenceStore((state) => state.setPreference);
 
   const controlRows: { key: keyof ControlVisibility; label: string }[] = [
     { key: 'projectSelector', label: t('settings.interface.v.project') },
@@ -157,8 +173,11 @@ export function InterfaceScreen() {
               { value: 'light', label: t('settings.interface.theme.light') },
               { value: 'auto', label: t('settings.interface.theme.auto') },
             ]}
-            value={preferences.theme}
-            onChange={(value) => void update({ theme: value })}
+            value={toThemeSetting(themePreference)}
+            onChange={(value) => {
+              setThemePreference(toThemePreference(value));
+              void update({ theme: value });
+            }}
             accessibilityLabel={t('settings.interface.theme')}
           />
         </View>

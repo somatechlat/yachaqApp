@@ -165,14 +165,11 @@ export const es = {
   'settings.eyebrow': 'Ajustes',
   'settings.hero': 'Yachaq',
   'settings.appearance': 'Apariencia',
-  'settings.theme.system': 'Sistema',
-  'settings.theme.light': 'Claro',
-  'settings.theme.dark': 'Oscuro',
   'settings.language': 'Idioma',
   'settings.security': 'Seguridad',
   'settings.security.biometric': 'Bloqueo con autenticación',
   'settings.security.biometric.hint':
-    'Pide tu biometría o credencial del dispositivo una vez al abrir la app. No vuelve a preguntar al actualizar.',
+    'Solo si lo activas: pide tu biometría o credencial del dispositivo una vez al abrir la app. No vuelve a preguntar al actualizar.',
   'lock.eyebrow': 'Bloqueado',
   'lock.title': 'Desbloquea Yachaq',
   'lock.body':
@@ -1262,14 +1259,11 @@ export const en: Record<MessageKey, string> = {
   'settings.eyebrow': 'Settings',
   'settings.hero': 'Yachaq',
   'settings.appearance': 'Appearance',
-  'settings.theme.system': 'System',
-  'settings.theme.light': 'Light',
-  'settings.theme.dark': 'Dark',
   'settings.language': 'Language',
   'settings.security': 'Security',
   'settings.security.biometric': 'Authentication lock',
   'settings.security.biometric.hint':
-    'Asks for your biometric or device credential once when you open the app. It never re-asks on refresh.',
+    'Only if you turn it on: asks for your biometric or device credential once when you open the app. It never re-asks on refresh.',
   'lock.eyebrow': 'Locked',
   'lock.title': 'Unlock Yachaq',
   'lock.body':
