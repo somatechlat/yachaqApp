@@ -13,7 +13,8 @@ backup/export.
 
 | File | Lines | Responsibility | Key exports |
 |---|---|---|---|
-| `notifications/NotificationsScreen.tsx` | 658 | Inbox UI (read/clear, kind colors) | `NotificationsScreen` |
+| `notifications/NotificationsScreen.tsx` | 283 | Inbox screen: state, read/clear orchestration | `NotificationsScreen` |
+| `notifications/notifications-parts.tsx` | 385 | View states, real date grouping, rows | `Load`, `BannerLoad`, `groupByDay`, `NotificationRow`, `BannerRow` |
 | `notifications/store.ts` | 50 | Local dismissed-banners inbox state | `useDismissedBannersStore` |
 | `notifications/banner-placement.ts` | 24 | Where a real server banner belongs | `isSystemStatusBanner` |
 | `memory/MemoryScreen.tsx` | 499 | Memory manager (search, edit, delete) | `MemoryScreen` |
@@ -73,7 +74,9 @@ optimization pass.
 
 ## 7. Known gaps
 
-- `NotificationsScreen.tsx` (658) is **over the 650 rule** — split scheduled.
+- ~~`NotificationsScreen.tsx` (658) over the 650 rule~~ — **split done**:
+  `notifications-parts.tsx` (view states, date grouping, rows); the screen is
+  the 283-line state/orchestration body.
 - Knowledge Base quick-vs-full decision pending (tracker backlog).
 - Notification per-type settings surface — or conscious descoping — pending
   (tracker backlog).

@@ -17,7 +17,7 @@ This file updates with every documentation change.
 
 ## 1. Scope
 
-Covers everything under `app/src/` (202 source files, ~35k lines) plus the
+Covers everything under `app/src/` (203 source files, ~35k lines) plus the
 native modules under `app/modules/` and the SDK patch under `app/patches/`.
 Out of scope: `node_modules`, build output, the Agent Zero server side
 (see `docs/agent-zero-feature-inventory.md` at the workspace root).
@@ -208,7 +208,7 @@ Generated from the tree; updated by hand as each file is documented.
 | `src/features/memory/MemoryRow.tsx` | 242 | features-misc.md | ✅ |
 | `src/features/memory/MemoryScreen.tsx` | 499 | features-misc.md | ✅ |
 | `src/features/notifications/banner-placement.ts` | 24 | features-misc.md | ✅ |
-| `src/features/notifications/NotificationsScreen.tsx` | 658 | features-misc.md | ✅ |
+| `src/features/notifications/NotificationsScreen.tsx` | 283 | features-misc.md | ✅ |\n| `src/features/notifications/notifications-parts.tsx` | 385 | features-misc.md | ✅ |
 | `src/features/notifications/store.ts` | 50 | features-misc.md | ✅ |
 | `src/features/projects/GitImportScreen.tsx` | 162 | features-home-projects.md | ✅ |
 | `src/features/projects/NewProjectScreen.tsx` | 566 | features-home-projects.md | ✅ |
