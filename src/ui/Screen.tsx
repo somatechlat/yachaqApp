@@ -45,7 +45,6 @@ export function Screen({
           maxWidth: theme.maxContentWidth,
           alignSelf: 'center',
           flexGrow: 1,
-          paddingBottom: scroll ? 0 : bottomPad,
         },
         contentStyle,
       ]}
@@ -57,12 +56,12 @@ export function Screen({
   return (
     <SafeAreaView
       edges={['top', 'left', 'right']}
-      style={[{ flex: 1, backgroundColor: theme.colors.background }, style]}
+      style={[{ flex: 1, backgroundColor: theme.colors.background, paddingBottom: bottomPad }, style]}
     >
       {scroll ? (
         <ScrollView
           style={{ flex: 1 }}
-          contentContainerStyle={{ flexGrow: 1, paddingBottom: bottomPad }}
+          contentContainerStyle={{ flexGrow: 1 }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
