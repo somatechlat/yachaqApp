@@ -3,7 +3,7 @@ import { currentDeviceInfo } from './device-info';
 
 /**
  * Real welcome-screen banners — `POST /api/banners { banners, context }` →
- * `{ banners }` (agent-zero `api/banners.py`).
+ * `{ banners }` (agent server `api/banners.py`).
  *
  * The agent runs its `banners` extension checks (python/ and usr/extensions)
  * against the request's `context` and appends banner objects to the array the

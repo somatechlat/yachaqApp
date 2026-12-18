@@ -12,7 +12,7 @@ import { apiFailure, failureFromPayload } from './errors';
  * handler sources and a contract change fails loudly (`invalid_response`)
  * instead of rendering invented data.
  *
- * Endpoint map (`agent-zero/api/<name>.py`):
+ * Endpoint map (`agent server api/<name>.py`):
  *  - `POST /api/backup_get_defaults {}` → `{ success, default_patterns:
  *      { include_patterns, exclude_patterns }, metadata }` where `metadata` is
  *    `get_default_backup_metadata()` = `{ backup_name, include_hidden,
@@ -175,7 +175,7 @@ function parseArchiveHeaders(
   if (!isArchive) return null;
 
   const fromDisposition = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition);
-  const name = backupName === '' ? 'agent-zero-backup' : backupName;
+  const name = backupName === '' ? 'yachaq-backup' : backupName;
   const fileName = fromDisposition !== null ? fromDisposition[1] : `${name}.zip`;
   const lengthHeader = headers.get('Content-Length');
   const length = lengthHeader === null ? null : asInt(Number(lengthHeader));
@@ -302,7 +302,7 @@ async function postBackupCreate(
       ok: true,
       value: {
         // api/backup_create.py attaches `download_name=f"{backup_name}.zip"`.
-        fileName: `${backupName === '' ? 'agent-zero-backup' : backupName}.zip`,
+        fileName: `${backupName === '' ? 'yachaq-backup' : backupName}.zip`,
         sizeBytes: null,
       },
     };

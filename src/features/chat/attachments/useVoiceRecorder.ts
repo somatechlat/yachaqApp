@@ -18,7 +18,7 @@ import type { RecordedClip } from './types';
  *
  * Uses `expo-audio`'s native PCM stream: `AudioStream.start()` captures the
  * microphone and `startFileRecordingAsync({ format: 'wav' })` writes a real
- * 16-bit PCM WAV file (the exact shape the Agent Zero `_whisper_stt` plugin
+ * 16-bit PCM WAV file (the exact shape the Yachaq agent's `_whisper_stt` plugin
  * takes). The same stream delivers real PCM buffers, so the level meter and the
  * duration shown in the UI are measured from the actual audio — never faked.
  *

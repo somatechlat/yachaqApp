@@ -2,7 +2,7 @@
 
 > **For Claude:** REQUIRED SUB-SKILL: Use `superpowers:executing-plans` (or `subagent-driven-development` / `dispatching-parallel-agents`) to implement this plan task-by-task.
 
-**Goal:** Make the real Expo app (`app/src`) match the approved HTML design gallery (`app/design/yachaq-all-screens.html`) screen-for-screen, with every screen backed by **live Agent Zero data** — no mock, fake, or placeholder content anywhere.
+**Goal:** Make the real Expo app (`app/src`) match the approved HTML design gallery (`app/design/yachaq-all-screens.html`) screen-for-screen, with every screen backed by **live Yachaq agent data** — no mock, fake, or placeholder content anywhere.
 
 **Architecture:** The design gallery is the *approval surface* (looks), the app code is the *runtime* (real data). Parity means: (1) each app screen reproduces its mock layout 1:1 using the shared Yachaq design system (Playfair/Geist/JetBrains Mono, ink `#0b0b0c` / warm cream `#faf6f2`, Yachaq brand mark); (2) each screen reads/writes real agent endpoints with honest loading/error/empty states. Shared design system + i18n + routes are owned by a single coordinator so feature work can proceed in parallel without collisions.
 

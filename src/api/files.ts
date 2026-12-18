@@ -44,7 +44,7 @@ import {
 } from './files-transport';
 
 /**
- * Real work-dir file API — the paired agent's File Browser (`agent-zero/api/`).
+ * Real work-dir file API — the paired agent's File Browser (`agent server api/`).
  *
  * Nothing here is mocked: every folder and file comes from the agent's own
  * handlers, and the response shapes are validated at runtime so a server
@@ -55,7 +55,7 @@ import {
  * `helpers/file_browser.py`, `helpers/file_browser._get_files_via_ls` and
  * `api/file_info.py` put on the wire.
  *
- * Endpoint map (`agent-zero/api/<name>.py`):
+ * Endpoint map (`agent server api/<name>.py`):
  *  - `GET  /api/get_work_dir_files?path=<p>`    → `{ data: { entries,
  *      current_path, parent_path }, limits }`; `data.error` carries
  *      `FileBrowser.get_files`' own error text (still HTTP 200). Omitting

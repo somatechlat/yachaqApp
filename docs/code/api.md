@@ -5,10 +5,10 @@
 
 ## 1. Scope
 
-Every network call the app makes. All traffic goes to the paired Agent Zero
+Every network call the app makes. All traffic goes to the paired Yachaq agent
 instance over the device's proof-of-possession session. **Nothing here is
 mocked** (R1): each module documents the exact server handler it calls
-(agent-zero `api/*.py` or a plugin's `api/*.py`), and every response shape is
+(the agent server's `api/*.py` or a plugin's `api/*.py`), and every response shape is
 validated at runtime by `parse*` functions so a server contract change fails
 honestly instead of rendering garbage (R2).
 

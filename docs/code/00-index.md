@@ -19,7 +19,7 @@ This file updates with every documentation change.
 
 Covers everything under `app/src/` (203 source files, ~35k lines) plus the
 native modules under `app/modules/` and the SDK patch under `app/patches/`.
-Out of scope: `node_modules`, build output, the Agent Zero server side
+Out of scope: `node_modules`, build output, the Yachaq server side
 (see `docs/agent-zero-feature-inventory.md` at the workspace root).
 
 ## 2. Reading order
@@ -34,7 +34,7 @@ Out of scope: `node_modules`, build output, the Agent Zero server side
 | Doc | Area | Contents |
 |---|---|---|
 | `01-architecture.md` | cross-cutting | Rules (NEVER MOCK, honest errors, brand, i18n), data flow, session/pairing lifecycle, navigation guards |
-| `api.md` | `src/api/` | Wire protocol to Agent Zero: message stream, files, voice, integrations, RFC, errors |
+| `api.md` | `src/api/` | Wire protocol to the Yachaq agent: message stream, files, voice, integrations, RFC, errors |
 | `auth.md` | `src/auth/` + `src/features/auth/` + `src/state/pairing-*.ts` | Pairing, device keys, tokens, app lock, security prefs, pairing screens |
 | `state.md` | `src/state/` | Zustand stores: session, chat, projects, UI preferences, theme, locale |
 | `i18n.md` | `src/i18n/` | Message catalogue ES/EN, key conventions, brand sweep |

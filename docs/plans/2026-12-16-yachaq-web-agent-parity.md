@@ -1,6 +1,6 @@
 # Yachaq — Web Agent → App Parity Plan
 
-**Goal:** bring the self-hosted Agent Zero (web) capability into the Yachaq mobile
+**Goal:** bring the self-hosted Yachaq agent (web) capability into the Yachaq mobile
 app with **feature parity**, presented mobile-first. Parity = the same *real*
 capability, not a pixel-port of desktop power panels.
 

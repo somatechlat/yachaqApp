@@ -1,13 +1,13 @@
 import { apiRequest, type ApiResult } from './client';
 
 /**
- * Real speech APIs — the paired Agent Zero's `_whisper_stt` (STT) and
+ * Real speech APIs — the paired Yachaq agent's `_whisper_stt` (STT) and
  * `_kokoro_tts` (TTS) plugins. Nothing here is mocked: every call is the same
  * handler the web UI uses, over the device's proof-of-possession session, and
  * every response is validated at runtime (`parse*`) so a contract change fails
  * loudly instead of rendering invented text or audio.
  *
- * Endpoint map (agent-zero source of truth):
+ * Endpoint map (agent server source of truth):
  *  - `plugins/_whisper_stt/api/transcribe.py`:
  *      `POST /api/plugins/_whisper_stt/transcribe { audio: <base64 wav>, ctxid? }`
  *      → `{ success: true, text, language }`

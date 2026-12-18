@@ -81,4 +81,18 @@ describe('brand is Yachaq only', () => {
     const offenders = sourceFiles.filter((file) => retired.test(source(file)));
     expect(offenders).toEqual([]);
   });
+
+  it('the banned political wording appears nowhere in src', () => {
+    // Banned: a political term in Ecuador (see brand rules). Use "Asistente" /
+    // "Agente de IA" (ES) or "Assistant" / "AI Agent" (EN). Patterns assembled
+    // from fragments so this test file cannot self-match.
+    const banned = [
+      new RegExp(['compa', 'ñero'].join(''), 'i'),
+      new RegExp(['compa', 'nion'].join(''), 'i'),
+    ];
+    for (const pattern of banned) {
+      const offenders = sourceFiles.filter((file) => pattern.test(source(file)));
+      expect(offenders).toEqual([]);
+    }
+  });
 });

@@ -253,7 +253,7 @@ export function ExportScreen() {
       includePatterns: defaults.includePatterns,
       excludePatterns: [...new Set(excludePatterns)],
       includeHidden: defaults.includeHidden,
-      backupName: defaults.backupName === '' ? 'agent-zero-backup' : defaults.backupName,
+      backupName: defaults.backupName === '' ? 'yachaq-backup' : defaults.backupName,
     });
 
     if (response.ok) {

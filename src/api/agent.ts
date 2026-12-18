@@ -11,7 +11,7 @@ import { apiFailure } from './errors';
  * are validated at runtime (the `parse` validators) so a contract change fails
  * loudly rather than rendering wrong data.
  *
- * Endpoint map (agent-zero/api/<name>.py → POST /api/<name>): the request body
+ * Endpoint map (agent server api/<name>.py → POST /api/<name>): the request body
  * is the handler's `input` dict; the response is the handler's JSON output.
  * Action endpoints such as `projects` return `{ ok, data | error }`.
  */

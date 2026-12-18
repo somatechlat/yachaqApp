@@ -1,6 +1,6 @@
 # Yachaq
 
-Companion mobile client for a self-hosted **Agent Zero** instance — Expo (React
+Mobile client for a self-hosted **Yachaq.ai** agent — Expo (React
 Native) + TypeScript, built on `create-expo-app` (Expo SDK 58, RN 0.88, React
 19.3). It pairs a device with the server over the protocol in
 `../docs/plans/2026-12-15-agent-zero-mobile-design.md` (§4), signs every request
@@ -188,7 +188,7 @@ That is a storage-level protection only — documented, not disguised.
 
 - **Self-signed / LAN servers.** The pairing QR accepts `http(s)://` URLs, and
   the iOS build keeps Expo's permissive App Transport Security settings,
-  because a self-hosted Agent Zero with a self-signed certificate would fail a
+  because a self-hosted Yachaq.ai agent with a self-signed certificate would fail a
   strict ATS policy. The trust anchor in that model is the **pinned SHA-256
   fingerprint** (§3), not the system CA store.
 - **Socket.IO** (§5): the handshake carries `X-Device-Id` + `X-Signature` —

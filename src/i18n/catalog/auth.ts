@@ -9,22 +9,22 @@
 
 export const es = {
   // Welcome / onboarding
-  'welcome.eyebrow': 'Compañero',
+  'welcome.eyebrow': 'Asistente',
   'welcome.hero': 'Tu agente.\nEn todas\npartes.',
   'welcome.lead':
-    'Un compañero profesional para tu Yachaq en ejecución. Vincula una vez, de forma segura.',
+    'Una app profesional para tu Yachaq en ejecución. Vincula una vez, de forma segura.',
   'welcome.pill.pop': 'ECDSA PoP',
   'welcome.pill.enclave': 'Enclave seguro',
   'welcome.feature.parity.title': 'Paridad total',
   'welcome.feature.parity.body':
-    'Cada función y ajuste de Yachaq, reflejado y sincronizado.',
+    'Cada función y ajuste, reflejado y sincronizado.',
   'welcome.feature.secrets.title': 'Cero secretos',
   'welcome.feature.secrets.body':
     'Las claves viven en el hardware. Nada sensible toca el disco.',
   'welcome.cta': 'Vincular agente  →',
   'welcome.cta.how': 'Cómo funciona',
   'welcome.footer': 'Protegido por prueba de posesión',
-  'welcome.note': 'Escanea el código QR que muestra tu Yachaq.ai en la web.',
+  'welcome.note': 'Escanea el código QR que aparece en la web.',
 
   // QR scanning
   'scan.eyebrow': 'Paso 1 de 2',
@@ -168,22 +168,22 @@ export const es = {
 } as const;
 
 export const en: Record<keyof typeof es, string> = {
-  'welcome.eyebrow': 'Companion',
+  'welcome.eyebrow': 'Assistant',
   'welcome.hero': 'Your agent.\nEvery\nwhere.',
   'welcome.lead':
-    'A professional companion for your running Yachaq instance. Pair once, securely.',
+    'A professional app for your running Yachaq. Pair once, securely.',
   'welcome.pill.pop': 'ECDSA PoP',
   'welcome.pill.enclave': 'Secure Enclave',
   'welcome.feature.parity.title': 'Feature parity',
   'welcome.feature.parity.body':
-    'Every Yachaq feature and setting, mirrored and synced.',
+    'Every feature and setting, mirrored and synced.',
   'welcome.feature.secrets.title': 'Zero secrets',
   'welcome.feature.secrets.body':
     'Keys stay in hardware. Nothing sensitive touches disk.',
   'welcome.cta': 'Pair agent  →',
   'welcome.cta.how': 'How pairing works',
   'welcome.footer': 'Protected by proof-of-possession',
-  'welcome.note': 'Scan the QR code your Yachaq.ai shows on the web.',
+  'welcome.note': 'Scan the QR code shown on the web.',
   'scan.eyebrow': 'Step 1 of 2',
   'scan.hero': 'Scan',
   'scan.instructions': 'Point the camera at your Yachaq.ai QR code.',
@@ -192,7 +192,7 @@ export const en: Record<keyof typeof es, string> = {
   'scan.permission.cta': 'Allow camera',
   'scan.permission.settings': 'Open settings',
   'scan.permission.denied': 'Camera permission was denied. Enable it in system settings.',
-  'scan.invalid': 'That QR code is not an Yachaq.ai pairing code.',
+  'scan.invalid': 'That QR is not a Yachaq.ai pairing code.',
   'scan.done': 'Code read',
   'scan.instruction.a': 'Point at the QR code shown in',
   'scan.instruction.accent': 'Yachaq → Settings → Devices',

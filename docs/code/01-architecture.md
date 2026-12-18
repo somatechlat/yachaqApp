@@ -4,7 +4,7 @@
 
 ## 1. Scope
 
-Yachaq is the mobile companion for a self-hosted Agent Zero instance. One
+Yachaq is the mobile app for a self-hosted Yachaq.ai agent. One
 Expo/React Native codebase ships to Android and iOS. The phone is a *client*:
 all intelligence lives on the server (`manari`); the app renders agent data
 verbatim and adds device-native value (Secure Enclave keys, voice capture,
@@ -36,7 +36,7 @@ src/ui/             Design-system components (no business logic)
 src/theme/          Tokens + ThemeProvider (colors, spacing, type)
 src/i18n/           Message catalogue + locale store
 src/state/          Zustand stores (session, chat, projects, prefs…)
-src/api/            HTTP/stream client for the Agent Zero wire protocol
+src/api/            HTTP/stream client for the Yachaq agent wire protocol
 src/auth/           Pairing crypto, tokens, app lock, security prefs
 modules/            Native modules (expo-modules): yachaq-device-keys
 patches/            patch-package patches (expo-modules-jsi Swift 6 fix)
@@ -131,7 +131,7 @@ screen never claims a protected session that does not exist.
 `npx jest` — 3 suites / 29 tests: `api/voice.test.ts` (wire contracts +
 language hint), `api/errors.test.ts` (R2 invariant + envelope extraction),
 `i18n/messages.test.ts` (R3/R4: key parity, resolution, brand sweep).
-Server-side plugin tests live in the agent-zero tree (pytest).
+Server-side plugin tests live in the agent's server tree (pytest).
 Gates before every commit: `npx tsc --noEmit` · `npx eslint src` · `npx jest`.
 
 ## 10. Known gaps

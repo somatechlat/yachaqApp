@@ -16,7 +16,7 @@ export const es = {
   'settings.security': 'Seguridad',
   'settings.security.biometric': 'Bloqueo con autenticación',
   'settings.security.biometric.hint':
-    'Solo si lo activas: pide tu biometría o credencial del dispositivo una vez al abrir la app. No vuelve a preguntar al actualizar.',
+    'Solo si lo activas: pide tu biometría o credencial del dispositivo una vez al abrir la app, y jamás de nuevo al actualizar.',
   'settings.session': 'Sesión',
   'settings.device': 'Dispositivo',
   'settings.device.open': 'Ver dispositivo',
@@ -25,7 +25,7 @@ export const es = {
   'settings.sign_out.confirm_body': 'Se borran la clave y los tokens de este dispositivo.',
   'settings.about': 'Acerca de',
   'settings.about.body':
-    'Yachaq es el cliente móvil de tu instancia de Yachaq.ai. Todo pasa por tu servidor.',
+    'Yachaq es el cliente móvil de tu instancia. Todo pasa por tu servidor.',
   'settings.version': 'Versión',
 
   // Settings parity — hub groups
@@ -109,7 +109,7 @@ export const es = {
   'settings.models.vision': 'Visión',
   'settings.models.maxTokens': 'Máx. tokens',
   'settings.models.notConfigured': 'Sin modelo configurado',
-  'settings.models.notConfiguredBody': 'Tu agente aún no tiene un modelo de chat activo. Añade una clave de proveedor y elige un modelo.',
+  'settings.models.notConfiguredBody': 'Tu agente aún no tiene un modelo de chat activo. Añade una clave de proveedor y elige uno.',
   'settings.models.empty': 'El agente no tiene preajustes de modelo.',
   'settings.models.loadError': 'No se pudo cargar la configuración del modelo.',
   'settings.models.selected': 'Activo',
@@ -271,7 +271,7 @@ export const en: Record<keyof typeof es, string> = {
   'settings.security': 'Security',
   'settings.security.biometric': 'Authentication lock',
   'settings.security.biometric.hint':
-    'Only if you turn it on: asks for your biometric or device credential once when you open the app. It never re-asks on refresh.',
+    'Only if you turn it on: asks for your biometric or device credential once when you open the app, and never again on refresh.',
   'settings.session': 'Session',
   'settings.device': 'Device',
   'settings.device.open': 'View device',
@@ -280,7 +280,7 @@ export const en: Record<keyof typeof es, string> = {
   'settings.sign_out.confirm_body': 'The key and tokens on this device are deleted.',
   'settings.about': 'About',
   'settings.about.body':
-    'Yachaq is the mobile client for your Yachaq.ai instance. Everything goes through your server.',
+    'Yachaq is the mobile client for your own instance. Everything goes through your server.',
   'settings.version': 'Version',
 
   // Settings parity — hub groups
@@ -364,7 +364,7 @@ export const en: Record<keyof typeof es, string> = {
   'settings.models.vision': 'Vision',
   'settings.models.maxTokens': 'Max tokens',
   'settings.models.notConfigured': 'No model configured',
-  'settings.models.notConfiguredBody': 'Your agent has no active chat model yet. Add a provider key and pick a model.',
+  'settings.models.notConfiguredBody': 'Your agent has no active chat model yet. Add a provider key and choose one.',
   'settings.models.empty': 'The agent has no model presets.',
   'settings.models.loadError': 'Could not load the model configuration.',
   'settings.models.selected': 'Active',
