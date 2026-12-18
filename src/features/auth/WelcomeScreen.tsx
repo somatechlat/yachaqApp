@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { currentAppVersion } from '@/api/device-info';
 import { useT } from '@/i18n';
@@ -78,16 +79,17 @@ export function WelcomeScreen() {
   const theme = useTheme();
   const t = useT();
   const { height, width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
 
-  // Height-fit factor: chrome (status + nav bars) costs ~140dp; 700dp of
+  // Height-fit factor: chrome (status + nav bars) costs ~190dp; 700dp of
   // content is the design budget. Clamped so type never becomes unreadable.
-  const fit = Math.min(1, Math.max(0.72, (height - 140) / 700));
+  const fit = Math.min(1, Math.max(0.72, (height - 190) / 700));
   const v = theme.rem * fit; // fitted vertical unit
   const stackCards = width < 340;
 
   return (
     <Screen>
-      <View style={{ paddingHorizontal: theme.space.gutter, gap: v * 1.0 }}>
+      <View style={{ paddingHorizontal: theme.space.gutter, gap: v * 1.0, paddingBottom: insets.bottom + v * 0.8 }}>
         {/* top bar: wordmark + version */}
         <View
           style={{
