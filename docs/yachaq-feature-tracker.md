@@ -127,7 +127,7 @@ never placeholder. Field names come from handler source, never invented.
 
 | Item | Status | Owner |
 |---|---|---|
-| Full `tsc` + `eslint` clean, design-parity sweep | ✅ | full tree `tsc` clean + `eslint` 0 errors (i18n merge + brand rename verified); final on-device visual sweep pending |
+| Full `tsc` + `eslint` clean, design-parity sweep | ✅ | full tree `tsc` clean + `eslint` 0 errors + `jest` 29/29 (incl. test files); final on-device visual sweep pending |
 | Device E2E: picture preview + voice note + previews (test chats deleted via `api_terminate_chat`) | ⏳ | me + you (phone attached) |
 | Commit `app/` only — author `somaplanet`, no AI attribution | ✅ | `a17fa56` + `ee31b09` + `dd406e9` + `45ac4b8` pushed |
 | **i18n extraction — every screen** (640 keys ES+EN merged, 0 hardcoded UI literals left in screens) | ✅ | full sweep audited per screen: JSX text, literal props, Alerts, key refs all clean |
@@ -140,6 +140,8 @@ never placeholder. Field names come from handler source, never invented.
 | **Whisper config fix** — saved `language: "en,es,fr"` (invalid) no longer reaches Whisper | ✅ | `_resolve_language` validates against Whisper's real language table; multi-hints/unknown codes → honest auto-detect. Deployed + verified live (`resolve('en,es,fr') → None`) |
 | **Whisper model sized for the container** — `large` OOMs the 4 GiB cgroup | ✅ | `model_size: small` (~466 MB, ~2 GB peak) — verified live: Spanish clip transcribed in 5–7 s. `medium`/`large` need ≥ 8 GB container |
 | **Spoken-language hint** — app locale drives the decode language | ✅ | `whisperLanguageHint(locale)` in `api/voice.ts`; wired in `chat-media.ts` + `VoiceScreen.tsx` (forced `es` measurably beats auto-detect on short clips) |
+| **Unit test suite — app** (jest-expo, 29 tests) | ✅ | `api/voice.test.ts` (wire-contract parsers + language hint), `api/errors.test.ts` (§8 "no raw tech in UI" invariant + envelope extraction), `i18n/messages.test.ts` (ES/EN key parity, every referenced key resolves, brand sweep) — `npm test` |
+| **Unit tests — `_whisper_stt`** (pytest, 9 tests) | ✅ | `plugins/_whisper_stt/tests/test_language_and_config.py` (language resolution incl. the `en,es,fr` regression + config normalization) — in agent-zero's `testpaths` |
 | ~~Rotate exposed keys~~ | ➖ | **not needed** — user confirms they expire soon (2026-12-17) |
 
 ---

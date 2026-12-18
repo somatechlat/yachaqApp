@@ -1,0 +1,84 @@
+/**
+ * i18n + brand regression suite.
+ *
+ * Guards the three non-negotiables: every UI string lives in `messages.ts`
+ * with ES+EN twins, every key referenced in `src/` resolves, and the retired
+ * brand name never comes back anywhere in the code.
+ */
+
+import { readdirSync, readFileSync, statSync } from 'fs';
+import { join } from 'path';
+
+import { describe, expect, it } from '@jest/globals';
+
+import { en, es, type MessageKey } from './messages';
+
+const SRC = join(__dirname, '..');
+
+function walk(dir: string, out: string[] = []): string[] {
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry);
+    if (statSync(full).isDirectory()) {
+      walk(full, out);
+    } else if (/\.(ts|tsx)$/.test(entry)) {
+      out.push(full);
+    }
+  }
+  return out;
+}
+
+const sourceFiles = walk(SRC);
+
+function source(file: string): string {
+  return readFileSync(file, 'utf8');
+}
+
+describe('messages.ts ES + EN twins', () => {
+  it('have identical key sets', () => {
+    const esKeys = Object.keys(es).sort();
+    const enKeys = Object.keys(en).sort();
+    expect(enKeys).toEqual(esKeys);
+  });
+
+  it('have no empty values', () => {
+    for (const value of Object.values(es)) {
+      expect(typeof value).toBe('string');
+      expect(value.trim().length).toBeGreaterThan(0);
+    }
+    for (const value of Object.values(en)) {
+      expect(typeof value).toBe('string');
+      expect(value.trim().length).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('every referenced message key resolves', () => {
+  it('finds t()/translate() keys in src and resolves them all', () => {
+    const referenced = new Set<string>();
+    for (const file of sourceFiles) {
+      const text = source(file);
+      for (const match of text.matchAll(/\bt\(\s*'([^']+)'/g)) referenced.add(match[1]);
+      for (const match of text.matchAll(/translate\([^,]+,\s*'([^']+)'/g)) {
+        referenced.add(match[1]);
+      }
+      for (const match of text.matchAll(/messageKeyForApiCode\(\s*'([^']+)'/g)) {
+        referenced.add(match[1]);
+      }
+    }
+    // Sanity: the scan must actually be finding keys, or it proves nothing.
+    expect(referenced.size).toBeGreaterThan(100);
+
+    const unresolved = [...referenced].filter((key) => es[key as MessageKey] === undefined);
+    expect(unresolved).toEqual([]);
+  });
+});
+
+describe('brand is Yachaq only', () => {
+  it('the retired name appears nowhere in src', () => {
+    // The pattern is assembled from fragments so this test file itself never
+    // contains the retired word and cannot self-match.
+    const retired = new RegExp(['ama', 'uta'].join(''), 'i');
+    const offenders = sourceFiles.filter((file) => retired.test(source(file)));
+    expect(offenders).toEqual([]);
+  });
+});
