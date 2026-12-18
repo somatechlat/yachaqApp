@@ -14,7 +14,9 @@ devices + "Desvincular".
 
 | File | Lines | Responsibility | Key exports |
 |---|---|---|---|
-| `models-parts.tsx` | 816 | Models screen parts: search, filters, key status | `models-parts` surface (consumed by `ModelsScreen`) |
+| `models-parts.tsx` | 457 | Providers/keys UI (search, filters, key status) + re-export surface | `ProvidersSection` (consumed by `ModelsScreen`) |
+| `models-cards.tsx` | 250 | Summary card + presets section | `SummaryCard`, `PresetsSection` |
+| `models-shared.tsx` | 164 | Message helpers, chips, real provider data shaping | `msgKey`, `fill`, `formatTokens`, `buildProviders`, `Chip`, `MonoChip` |
 | `DeviceScreen.tsx` | 440 | Device identity, scopes, verify, "Desvincular" | `DeviceScreen` |
 | `device-parts.tsx` | 432 | Human security cards + tech accordion | `device-parts` surface |
 | `SettingsScreen.tsx` | 350 | Settings hub (appearance, language, security, rows) | `SettingsScreen` |
@@ -93,5 +95,9 @@ reassembly invariant is a candidate unit test (optimization pass).
 
 ## 8. Known gaps
 
-- `models-parts.tsx` (816) and `NotificationsScreen` (in `features-misc.md`)
-  are **over the 650 rule** — split scheduled.
+- ~~`models-parts.tsx` (816) over the 650 rule~~ — **split done**:
+  `models-cards.tsx` (summary + presets) + `models-shared.tsx` (helpers, chips,
+  provider data); `models-parts.tsx` keeps the providers/keys UI (457) and
+  re-exports the old surface, so `ModelsScreen` is unchanged.
+- `NotificationsScreen` (in `features-misc.md`)
+  is over the 650 rule — split scheduled.

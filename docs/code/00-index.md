@@ -17,7 +17,7 @@ This file updates with every documentation change.
 
 ## 1. Scope
 
-Covers everything under `app/src/` (198 source files, ~35k lines) plus the
+Covers everything under `app/src/` (200 source files, ~35k lines) plus the
 native modules under `app/modules/` and the SDK patch under `app/patches/`.
 Out of scope: `node_modules`, build output, the Agent Zero server side
 (see `docs/agent-zero-feature-inventory.md` at the workspace root).
@@ -227,7 +227,7 @@ Generated from the tree; updated by hand as each file is documented.
 | `src/features/settings/device-support.ts` | 65 | features-settings.md | ✅ |
 | `src/features/settings/DeviceScreen.tsx` | 440 | features-settings.md | ✅ |
 | `src/features/settings/InterfaceScreen.tsx` | 335 | features-settings.md | ✅ |
-| `src/features/settings/models-parts.tsx` | 816 | features-settings.md | ✅ |
+| `src/features/settings/models-parts.tsx` | 457 | features-settings.md | ✅ |\n| `src/features/settings/models-cards.tsx` | 250 | features-settings.md | ✅ |\n| `src/features/settings/models-shared.tsx` | 164 | features-settings.md | ✅ |
 | `src/features/settings/ModelsScreen.tsx` | 77 | features-settings.md | ✅ |
 | `src/features/settings/SettingsScreen.tsx` | 350 | features-settings.md | ✅ |
 | `src/features/voice/audio.ts` | 84 | features-voice.md | ✅ |
