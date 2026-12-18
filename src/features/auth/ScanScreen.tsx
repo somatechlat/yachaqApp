@@ -1,7 +1,7 @@
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Linking, View } from 'react-native';
+import { Linking, useWindowDimensions, View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { usePairingStore } from '@/state/pairing-store';
@@ -27,6 +27,11 @@ const RESCAN_DELAY_MS = 2500;
 export function ScanScreen() {
   const theme = useTheme();
   const t = useT();
+  const { height } = useWindowDimensions();
+  // RESPONSIVE: the viewfinder adapts to the viewport instead of a fixed
+  // height — 42% of the screen, capped at the 380dp design value and never
+  // squeezed below 240dp on very short devices.
+  const cameraHeight = Math.min(380, Math.max(240, height * 0.42));
   const [permission, requestPermission] = useCameraPermissions();
   const machine = usePairingStore((state) => state.machine);
   const handleScannedQr = usePairingStore((state) => state.handleScannedQr);
@@ -118,7 +123,7 @@ export function ScanScreen() {
         <View
           style={{
             marginHorizontal: theme.space.gutter,
-            height: 380,
+            height: cameraHeight,
             borderRadius: theme.radius.card,
             overflow: 'hidden',
             backgroundColor: theme.raw.ink,

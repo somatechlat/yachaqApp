@@ -22,8 +22,8 @@ export function HeroBlock({ children, style }: HeroBlockProps) {
         {
           backgroundColor: theme.colors.heroBackground,
           borderRadius: 22,
-          paddingHorizontal: theme.rem * 1.75,
-          paddingVertical: theme.rem * 2,
+          paddingHorizontal: theme.rem * 1.6,
+          paddingVertical: theme.rem * 1.45,
           overflow: 'hidden',
         },
         style,
