@@ -14,10 +14,12 @@ project folder — never the agent's internal `/a0` tree.
 
 | File | Lines | Responsibility | Key exports |
 |---|---|---|---|
-| `FilesScreen.tsx` | 935 | Browser: roots, listing, navigation, upload, actions | `FilesScreen` |
+| `FilesScreen.tsx` | 588 | Browser screen: state, guarded actions, assembly | `FilesScreen` |
+| `files-parts.tsx` | 430 | Header/body views + leaf parts (props, same local names) | `FilesHeader`, `FilesBody`, `UploadButton`, `Breadcrumb`, `scopeLabel` |
+| `files-model.ts` | 84 | View-state vocabulary + real guard helpers | `FilesRoot`, `RootState`, `ListingState`, `DetailState`, `Busy`, `Notice`, `CrumbSpec`, `symlinkInsideRoot` |
 | `FileDetail.tsx` | 129 | File detail panel (metadata, preview, download) | `FileDetail` |
 | `RenameDialog.tsx` | 95 | Rename with honest busy/error states | `RenameDialog` |
-| `format.ts` | 90 | Presentation helpers — real values in, human text out | `formatBytes`, `formatModified`, `formatPermissions`, `iconForEntry` |
+| `format.ts` | 90 | Presentation helpers — real values in, human text out | `formatBytes`, `formatModified`, `formatPermissions`, `entrySubtitle`, `iconForEntry` |
 | `pickUploadFiles.ts` | 33 | Native file picker → exact bytes for upload | `pickWorkDirUploadFiles` |
 
 ## 3. Flow
@@ -51,5 +53,6 @@ optimization pass.
 
 ## 7. Known gaps
 
-- `FilesScreen.tsx` (935) is **over the 650 rule** — split scheduled
-  (listing / toolbar / actions parts pattern).
+- ~~`FilesScreen.tsx` over the 650 rule~~ — **split done**: `files-parts.tsx`
+  (header/body views, JSX byte-identical via same-named props) +
+  `files-model.ts` (view states + guards); screen is 588 lines.

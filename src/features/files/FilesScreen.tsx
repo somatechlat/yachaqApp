@@ -1,8 +1,8 @@
-import { router, useFocusEffect } from 'expo-router';
-import { type ReactNode, useCallback, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, Pressable, RefreshControl, View } from 'react-native';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { Alert, View } from 'react-native';
 
-import { apiFailure, localizeApiFailure, type ApiFailure } from '@/api/errors';
+import { apiFailure, localizeApiFailure } from '@/api/errors';
 import {
   deleteWorkDirFile,
   downloadWorkDirFile,
@@ -13,36 +13,37 @@ import {
   projectWorkDirRoot,
   renameWorkDirFile,
   resolveUnderRoot,
-  resolveWorkDirSymlink,
   toWorkDirPath,
   uploadWorkDirFiles,
   workDirSegments,
   type WorkDirEntry,
-  type WorkDirFileInfo,
   type WorkDirListing,
   type WorkDirUploadFile,
 } from '@/api/files';
 import { useLocaleStore, useT } from '@/i18n';
-import { translate } from '@/i18n/messages';
 import { useFilesRootStore } from '@/state/files-store';
 import { useSessionStore } from '@/state/session-store';
 import { useTheme } from '@/theme';
-import {
-  YachaqMark,
-  Button,
-  Card,
-  EmptyState,
-  Icon,
-  IconBtn,
-  ListRow,
-  Pill,
-  Screen,
-  SearchBar,
-  YachaqText,
-} from '@/ui';
+import { Screen } from '@/ui';
 
 import { FileDetail } from './FileDetail';
-import { entrySubtitle, formatBytes, iconForEntry, type DayLabels } from './format';
+import {
+  type Busy,
+  type CrumbSpec,
+  type DetailState,
+  EMPTY_CRUMBS,
+  EMPTY_ENTRIES,
+  EMPTY_SEGMENTS,
+  type FilesRoot,
+  linkOutsideRootNotice,
+  type ListingState,
+  type Notice,
+  outsideRootNotice,
+  type RootState,
+  symlinkInsideRoot,
+} from './files-model';
+import { FilesBody, FilesHeader, scopeLabel } from './files-parts';
+import { formatBytes, type DayLabels } from './format';
 import { pickWorkDirUploadFiles } from './pickUploadFiles';
 import { RenameDialog } from './RenameDialog';
 
@@ -62,71 +63,10 @@ import { RenameDialog } from './RenameDialog';
  * exactly as `helpers/file_browser.py` builds it; the count pill is the real
  * number of visible entries. Loading, error, empty and partial-upload states
  * are honest — there is no sample data anywhere.
+ *
+ * The header/body views and leaf parts live in `files-parts.tsx`; the view
+ * states and guard helpers in `files-model.ts`.
  */
-
-type ListingState =
-  | { kind: 'loading' }
-  | { kind: 'error'; failure: ApiFailure }
-  | { kind: 'ready'; listing: WorkDirListing };
-
-/** The single visible root the whole screen is locked under. */
-interface FilesRoot {
-  /** Which real root was chosen (see the product decision above). */
-  source: 'project' | 'workdir';
-  /** File-Browser path of the root folder — every on-screen path is under it. */
-  rootPath: string;
-  /** Human breadcrumb-home label (the project's name or "Directorio de trabajo"). */
-  label: string;
-  /** The real server path (the project folder or the `workdir_path` value). */
-  detail: string;
-}
-
-type RootState =
-  | { kind: 'resolving' }
-  | { kind: 'error'; message: string; failure: ApiFailure | null }
-  | { kind: 'ready'; root: FilesRoot };
-
-interface DetailState {
-  entry: WorkDirEntry;
-  /** Real `file_info` payload, or `null` while loading / on failure. */
-  info: WorkDirFileInfo | null;
-  loading: boolean;
-  failure: ApiFailure | null;
-}
-
-type Busy = 'upload' | 'download' | 'delete' | 'rename' | null;
-
-interface Notice {
-  tone: 'ok' | 'error';
-  text: string;
-}
-
-interface CrumbSpec {
-  label: string;
-  /** Absolute File-Browser path of the crumb (already under the root). */
-  target: string;
-  active: boolean;
-}
-
-/** Stable empty lists so memo dependencies never see a fresh `[]`. */
-const EMPTY_ENTRIES: WorkDirEntry[] = [];
-const EMPTY_SEGMENTS: string[] = [];
-const EMPTY_CRUMBS: CrumbSpec[] = [];
-
-/** Honest guard-refusal texts (never a silent clamp on user actions). */
-function outsideRootNotice(): string {
-  return translate(useLocaleStore.getState().locale, 'files.notice.outsideRoot');
-}
-function linkOutsideRootNotice(): string {
-  return translate(useLocaleStore.getState().locale, 'files.notice.linkOutsideRoot');
-}
-
-/** A symlink entry may only be opened when its real target stays under the root. */
-function symlinkInsideRoot(entry: WorkDirEntry, rootPath: string): boolean {
-  if (entry.is_symlink !== true) return true;
-  const target = resolveWorkDirSymlink(entry);
-  return target !== null && isUnderRoot(target, rootPath);
-}
 
 export function FilesScreen() {
   const theme = useTheme();
@@ -567,221 +507,41 @@ export function FilesScreen() {
         }));
 
   const header = (
-    <View style={{ gap: theme.rem * 0.8 }}>
-      {/* Top bar (mock `.topbar`): brand glyph + title + the real upload action. */}
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: theme.rem * 0.8,
-          paddingTop: theme.rem * 0.55,
-        }}
-      >
-        <View
-          style={{
-            width: 34,
-            height: 34,
-            borderRadius: 11,
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: theme.colors.card,
-            borderWidth: theme.space.hairline,
-            borderColor: theme.colors.border,
-          }}
-        >
-          <YachaqMark size={22} />
-        </View>
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <YachaqText role="body" weight={700} size={theme.rem * 1.25}>
-            {t('files.hero')}
-          </YachaqText>
-          {scopeLine !== null ? (
-            <YachaqText role="code" muted size={theme.rem * 0.62} numberOfLines={1}>
-              {scopeLine}
-            </YachaqText>
-          ) : null}
-        </View>
-        {rootNow !== null ? (
-          <UploadButton label={t('files.upload.button')} busy={busy === 'upload'} onPress={() => void handleUpload()} />
-        ) : null}
-      </View>
-
-      {paired ? (
-        <SearchBar value={query} onChangeText={setQuery} placeholder={t('files.search.placeholder')} />
-      ) : null}
-
-      {notice !== null ? (
-        <Card
-          inset
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: theme.rem * 0.5,
-            paddingVertical: theme.rem * 0.75,
-          }}
-        >
-          <YachaqText
-            role="body"
-            size={theme.rem * 0.88}
-            accent={notice.tone === 'error'}
-            style={{ flex: 1 }}
-          >
-            {notice.text}
-          </YachaqText>
-          <IconBtn name="close" accessibilityLabel={t('common.close')} onPress={() => setNotice(null)} />
-        </Card>
-      ) : null}
-
-      {paired && rootNow !== null && activePath !== null ? (
-        <>
-          {rootNow.source === 'project' ? (
-            <Pressable
-              onPress={openWorkDir}
-              hitSlop={6}
-              accessibilityRole="button"
-              accessibilityLabel={t('files.allFiles')}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: theme.rem * 0.35, alignSelf: 'flex-start' }}
-            >
-              <Icon name="back" size={15} color={theme.colors.brand} />
-              <YachaqText role="body" weight={700} size={theme.rem * 0.88} color={theme.colors.brand}>
-                {t('files.allFiles')}
-              </YachaqText>
-            </Pressable>
-          ) : null}
-          <Breadcrumb
-            homeLabel={rootNow.label}
-            homeActive={activeSegments.length === 0}
-            crumbs={crumbs}
-            countLabel={countLabel}
-            onNavigate={navigateTo}
-            onHome={() => navigateTo(rootNow.rootPath)}
-          />
-          {/* The root's real server path — grounding the lock in real data. */}
-          <YachaqText role="code" muted size={theme.rem * 0.62} numberOfLines={1}>
-            {rootNow.detail}
-          </YachaqText>
-        </>
-      ) : null}
-    </View>
+    <FilesHeader
+      scopeLine={scopeLine}
+      rootNow={rootNow}
+      busy={busy}
+      handleUpload={handleUpload}
+      paired={paired}
+      query={query}
+      setQuery={setQuery}
+      notice={notice}
+      setNotice={setNotice}
+      openWorkDir={openWorkDir}
+      crumbs={crumbs}
+      activePath={activePath}
+      activeSegments={activeSegments}
+      countLabel={countLabel}
+      navigateTo={navigateTo}
+    />
   );
 
-  let body: ReactNode;
-  if (!paired) {
-    body = (
-      <Card inset style={{ gap: theme.space.gutter * 0.75 }}>
-        <YachaqText role="card">{t('chat.not_paired.title')}</YachaqText>
-        <YachaqText muted>{t('chat.not_paired.lead')}</YachaqText>
-        <Button label={t('welcome.cta')} onPress={() => router.push('/pair/welcome')} />
-      </Card>
-    );
-  } else if (rootState.kind === 'resolving') {
-    body = (
-      <View
-        style={{
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: theme.rem * 0.6,
-          paddingVertical: theme.space.gutter * 1.5,
-        }}
-      >
-        <ActivityIndicator color={theme.colors.brand} />
-        <YachaqText muted>{t('common.loading')}</YachaqText>
-      </View>
-    );
-  } else if (rootState.kind === 'error') {
-    body = (
-      <EmptyState
-        icon="files"
-        title={rootState.message}
-        {...(rootState.failure !== null ? { body: localizeApiFailure(rootState.failure, locale) } : null)}
-        action={{ label: t('common.retry'), onPress: () => void load(false) }}
-      />
-    );
-  } else if (listingState.kind === 'loading') {
-    body = (
-      <View
-        style={{
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: theme.rem * 0.6,
-          paddingVertical: theme.space.gutter * 1.5,
-        }}
-      >
-        <ActivityIndicator color={theme.colors.brand} />
-        <YachaqText muted>{t('common.loading')}</YachaqText>
-      </View>
-    );
-  } else if (listingState.kind === 'error') {
-    body = (
-      <EmptyState
-        icon="files"
-        title={localizeApiFailure(listingState.failure, locale)}
-        action={{ label: t('common.retry'), onPress: () => void load(false) }}
-      />
-    );
-  } else if (visible.length === 0) {
-    body =
-      query.trim() !== '' ? (
-        <EmptyState
-          icon="search"
-          title={t('files.empty.noMatches')}
-          body={t('files.empty.noMatchesBody').replace('{query}', query.trim())}
-        />
-      ) : (
-        <EmptyState
-          icon="files"
-          title={
-            atRoot
-              ? rootNow?.source === 'project'
-                ? t('files.empty.projectRoot')
-                : t('files.empty.workdirRoot')
-              : t('files.empty.folder')
-          }
-          body={
-            atRoot
-              ? t('files.empty.rootBody')
-              : t('files.empty.folderBody')
-          }
-          action={{ label: t('files.upload.action'), onPress: () => void handleUpload() }}
-        />
-      );
-  } else {
-    body = (
-      <View
-        style={{
-          flex: 1,
-          borderWidth: theme.space.hairline,
-          borderColor: theme.colors.border,
-          borderRadius: theme.radius.card,
-          backgroundColor: theme.colors.card,
-          overflow: 'hidden',
-        }}
-      >
-        <FlatList
-          data={visible}
-          keyExtractor={(item) => item.path}
-          renderItem={({ item, index }) => (
-            <ListRow
-              icon={iconForEntry(item)}
-              title={item.name}
-              subtitle={entrySubtitle(item, dayLabels)}
-              chevron={item.is_dir}
-              divider={index !== visible.length - 1}
-              onPress={() => openEntry(item)}
-            />
-          )}
-          refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={() => void load(true)}
-              tintColor={theme.colors.brand}
-            />
-          }
-          showsVerticalScrollIndicator={false}
-        />
-      </View>
-    );
-  }
+  const body = (
+    <FilesBody
+      paired={paired}
+      rootState={rootState}
+      listingState={listingState}
+      visible={visible}
+      query={query}
+      atRoot={atRoot}
+      rootNow={rootNow}
+      handleUpload={handleUpload}
+      load={load}
+      refreshing={refreshing}
+      openEntry={openEntry}
+      dayLabels={dayLabels}
+    />
+  );
 
   return (
     <Screen scroll={false}>
@@ -825,111 +585,5 @@ export function FilesScreen() {
         ) : null}
       </View>
     </Screen>
-  );
-}
-
-function scopeLabel(scope: string, t: ReturnType<typeof useT>): string {
-  if (scope === 'files:read') return t('files.scope.read');
-  if (scope === 'files:write') return t('files.scope.write');
-  return scope;
-}
-
-/** Labeled upload action (the mock's topbar upload control). */
-function UploadButton({
-  label,
-  busy,
-  onPress,
-}: {
-  label: string;
-  busy: boolean;
-  onPress: () => void;
-}) {
-  const theme = useTheme();
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={busy}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      style={({ pressed }) => ({
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: theme.rem * 0.4,
-        height: 38,
-        paddingHorizontal: theme.rem * 0.9,
-        borderRadius: theme.radius.pill,
-        borderWidth: theme.space.hairline,
-        borderColor: pressed ? theme.colors.brand : theme.colors.border,
-        backgroundColor: pressed ? theme.colors.brandSoft : theme.colors.card,
-        opacity: busy ? 0.5 : 1,
-      })}
-    >
-      {busy ? (
-        <ActivityIndicator size="small" color={theme.colors.brand} />
-      ) : (
-        <Icon name="export" size={18} color={theme.colors.brand} />
-      )}
-      <YachaqText role="body" weight={700} size={theme.rem * 0.92}>
-        {label}
-      </YachaqText>
-    </Pressable>
-  );
-}
-
-/**
- * Breadcrumb locked under the visible root: the home crumb IS the root (the
- * project's name or "Directorio de trabajo"), segments are root-relative only
- * and every crumb navigates a real path that is already known to be under the
- * root. Plus the real entry-count pill.
- */
-function Breadcrumb({
-  homeLabel,
-  homeActive,
-  crumbs,
-  countLabel,
-  onNavigate,
-  onHome,
-}: {
-  homeLabel: string;
-  homeActive: boolean;
-  crumbs: CrumbSpec[];
-  countLabel: string;
-  onNavigate: (path: string) => void;
-  onHome: () => void;
-}) {
-  const theme = useTheme();
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: theme.rem * 0.3 }}>
-      <Crumb label={homeLabel.toUpperCase()} active={homeActive} onPress={onHome} />
-      {crumbs.map((crumb) => (
-        <View key={crumb.target} style={{ flexDirection: 'row', alignItems: 'center', gap: theme.rem * 0.3 }}>
-          <YachaqText role="code" muted size={theme.rem * 0.66}>
-            {'/'}
-          </YachaqText>
-          <Crumb label={crumb.label} active={crumb.active} onPress={() => onNavigate(crumb.target)} />
-        </View>
-      ))}
-      <View style={{ flex: 1 }} />
-      <Pill label={countLabel} variant="outline" />
-    </View>
-  );
-}
-
-function Crumb({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
-  const theme = useTheme();
-  return (
-    <Pressable onPress={onPress} hitSlop={6} accessibilityRole="button" accessibilityLabel={label}>
-      <YachaqText
-        role="code"
-        size={theme.rem * 0.66}
-        letterSpacing={0.8}
-        weight={active ? 700 : 400}
-        color={active ? theme.colors.brand : theme.colors.subtle}
-        numberOfLines={1}
-        style={{ maxWidth: theme.rem * 12 }}
-      >
-        {label}
-      </YachaqText>
-    </Pressable>
   );
 }

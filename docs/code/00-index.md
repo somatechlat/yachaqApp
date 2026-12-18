@@ -17,7 +17,7 @@ This file updates with every documentation change.
 
 ## 1. Scope
 
-Covers everything under `app/src/` (194 source files, ~35k lines) plus the
+Covers everything under `app/src/` (196 source files, ~35k lines) plus the
 native modules under `app/modules/` and the SDK patch under `app/patches/`.
 Out of scope: `node_modules`, build output, the Agent Zero server side
 (see `docs/agent-zero-feature-inventory.md` at the workspace root).
@@ -189,7 +189,9 @@ Generated from the tree; updated by hand as each file is documented.
 | `src/features/chat/VoiceDictation.tsx` | 381 | features-chat.md | ✅ |
 | `src/features/export/ExportScreen.tsx` | 561 | features-misc.md | ✅ |
 | `src/features/files/FileDetail.tsx` | 129 | features-files.md | ✅ |
-| `src/features/files/FilesScreen.tsx` | 935 | features-files.md | ✅ |
+| `src/features/files/FilesScreen.tsx` | 588 | features-files.md | ✅ |
+| `src/features/files/files-parts.tsx` | 430 | features-files.md | ✅ |
+| `src/features/files/files-model.ts` | 84 | features-files.md | ✅ |
 | `src/features/files/format.ts` | 90 | features-files.md | ✅ |
 | `src/features/files/pickUploadFiles.ts` | 33 | features-files.md | ✅ |
 | `src/features/files/RenameDialog.tsx` | 95 | features-files.md | ✅ |
