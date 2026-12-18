@@ -5,7 +5,7 @@ import { apiFailure, describeApiFailure } from './errors';
  * Real scheduled-task API — the `_scheduler` plugin on the paired agent.
  *
  * Nothing here is mocked: every field is exactly what the agent returns from
- * `agent-zero/plugins/_scheduler/api/*.py` (`serialize_task`). Shapes are
+ * `agent server plugins/_scheduler/api/*.py` (`serialize_task`). Shapes are
  * validated at runtime so a server contract change fails loudly rather than
  * rendering invented task names, schedules or run times.
  *

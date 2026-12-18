@@ -7,7 +7,7 @@ import { apiFailure, type ApiFailure } from './errors';
  *
  * Nothing here is mocked. Every value is exactly what the connected agent
  * reports via the same handler the web memory panel calls
- * (`agent-zero/plugins/_memory/api/memory_dashboard.py`). Shapes are validated
+ * (`agent server plugins/_memory/api/memory_dashboard.py`). Shapes are validated
  * at runtime so a server contract change fails loudly rather than rendering
  * invented memories, counts or timestamps.
  *

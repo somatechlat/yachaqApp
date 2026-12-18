@@ -9,7 +9,7 @@ import { apiFailure } from './errors';
  * runtime so a server contract change fails loudly rather than rendering wrong
  * or invented model names.
  *
- * Endpoint map (`agent-zero/plugins/_model_config/api/<name>.py`):
+ * Endpoint map (`agent server plugins/_model_config/api/<name>.py`):
  *  - `POST /api/plugins/_model_config/model_config_get`  → full config + presets + key status
  *  - `POST /api/plugins/_model_config/model_config_set`  → save a config/preset
  *  - `POST /api/plugins/_model_config/model_presets`      → `{ action: 'get'|'select'|… }`

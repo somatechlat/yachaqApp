@@ -15,7 +15,7 @@ import { apiFailure, failureFromPayload, type ApiFailure } from './errors';
  * runtime so a server contract change fails loudly rather than rendering
  * invented collections, counts or paths.
  *
- * Endpoint map (`agent-zero/plugins/_memory/api/<name>.py`):
+ * Endpoint map (agent server `plugins/_memory/api/<name>.py`):
  *  - `POST /api/plugins/_memory/memory_dashboard`
  *      `{ action: 'get_memory_subdirs' }`                     → `{ success, subdirs }`
  *      `{ action: 'get_current_memory_subdir', context_id }`  → `{ success, memory_subdir }`

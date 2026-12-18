@@ -8,9 +8,9 @@ import { apiFailure } from './errors';
  * preset endpoints it reuses for model selection.
  *
  * Nothing here is mocked or invented: every field below mirrors the exact keys
- * of `agent-zero/plugins/_agent_editor/helpers/editor.py` (`build_editor_state`,
+ * of `agent server plugins/_agent_editor/helpers/editor.py` (`build_editor_state`,
  * `prompt_catalog`, `build_change_plan`) and
- * `agent-zero/plugins/_model_config/api/*.py`. Shapes are validated at runtime
+ * `agent server plugins/_model_config/api/*.py`. Shapes are validated at runtime
  * so a server contract change fails loudly instead of rendering wrong config.
  *
  * Endpoint map:

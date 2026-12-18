@@ -16,7 +16,7 @@ import { transcribeAudio, whisperLanguageHint, whisperStatus, type TranscribeRes
  *
  * Nothing here is mocked: every byte comes from the paired agent's own file
  * store. Attachments sent with a message are saved by the server at
- * `/a0/usr/uploads/<basename>` (agent-zero `api/message.py`), and the real
+ * `/a0/usr/uploads/<basename>` (agent server `api/message.py`), and the real
  * basenames are what the agent logs in `kvps.attachments` for the user turn
  * (`helpers/message_queue.py::log_user_message`). The bytes are fetched through
  * the very same File-Browser download handler the Files screen uses —

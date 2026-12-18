@@ -9,7 +9,7 @@ import { apiRequest, type ApiResult } from './client';
  * reports. Response shapes are validated at runtime (`parse*` validators) so a
  * contract change fails loudly instead of rendering wrong data.
  *
- * Contract (agent-zero source of truth):
+ * Contract (agent server source of truth):
  *  - `POST /api/chat_create { project_name?, context_id? }` → `{ ok, ctxid, message }`
  *  - `POST /api/message_async { text, context, message_id }` →
  *      `{ message, context }` or `{ message, model_not_configured: true, context }`
@@ -34,7 +34,7 @@ export function localTimeZone(): string {
 /* ------------------------------------------------------------------ log items */
 
 /**
- * Log item types (agent-zero `helpers/log.py` `Type`). `PROCESS_STEP_TYPES`
+ * Log item types (agent server `helpers/log.py` `Type`). `PROCESS_STEP_TYPES`
  * (agent, tool, mcp, subagent, info) render as collapsible tool rows grouped
  * under an agent bubble in the web UI; `user` is the human turn; `response` is
  * the agent's prose. The rest are inline annotations.

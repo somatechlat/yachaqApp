@@ -4,7 +4,7 @@ import { File, Paths } from 'expo-file-system';
  * Real audio byte helpers for the voice + attachments features.
  *
  * Everything here moves actual bytes: recordings are read from the file the
- * native recorder wrote, base64 is only used where the Agent Zero plugin
+ * native recorder wrote, base64 is only used where the Yachaq agent plugin
  * contract requires it (`_whisper_stt` takes base64 WAV, `_kokoro_tts` returns
  * base64 WAV), and synthesized audio is written back to a real file so the
  * native player can play it. Nothing is simulated.

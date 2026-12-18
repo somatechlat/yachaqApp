@@ -6,7 +6,7 @@ import { useChatStore } from '@/state/chat-store';
 import { useConnectionStore } from '@/state/connection-store';
 
 /**
- * Socket.IO client for the agent's `/ws` namespace (agent-zero `helpers/ws.py`).
+ * Socket.IO client for the agent's `/ws` namespace (agent server `helpers/ws.py`).
  *
  * The handshake carries device proof-of-possession (§4.3) via HTTP headers on
  * native and the handshake `auth` packet (browsers cannot set WebSocket
@@ -16,7 +16,7 @@ import { useConnectionStore } from '@/state/connection-store';
  * `state_push` snapshots, which are merged into the chat store — the same real
  * data `/api/poll` returns.
  *
- * Contracts (agent-zero source of truth):
+ * Contracts (agent server source of truth):
  *  - emit `state_request`: `{ ts, data: {context, log_from, notifications_from,
  *    timezone, collections_delta}, correlationId }`
  *  - recv `state_push`: `{ handlerId, eventId, correlationId, ts,

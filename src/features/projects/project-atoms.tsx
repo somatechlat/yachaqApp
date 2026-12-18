@@ -53,8 +53,8 @@ export const DANGER = '#D9534F';
 
 /**
  * Server default `FileStructureInjectionSettings` for a brand-new project
- * (`agent-zero/helpers/projects.py::_default_file_structure_settings`), and the
- * real default gitignore shipped at `agent-zero/conf/projects.default.gitignore`.
+ * (agent server `helpers/projects.py::_default_file_structure_settings`), and the
+ * real default gitignore shipped at `conf/projects.default.gitignore`.
  */
 export const DEFAULT_FILE_STRUCTURE = {
   enabled: true,

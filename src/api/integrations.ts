@@ -1,7 +1,7 @@
 import { apiRequest, type ApiResult } from './client';
 
 /**
- * Real channel-integration APIs — the paired Agent Zero's plugin-config
+ * Real channel-integration APIs — the paired Yachaq agent's plugin-config
  * management handler plus the `_whatsapp_integration`, `_telegram_integration`
  * and `_email_integration` plugin routes.
  *
@@ -11,7 +11,7 @@ import { apiRequest, type ApiResult } from './client';
  * rendering an invented "connected" state. When the agent reports no account,
  * the UI shows an honest empty state.
  *
- * Endpoint map (agent-zero source of truth):
+ * Endpoint map (agent server source of truth):
  *  - `api/plugins.py` (management actions, `POST /api/plugins`):
  *      `{ action: 'get_config', plugin_name }`
  *        → `{ ok: true, loaded_path, loaded_project_name, loaded_agent_profile, data }`

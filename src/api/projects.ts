@@ -3,7 +3,7 @@ import { apiFailure } from './errors';
 
 /**
  * Real Agent-Zero / Yachaq projects API — `POST /api/projects { action, … }`
- * (`agent-zero/api/projects.py` + `agent-zero/helpers/projects.py`).
+ * (`agent server api/projects.py` + `agent server helpers/projects.py`).
  *
  * Nothing here is mocked: every call is the same handler the web UI uses, and
  * every field below is a real field of the server's `BasicProjectData` /

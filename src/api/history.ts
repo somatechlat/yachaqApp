@@ -3,7 +3,7 @@ import { apiRequest, type ApiResult } from './client';
 /**
  * Real conversation history — the agent's own transcript and token accounting.
  *
- * Nothing here is mocked: `POST /api/history_get { context }` (agent-zero
+ * Nothing here is mocked: `POST /api/history_get { context }` (agent server
  * `api/history_get.py`) returns exactly what the connected agent reports:
  *
  *  - `history`: `agent.history.output_text()` — the transcript, one `user: …` /
@@ -56,7 +56,7 @@ export function fetchHistory(
  *    `prompts/fw.user_message.md` → the human text is `user_message`, and
  *    `attachments` drives a WhatsApp-style media indicator ("Foto",
  *    "Mensaje de voz", "Documento: nombre.pdf").
- *  - `ai: …` blocks are the Agent Zero response envelope
+ *  - `ai: …` blocks are the Yachaq agent response envelope
  *    `{"thoughts":…,"headline":…,"tool_name":…,"tool_args":…,"text":…}` from
  *    `prompts/agent.system.main.communication.md` → the human reply is `text`
  *    (`headline` is the short fallback). `thoughts`, `tool_name`, `tool_args`
