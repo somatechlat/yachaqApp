@@ -184,7 +184,7 @@ export function AgentScreen() {
   ];
 
   return (
-    <Screen>
+    <Screen bottomInset={false}>
       {/* Top bar (mock `.topbar`): back + screen title. */}
       <View
         style={{

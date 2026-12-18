@@ -149,7 +149,7 @@ export function SettingsScreen() {
   };
 
   return (
-    <Screen>
+    <Screen bottomInset={false}>
       {/* Top bar (mock `.topbar`): brand glyph + title + live version. */}
       <View
         style={{

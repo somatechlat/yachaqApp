@@ -88,7 +88,7 @@ export function WelcomeScreen() {
   const stackCards = width < 340;
 
   return (
-    <Screen>
+    <Screen bottomInset={false}>
       <View style={{ paddingHorizontal: theme.space.gutter, gap: v * 1.0, paddingBottom: insets.bottom + v * 0.8 }}>
         {/* top bar: wordmark + version */}
         <View

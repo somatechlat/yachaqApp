@@ -50,7 +50,7 @@ export function AgentConfigScreen() {
       {status === 'error' ? (
         <Card style={{ marginTop: theme.space.gutter * 1.4, gap: theme.space.gutter * 0.6 }}>
           <YachaqText role="card" weight={700}>
-            No se pudo cargar la configuración del agente.
+            {t('settings.agent.loadError')}
           </YachaqText>
           {failure !== null ? <FailureText failure={failure} /> : null}
           <Button label={t('common.retry')} variant="primary" onPress={() => void reload()} />

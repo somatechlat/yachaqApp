@@ -275,7 +275,7 @@ export function HomeScreen() {
   }, [newChat]);
 
   return (
-    <Screen scroll={false}>
+    <Screen scroll={false} bottomInset={false}>
       <TopBar
         right={
           <IconBtn

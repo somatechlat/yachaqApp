@@ -771,7 +771,7 @@ export function ChatScreen() {
   }
 
   return (
-    <Screen scroll={false}>
+    <Screen scroll={false} bottomInset={false}>
       {/* Header (mock `.topbar`): glyph + real chat title + live state + actions. */}
       <View
         style={{

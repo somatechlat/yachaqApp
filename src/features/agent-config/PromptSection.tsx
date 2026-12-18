@@ -13,6 +13,7 @@ import {
   countWords,
   formatCount,
   parsePromptSegments,
+  previewLine,
   replaceSegmentBody,
 } from './prompt-sections';
 import { PromptSectionCard } from './PromptSectionCard';
@@ -159,23 +160,21 @@ export function PromptSection() {
       : hasSections
         ? t('settings.agent.prompt.preamble')
         : t('settings.agent.prompt.wholeDoc');
-    const previewLine =
-      body
-        .split('\n')
-        .map((line) => line.trim())
-        .find((line) => line !== '') ?? '';
+    const preview = previewLine(body);
     const wordsText = wordsLabel(countWords(`${segment.title} ${body}`));
     return {
       index,
       title,
       body,
-      preview: previewLine !== '' ? previewLine : t('settings.agent.prompt.emptySection'),
+      preview: preview !== '' ? preview : t('settings.agent.prompt.emptySection'),
       wordsText,
       // Replacer fn: real heading titles may contain '$'.
       scopeLabel: t('settings.agent.prompt.editing').replace('{title}', () => title),
       meta: isHeading
-        ? t('settings.agent.prompt.sectionMeta')
-            .replace('{words}', wordsText)
+        ? (countWords(body) === 0
+            ? t('settings.agent.prompt.sectionPos')
+            : t('settings.agent.prompt.sectionMeta').replace('{words}', wordsText)
+          )
             .replace('{index}', formatCount(headingOrdinal(index)))
             .replace('{total}', formatCount(sectionTotal))
         : wordsText,

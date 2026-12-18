@@ -470,7 +470,7 @@ export function ConversationsScreen() {
   const trulyEmpty = entries.length === 0;
 
   return (
-    <Screen scroll={false}>
+    <Screen scroll={false} bottomInset={false}>
       <TopBar
         right={
           <BrandIconBtn

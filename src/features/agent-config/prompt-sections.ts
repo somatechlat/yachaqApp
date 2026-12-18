@@ -98,6 +98,25 @@ export function formatCount(value: number): string {
 }
 
 /**
+ * Human preview of a section body: the first line with visible text, with
+ * inline markdown emphasis stripped (`**bold**` → `bold`) so the preview reads
+ * like prose, never like raw markdown. `''` when the body has no visible text,
+ * so the caller can show the honest empty label only for truly empty sections.
+ */
+export function previewLine(body: string): string {
+  for (const raw of body.split('\n')) {
+    const line = raw
+      .trim()
+      .replace(/\*\*([^*]+)\*\*/g, '$1')
+      .replace(/__([^_]+)__/g, '$1')
+      .replace(/`([^`]+)`/g, '$1')
+      .trim();
+    if (line !== '') return line;
+  }
+  return '';
+}
+
+/**
  * Real local edit status per segment: has this slice changed since it was
  * loaded? Segments pair up with the baseline by raw heading line (and
  * occurrence), so structural edits in the full-document view honestly fall

@@ -784,7 +784,7 @@ export function FilesScreen() {
   }
 
   return (
-    <Screen scroll={false}>
+    <Screen scroll={false} bottomInset={false}>
       <View style={{ flex: 1 }}>
         <View
           style={{
