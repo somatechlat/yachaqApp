@@ -1,6 +1,6 @@
 # API Layer — `src/api/`
 
-**Area:** 24 files, ~6.9k lines · **Depends on:** `01-architecture.md`, `auth.md` ·
+**Area:** 26 files, ~7.0k lines · **Depends on:** `01-architecture.md`, `auth.md` ·
 **Consumed by:** `state.md`, feature screens.
 
 ## 1. Scope
@@ -37,7 +37,9 @@ mobile design doc §4 and kept in sync with it exactly.
 | `voice.ts` | 239 | STT/TTS plugins (`_whisper_stt`, `_kokoro_tts`) | `transcribeAudio`, `synthesizeSpeech`, `whisperLanguageHint`, `whisperStatus` |
 | `memory.ts` | 367 | Memory manager (`_memory` plugin) | `MemoryRecord`, `searchMemoryRecords`, `updateMemoryRecord`, `createMemoryRecord` |
 | `knowledge.ts` | 484 | Knowledge base: subdirs, search, import, reindex | `searchMemories`, `importKnowledgeFiles`, `reindexKnowledge` |
-| `integrations.ts` | 726 | Channel integrations (WhatsApp/Telegram/Email plugins) | `fetchPluginConfig`, `savePluginConfig`, `togglePlugin`, `ConnectionTestRow` |
+| `integrations.ts` | 330 | Plugin management, WhatsApp bridge, connection tests | `fetchPluginConfig`, `savePluginConfig`, `togglePlugin`, `ConnectionTestRow`, `testTelegramBot` |
+| `integrations-channels.ts` | 395 | Curated channel config: WhatsApp/Telegram/Email parse ↔ serialize + presets | `WhatsappChannelConfig`, `TelegramBotConfig`, `EmailHandlerConfig`, `EMAIL_PROVIDER_PRESETS` |
+| `integrations-parse.ts` | 43 | Shared JSON vocabulary: `JsonObject` + coercion helpers | `JsonObject`, `asRecord`, `pickExtra` |
 | `notifications.ts` | 122 | Agent notifications history (`notifications_history.py`) | `AgentNotification`, `fetchNotifications`, `markNotificationsRead` |
 | `scheduler.ts` | 390 | Scheduled tasks (`_scheduler` plugin) | `SchedulerTask`, `createSchedulerTask`, `runSchedulerTask` |
 | `backup.ts` | 366 | Backup archives + chat export | `createBackup`, `BackupArchive`, `exportChat` |
@@ -117,5 +119,7 @@ state).
   (shapes/parsing/paths) + `files-transport.ts` (signed wire); `files.ts` is
   the 263-line public surface (re-exports the core, so `@/api/files` imports
   are unchanged).
-- `integrations.ts` (726) is over the 650 rule and is
-  scheduled for the split pass (tracker: "Split >650 files").
+- ~~`integrations.ts` (726) over the 650 rule~~ — **split done**:
+  `integrations-channels.ts` (curated channel config) +
+  `integrations-parse.ts` (JSON vocabulary); `integrations.ts` is the
+  330-line calls surface (re-exports the old API unchanged).

@@ -17,7 +17,7 @@ This file updates with every documentation change.
 
 ## 1. Scope
 
-Covers everything under `app/src/` (200 source files, ~35k lines) plus the
+Covers everything under `app/src/` (202 source files, ~35k lines) plus the
 native modules under `app/modules/` and the SDK patch under `app/patches/`.
 Out of scope: `node_modules`, build output, the Agent Zero server side
 (see `docs/agent-zero-feature-inventory.md` at the workspace root).
@@ -77,7 +77,7 @@ Generated from the tree; updated by hand as each file is documented.
 | `src/api/files.ts` | 263 | api.md | ✅ |\n| `src/api/files-core.ts` | 370 | api.md | ✅ |\n| `src/api/files-transport.ts` | 370 | api.md | ✅ |
 | `src/api/history.ts` | 231 | api.md | ✅ |
 | `src/api/index.ts` | 4 | api.md | ✅ |
-| `src/api/integrations.ts` | 726 | api.md | ✅ |
+| `src/api/integrations.ts` | 330 | api.md | ✅ |\n| `src/api/integrations-channels.ts` | 395 | api.md | ✅ |\n| `src/api/integrations-parse.ts` | 43 | api.md | ✅ |
 | `src/api/knowledge.ts` | 484 | api.md | ✅ |
 | `src/api/memory.ts` | 367 | api.md | ✅ |
 | `src/api/model-config.ts` | 300 | api.md | ✅ |
