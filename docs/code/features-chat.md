@@ -16,7 +16,10 @@ rendering, and transcript previews shared with Home.
 
 | File | Lines | Responsibility | Key exports |
 |---|---|---|---|
-| `ChatScreen.tsx` | 1,038 | The chat: log rendering, composer, send orchestration | `ChatScreen` |
+| `ChatScreen.tsx` | 458 | The chat screen: header, transcript wiring, composer, send orchestration | `ChatScreen` |
+| `chat-bubbles.tsx` | 331 | Transcript renderers: bubbles, work card, notes | `UserBubble`, `AgentBubble`, `PendingBubble`, `ProcessCard`, `NoteRow` |
+| `chat-sheets.tsx` | 219 | Conversation switcher + chat preferences sheets | `ChatsSheet`, `PreferencesSheet` |
+| `chat-blocks.ts` | 99 | Log → block grouping model (pure) | `deriveBlocks`, `Block`, `LOG_TYPE_KEYS`, `KVPS_KEYS` |
 | `ConversationsScreen.tsx` | 626 | Chat list (recency, pins, search, naming) | `ConversationsScreen` |
 | `VoiceDictation.tsx` | 381 | **The one voice journey** (below) | `useVoiceDictation`, `VoiceDictationBar`, `VoiceRecordBar`, `VoiceDictationMode` (`note \| dictation`) |
 | `historyPreviews.ts` | 48 | Real transcript previews for list rows | `useHistoryPreviews`, `HistoryPreviewInfo` |
@@ -101,7 +104,6 @@ optimization pass.
 
 ## 8. Known gaps
 
-- `ChatScreen.tsx` (1,038) is **over the 650 rule** — split scheduled
-  (composer + log list + header are the natural seams; follow the
-  `models-parts.tsx` parts pattern).
+- ~~`ChatScreen.tsx` over the 650 rule~~ — **split done**: `chat-bubbles.tsx` +
+  `chat-sheets.tsx` + `chat-blocks.ts`; `ChatScreen.tsx` is the 458-line screen.
 - `ConversationsScreen.tsx` (626) is under but near the threshold.

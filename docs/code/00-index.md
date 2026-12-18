@@ -17,7 +17,7 @@ This file updates with every documentation change.
 
 ## 1. Scope
 
-Covers everything under `app/src/` (191 source files, ~35k lines) plus the
+Covers everything under `app/src/` (194 source files, ~35k lines) plus the
 native modules under `app/modules/` and the SDK patch under `app/patches/`.
 Out of scope: `node_modules`, build output, the Agent Zero server side
 (see `docs/agent-zero-feature-inventory.md` at the workspace root).
@@ -173,7 +173,10 @@ Generated from the tree; updated by hand as each file is documented.
 | `src/features/chat/attachments/types.ts` | 47 | features-chat.md | ✅ |
 | `src/features/chat/attachments/useVoiceRecorder.ts` | 281 | features-chat.md | ✅ |
 | `src/features/chat/attachments/VoiceNoteRecorder.tsx` | 153 | features-chat.md | ✅ |
-| `src/features/chat/ChatScreen.tsx` | 1038 | features-chat.md | ✅ |
+| `src/features/chat/ChatScreen.tsx` | 458 | features-chat.md | ✅ |
+| `src/features/chat/chat-bubbles.tsx` | 331 | features-chat.md | ✅ |
+| `src/features/chat/chat-sheets.tsx` | 219 | features-chat.md | ✅ |
+| `src/features/chat/chat-blocks.ts` | 99 | features-chat.md | ✅ |
 | `src/features/chat/ConversationsScreen.tsx` | 626 | features-chat.md | ✅ |
 | `src/features/chat/historyPreviews.ts` | 48 | features-chat.md | ✅ |
 | `src/features/chat/media/AttachmentImage.tsx` | 113 | features-chat.md | ✅ |
