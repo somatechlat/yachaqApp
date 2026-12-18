@@ -1,6 +1,6 @@
 # API Layer — `src/api/`
 
-**Area:** 22 files, ~6.8k lines · **Depends on:** `01-architecture.md`, `auth.md` ·
+**Area:** 24 files, ~6.9k lines · **Depends on:** `01-architecture.md`, `auth.md` ·
 **Consumed by:** `state.md`, feature screens.
 
 ## 1. Scope
@@ -27,7 +27,9 @@ mobile design doc §4 and kept in sync with it exactly.
 | `history.ts` | 231 | Conversation transcript + token accounting (`history_get`) | `fetchHistory`, `ChatHistory`, `lastMessagePreview` |
 | `socket.ts` | 149 | socket.io push channel from the agent | `connectAgentSocket`, `AgentSocket`, `requestState` |
 | `chat-media.ts` | 342 | Attachment cache, uploads dir, transcription glue | `ensureCachedAttachment`, `transcribeWavUri`, `UPLOADS_DIR` |
-| `files.ts` | 921 | Work-dir filesystem: list/read/upload/download | `WorkDirEntry`, `WorkDirListing`, `WORK_DIR_ROOT`, `WORK_DIR_PROJECTS_DIR` |
+| `files.ts` | 263 | Work-dir filesystem: the public calls (list/info/upload/download/delete/rename/limits/root) | `fetchWorkDirListing`, `fetchWorkDirFileInfo`, `uploadWorkDirFiles`, `downloadWorkDirFile`, `fetchWorkDirRoot` |
+| `files-core.ts` | 370 | File-Browser shapes, runtime parsing, pure path model (root lock, symlink guard) | `WorkDirEntry`, `WorkDirListing`, `WorkDirFileInfo`, `WORK_DIR_ROOT`, `WORK_DIR_PROJECTS_DIR`, `resolveUnderRoot`, `resolveWorkDirSymlink` |
+| `files-transport.ts` | 370 | Signed wire: PoP GET JSON, byte-exact multipart upload, raw byte downloads | `signedGet`, `multipartRequest`, `requestDownload`, `deliverDownload` (internal) |
 | `projects.ts` | 425 | Projects API (`projects.py`): list/create/clone, git status | `ProjectData`, `parseProjectData`, `ChatProjectRef` |
 | `agent.ts` | 114 | Agent settings endpoints (same as web UI) | `fetchProjects`, `fetchAgentSettings`, `setAgentSettings` |
 | `agent-config.ts` | 620 | Agent-profile editor (`_agent_editor` + `_model_config`) | `AgentProfileInfo`, `ToolPolicyView`, `EditorModelSelection`, `MASTER_PROMPT_FILE` |
@@ -70,7 +72,8 @@ short clips. TTS via `synthesizeSpeech` (`_kokoro_tts`).
 
 ### 3.4 Files & projects
 
-`files.ts` maps the server work dir (`WORK_DIR_ROOT`), with the projects tree
+`files.ts` (with `files-core.ts` + `files-transport.ts`) maps the server work
+dir (`WORK_DIR_ROOT`), with the projects tree
 rooted at `WORK_DIR_PROJECTS_DIR` (`/a0/usr/projects`). Upload/download are
 chunked with limits (`WorkDirLimits`). `projects.ts` adds project-level
 operations and git status/commits (read-only rendering of the agent's git
@@ -110,5 +113,9 @@ state).
 
 - `agent-config.ts` (620 lines) is near the 650 split threshold — planned for
   the split pass only if it crosses; currently compliant.
-- `files.ts` (921) and `integrations.ts` (726) are over the 650 rule and are
+- ~~`files.ts` (921) over the 650 rule~~ — **split done**: `files-core.ts`
+  (shapes/parsing/paths) + `files-transport.ts` (signed wire); `files.ts` is
+  the 263-line public surface (re-exports the core, so `@/api/files` imports
+  are unchanged).
+- `integrations.ts` (726) is over the 650 rule and is
   scheduled for the split pass (tracker: "Split >650 files").
