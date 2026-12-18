@@ -17,7 +17,7 @@ This file updates with every documentation change.
 
 ## 1. Scope
 
-Covers everything under `app/src/` (184 source files, ~35k lines) plus the
+Covers everything under `app/src/` (191 source files, ~35k lines) plus the
 native modules under `app/modules/` and the SDK patch under `app/patches/`.
 Out of scope: `node_modules`, build output, the Agent Zero server side
 (see `docs/agent-zero-feature-inventory.md` at the workspace root).
@@ -116,7 +116,14 @@ Generated from the tree; updated by hand as each file is documented.
 | `src/state/theme-store.ts` | 35 | state.md | ✅ |
 | `src/state/ui-preferences-store.ts` | 132 | state.md | ✅ |
 | `src/i18n/index.ts` | 38 | i18n.md | ✅ |
-| `src/i18n/messages.ts` | 2264 | i18n.md | ✅ |
+| `src/i18n/messages.ts` | 102 | i18n.md | ✅ |
+| `src/i18n/catalog/shell.ts` | 283 | i18n.md | ✅ |
+| `src/i18n/catalog/auth.ts` | 317 | i18n.md | ✅ |
+| `src/i18n/catalog/chat.ts` | 291 | i18n.md | ✅ |
+| `src/i18n/catalog/agent.ts` | 408 | i18n.md | ✅ |
+| `src/i18n/catalog/settings.ts` | 519 | i18n.md | ✅ |
+| `src/i18n/catalog/projects.ts` | 232 | i18n.md | ✅ |
+| `src/i18n/catalog/integrations.ts` | 220 | i18n.md | ✅ |
 | `src/theme/fonts.ts` | 96 | theme.md | ✅ |
 | `src/theme/index.ts` | 5 | theme.md | ✅ |
 | `src/theme/palette.ts` | 146 | theme.md | ✅ |
