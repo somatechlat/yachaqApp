@@ -75,7 +75,7 @@ export function LockScreen() {
               setError(false);
               await unlock();
               if (useSessionStore.getState().status === 'paired') {
-                router.replace('/chat');
+                router.replace('/home');
                 return;
               }
               // Still locked → surface a retry message.

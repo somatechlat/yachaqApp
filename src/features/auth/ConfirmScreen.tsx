@@ -41,7 +41,7 @@ export function ConfirmScreen() {
 
   useEffect(() => {
     if (machine.status === 'paired') {
-      router.replace('/chat');
+      router.replace('/home');
     }
   }, [machine.status]);
 

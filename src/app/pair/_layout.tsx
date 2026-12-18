@@ -13,7 +13,7 @@ export default function PairLayout() {
   const status = useSessionStore((state) => state.status);
 
   if (status === 'paired') {
-    return <Redirect href="/chat" />;
+    return <Redirect href="/home" />;
   }
 
   return (
