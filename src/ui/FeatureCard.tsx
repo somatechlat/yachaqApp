@@ -26,14 +26,14 @@ export function FeatureCard({ icon, title, body }: FeatureCardProps) {
         borderWidth: theme.space.hairline,
         borderColor: theme.colors.border,
         borderRadius: theme.radius.card,
-        padding: theme.rem * 1.3,
+        padding: theme.rem * 1.05,
       }}
     >
-      <IconTile name={icon} size={38} />
-      <YachaqText role="card" size={theme.rem * 0.98} style={{ marginTop: theme.rem * 0.9 }}>
+      <IconTile name={icon} size={34} />
+      <YachaqText role="card" size={theme.rem * 0.98} style={{ marginTop: theme.rem * 0.7 }}>
         {title}
       </YachaqText>
-      <YachaqText role="body" muted size={theme.rem * 0.84} style={{ marginTop: theme.rem * 0.45 }}>
+      <YachaqText role="body" muted size={theme.rem * 0.84} style={{ marginTop: theme.rem * 0.35 }}>
         {body}
       </YachaqText>
     </View>

@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { currentAppVersion } from '@/api/device-info';
 import { useT } from '@/i18n';
@@ -25,8 +26,8 @@ function HeroPill({ icon, label }: { icon: 'fingerprint' | 'verified'; label: st
         flexDirection: 'row',
         alignItems: 'center',
         gap: theme.rem * 0.5,
-        height: 34,
-        paddingHorizontal: theme.rem * 1.1,
+        height: 31,
+        paddingHorizontal: theme.rem * 0.95,
         borderRadius: theme.radius.pill,
         backgroundColor: theme.colors.heroPillFill,
       }}
@@ -68,22 +69,35 @@ function VersionChip() {
  * Pairing entry — mockups' `welcome.html`. A dark page carrying a contained
  * brand hero-block (eyebrow, cropped display headline, lede, security pills),
  * two feature cards, then the pairing CTAs and a mono footer.
+ *
+ * RESPONSIVE: the whole page must complete at a glance on ANY phone — the
+ * vertical rhythm and the display line scale with the available height (`fit`
+ * factor, 0.72…1), short screens tighten and tall ones breathe, and narrow
+ * widths stack the feature cards. Nothing is tuned to one device size.
  */
 export function WelcomeScreen() {
   const theme = useTheme();
   const t = useT();
+  const { height, width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+
+  // Height-fit factor: chrome (status + nav bars) costs ~190dp; 700dp of
+  // content is the design budget. Clamped so type never becomes unreadable.
+  const fit = Math.min(1, Math.max(0.72, (height - 190) / 700));
+  const v = theme.rem * fit; // fitted vertical unit
+  const stackCards = width < 340;
 
   return (
     <Screen>
-      <View style={{ paddingHorizontal: theme.space.gutter, gap: theme.rem * 1.4 }}>
+      <View style={{ paddingHorizontal: theme.space.gutter, gap: v * 1.0, paddingBottom: insets.bottom + v * 0.8 }}>
         {/* top bar: wordmark + version */}
         <View
           style={{
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'space-between',
-            marginTop: theme.rem * 0.6,
-            marginBottom: theme.rem * 1.1,
+            marginTop: v * 0.35,
+            marginBottom: v * 0.75,
           }}
         >
           <Wordmark size={1.15 * theme.rem} />
@@ -93,25 +107,30 @@ export function WelcomeScreen() {
         {/* brand hero panel */}
         <HeroBlock>
           <Eyebrow label={t('welcome.eyebrow')} onHero />
-          <View style={{ marginTop: theme.rem * 1.2 }}>
-            <HeroText onHero>{t('welcome.hero')}</HeroText>
+          <View style={{ marginTop: v * 0.85 }}>
+            <HeroText onHero scale={0.85 * fit}>{t('welcome.hero')}</HeroText>
           </View>
           <YachaqText
             role="body"
             color={theme.colors.heroMuted}
-            size={theme.rem * 1.02}
-            style={{ marginTop: theme.rem * 1.05, lineHeight: theme.rem * 1.55 }}
+            size={theme.rem * 0.98}
+            style={{ marginTop: v * 0.8, lineHeight: theme.rem * 1.42 }}
           >
             {t('welcome.lead')}
           </YachaqText>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.rem * 0.65, marginTop: theme.rem * 1.6 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.rem * 0.55, marginTop: v * 1.0 }}>
             <HeroPill icon="fingerprint" label={t('welcome.pill.pop')} />
             <HeroPill icon="verified" label={t('welcome.pill.enclave')} />
           </View>
         </HeroBlock>
 
-        {/* feature cards */}
-        <View style={{ flexDirection: 'row', gap: theme.rem * 0.9 }}>
+        {/* feature cards (stacked on very narrow widths) */}
+        <View
+          style={{
+            flexDirection: stackCards ? 'column' : 'row',
+            gap: v * 0.8,
+          }}
+        >
           <FeatureCard
             icon="parity"
             title={t('welcome.feature.parity.title')}
@@ -125,7 +144,7 @@ export function WelcomeScreen() {
         </View>
 
         {/* CTAs */}
-        <View style={{ gap: theme.rem * 0.85, marginTop: theme.rem * 1.2 }}>
+        <View style={{ gap: v * 0.7, marginTop: v * 0.8 }}>
           <Button
             label={t('welcome.cta')}
             onPress={() => router.push('/pair/scan')}
@@ -144,7 +163,7 @@ export function WelcomeScreen() {
           role="code"
           muted
           size={theme.rem * 0.7}
-          style={{ textAlign: 'center', textTransform: 'uppercase', letterSpacing: theme.rem * 0.1, marginTop: theme.rem * 0.6 }}
+          style={{ textAlign: 'center', textTransform: 'uppercase', letterSpacing: theme.rem * 0.1, marginTop: v * 0.45 }}
         >
           {t('welcome.footer')}
         </YachaqText>

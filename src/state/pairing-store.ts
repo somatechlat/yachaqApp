@@ -103,7 +103,7 @@ export const usePairingStore = create<PairingStoreState>((set, get) => {
         // the exchange to a freshly generated key (§4.2). Ignore delete errors:
         // there may be no prior key.
         await deleteDeviceKey().catch(() => undefined);
-        // A companion that syncs over Socket.IO + many API calls must sign
+        // An assistant that syncs over Socket.IO + many API calls must sign
         // programmatically in the background. Gating _every_ signature behind a
         // fingerprint (`requireUserAuth: true` → per-op Keystore auth) makes the
         // sync client unusable and surfaces as "Call to function 'sign' has been
