@@ -149,13 +149,17 @@ never placeholder. Field names come from handler source, never invented.
 | **iOS simulator audit** (unpaired surfaces + route guards) | ✅ | welcome/scan/no-camera states honest; deep-link probes: `/home`+`/chat` guard correctly; **4 findings fixed**: Tema pill was a dead no-op (now wired to the theme engine), `CameraView` children warning (overlay → absolute sibling), `/lock` claimed a protected session on an unpaired device (now routes by real status), `(tabs)` sent `locked` → pairing instead of `/lock` |
 | **iOS paired QA** (QR pairing, voice journey, files, export) | ⏳ | **needs a physical iPhone** — simulator has no camera and no Secure Enclave (hardware fact, not a bug); deploy via `expo run:ios --device` (free Apple ID signing) when the device is available |
 | **Code documentation — complete (ISO-style)** | ✅ | `app/docs/code/` — 16 docs: index + architecture + 13 area docs; **complete per-file coverage matrix (184 files, 184 ✅)** in `00-index.md`; written for humans and agents; code is source of truth (doc/code mismatch = doc bug) |
+| **Post-pairing landing = Inicio** (not the old chat window) | ✅ | 3 hard-coded routes sent the user to `/chat` the moment pairing succeeded — `app/pair/_layout.tsx`, `ConfirmScreen.tsx`, `LockScreen.tsx` → all now `/home`, matching the approved flow `1 · Onboarding (QR) → 2 · Inicio → 3 · Chat`. **Verified on device** by firing `yachaq://pair/welcome` while paired: lands on Inicio with the action slider |
+| **Plain-language pass + banned word removed** | ✅ | `compañero/companion` out of all code and UI (political load in Ecuador) → *Asistente / Agente de IA*; jargon → plain: `ECDSA PoP`→*Conexión segura*, `prueba de posesión`→*Conexión segura y privada*, `Token`→*Código*, `enclave*`→*tu teléfono*. New jest guard blocks the banned word returning (caught a stray comment in `pairing-store.ts`). 30 tests green |
+| **Welcome fits one screen** | ✅ | no scroll, responsive fit factor, safe-area footer clearance (`HeroText.scale`, `useSafeAreaInsets`) |
+| **Release build with JS embedded** | ✅ | `expo run:android --variant release` writes `index.android.bundle` **inside** the APK — the phone runs the exact commit with no Wi-Fi fetch and no Metro/cache fallback. Debug builds load JS over the network (`__expo_url=http://…:808x`), which is why the phone kept showing stale code |
 
 ---
 
 ## Remaining work, in order
 
 1. ✅ **Code documentation** — complete: `app/docs/code/` (16 docs, 184/184 files tracked).
-2. ⏳ **Split every file >650 lines** (hard rule) — `messages.ts` 2,264 · `ChatScreen.tsx` 1,038 · `FilesScreen.tsx` 935 · `api/files.ts` 921 · `models-parts.tsx` 816 · `api/integrations.ts` 726 · `NotificationsScreen.tsx` 658. Follow the proven parts-pattern (`models-parts`, `device-parts`).
+2. ⏳ **Split every file >650 lines** (hard rule) — ⚠️ **rolled back on user decision (2026-12-18)**: the 7 mechanical splits were reverted (`reset` to `7eb1124`) because they carried risk with no feature value and coincided with a bad build. **Only the functional changes were re-applied** on top (plain-language + banned word, welcome one-screen, routing fix). Splits preserved in `backup/pre-restore-2026-12-18`. **Re-open only if the user asks** — do not re-split unilaterally.
 3. ⏳ **Optimization pass** (app + code) — after the split ("we will run this after we finish"). Includes restoring the pairing/token unit suites and pure-helper tests noted in the code docs.
 4. ⏳ **iOS paired QA** — physical iPhone when available (QR pairing → voice journey → files → export).
 5. ⏳ **Device E2E** (voice note transcript + answer, picture preview, projects → Files rooted, banner rotation, the 3 rebuilt settings screens + language switcher), then any fixes.
