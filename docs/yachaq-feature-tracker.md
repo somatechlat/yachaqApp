@@ -148,15 +148,20 @@ never placeholder. Field names come from handler source, never invented.
 | **iOS build green** (Xcode 26 / Swift 6 concurrency) | ✅ | `patches/expo-modules-jsi+58.0.24.patch` (`UncheckedSendable` backport at `withEncodedValue`, upstream fix identical) + `postinstall: patch-package`; SDK bumps via `expo install --fix`; clean `pod-install` |
 | **iOS simulator audit** (unpaired surfaces + route guards) | ✅ | welcome/scan/no-camera states honest; deep-link probes: `/home`+`/chat` guard correctly; **4 findings fixed**: Tema pill was a dead no-op (now wired to the theme engine), `CameraView` children warning (overlay → absolute sibling), `/lock` claimed a protected session on an unpaired device (now routes by real status), `(tabs)` sent `locked` → pairing instead of `/lock` |
 | **iOS paired QA** (QR pairing, voice journey, files, export) | ⏳ | **needs a physical iPhone** — simulator has no camera and no Secure Enclave (hardware fact, not a bug); deploy via `expo run:ios --device` (free Apple ID signing) when the device is available |
+| **Code documentation — complete (ISO-style)** | ✅ | `app/docs/code/` — 16 docs: index + architecture + 13 area docs; **complete per-file coverage matrix (184 files, 184 ✅)** in `00-index.md`; written for humans and agents; code is source of truth (doc/code mismatch = doc bug) |
 
 ---
 
 ## Remaining work, in order
 
-1. ⏳ **Device E2E** (voice note transcript + answer, picture preview, projects → Files rooted, banner rotation, the 3 rebuilt settings screens + language switcher), then any fixes.
-2. 🔑 **Generic connector packaging** (`_yachaq_connector` plugin + QR panel) — audit of stock-endpoint parity pending.
-3. ❌ **Notification settings** surface (per-type prefs) — or consciously descope.
-4. ❌ **Knowledge Base** decision: quick cleanup vs full "aprendizaje" redesign (user to pick).
-5. ❌ **Document editor** Phase 1+2 (docx preview + edit-by-conversation) — user to confirm.
+1. ✅ **Code documentation** — complete: `app/docs/code/` (16 docs, 184/184 files tracked).
+2. ⏳ **Split every file >650 lines** (hard rule) — `messages.ts` 2,264 · `ChatScreen.tsx` 1,038 · `FilesScreen.tsx` 935 · `api/files.ts` 921 · `models-parts.tsx` 816 · `api/integrations.ts` 726 · `NotificationsScreen.tsx` 658. Follow the proven parts-pattern (`models-parts`, `device-parts`).
+3. ⏳ **Optimization pass** (app + code) — after the split ("we will run this after we finish"). Includes restoring the pairing/token unit suites and pure-helper tests noted in the code docs.
+4. ⏳ **iOS paired QA** — physical iPhone when available (QR pairing → voice journey → files → export).
+5. ⏳ **Device E2E** (voice note transcript + answer, picture preview, projects → Files rooted, banner rotation, the 3 rebuilt settings screens + language switcher), then any fixes.
+6. 🔑 **Generic connector packaging** (`_yachaq_connector` plugin + QR panel) — audit of stock-endpoint parity pending.
+7. ❌ **Notification settings** surface (per-type prefs) — or consciously descope.
+8. ❌ **Knowledge Base** decision: quick cleanup vs full "aprendizaje" redesign (user to pick).
+9. ❌ **Document editor** Phase 1+2 (docx preview + edit-by-conversation) — user to confirm.
 
 *Update this file whenever a status changes. It commits with the app.*
