@@ -190,9 +190,9 @@ never placeholder. Field names come from handler source, never invented.
 | Machine-control chain (A0 CLI → WS → Mac) | ✅ | `_a0_connector` + `host-*` skills | doc §4.1–4.3 |
 | R5 login + desktop↔web sync architecture | ✅ | `POST /login`, session cookie, shared WS | doc §5.6 |
 | Deep-read 100% of Web UI code (canvas/surfaces + core + 41 plugins) | ✅ | `agent-zero-main/webui/` + `plugins/*/webui/` | doc §5.7–5.10 |
-| Desktop mocks D1–D11 (collapsible modern panels) | ✅ | design system `styles.css` + real screens §5.7–5.10 | `design/desktop.html` |
-| Web UI mocks W1–W4 (same UI, browser framing) | ✅ | idem | `design/web.html` |
-| **Bottom slide-up dock (Memoria · Modelos · Ajustes)** | ✅ | somaAgent01 `.dock` (grid-rows 0fr→1fr, 300 ms) merged into Yachaq `#FF4D00`; whole-bar click + handle + ×/Esc; status vitals (Cerebro·Sinc·Memoria·CTX%·modelo); real panel content (Memoria 1.284/umbral 0.70 · Modelos 4 slots 1M · Ajustes 7 grupos) | `design/desktop.html` + `design/web.html` |
+| Desktop mocks D1–D14 (collapsible modern panels + Canales + dock v5) | ✅ | design system `styles.css` + real screens §5.7–5.10 | `design/desktop.html` |
+| Web UI mocks W1–W12 (same UI, browser framing + Canales/Memoria/Modelos/Habilidades/Tareas/Ajustes/⌘K/dock) | ✅ | idem | `design/web.html` |
+| **Bottom slide-up dock (Memoria · Modelos · Ajustes)** | ✅ | somaAgent01 `.dock` (grid-rows 0fr→1fr, 300 ms) merged into Yachaq `#FF4D00`; **full-width, pinned to the bottom of the whole agent window on every authenticated screen — never on login**; panel slides up across the full window width; whole-bar click + handle + ×/Esc; status vitals (Cerebro·Sinc·Memoria·CTX%·modelo); real panel content (Memoria 1.284/umbral 0.70 · Modelos 4 slots 1M · Ajustes 7 grupos) | `design/desktop.html` + `design/web.html` |
 | **Bar placed only where valid (audit pass)** | ✅ | bar lives on the **authenticated app shell only** (D2–D10, W2–W4) + behind the ⌘K palette (D11). **Removed from login (D1/W1)** — not authenticated, nothing to act on. Every logged-in screen shows **closed bar in-window + open-version below** | idem |
 | Desktop app code (Expo + react-native-macos) | ⏳ | after mock approval | — |
 
