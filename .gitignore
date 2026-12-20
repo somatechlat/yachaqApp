@@ -34,8 +34,10 @@ design/shots/
 design/_preview-light.html
 *.pem
 
-# local env files
+# local env files and live instance config — never commit credentials
 .env*.local
+config/target.local.json
+*.keystore
 
 # typescript
 *.tsbuildinfo

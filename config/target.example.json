@@ -1,0 +1,29 @@
+{
+  "_warning": "TEMPLATE ONLY. Copy to target.local.json and fill in real values. target.local.json is gitignored.",
+  "target": {
+    "name": "your-instance-name",
+    "base_url": "https://your-agent-zero.example.com",
+    "agent_zero_version": "v2.16",
+    "commit_hash": "",
+    "checked_at": "",
+    "front": "",
+    "login_enforced": true
+  },
+  "auth": {
+    "api_key": "REPLACE_ME",
+    "api_key_env_var": "X-API-KEY",
+    "known_endpoints": {
+      "health": "GET /api/health",
+      "message": "POST /api/api_message",
+      "log": "GET|POST /api/api_log_get",
+      "files": "GET|POST /api/api_files_get",
+      "reset_chat": "POST /api/api_reset_chat",
+      "terminate_chat": "POST /api/api_terminate_chat"
+    }
+  },
+  "notes": [
+    "Never commit target.local.json.",
+    "Rotate any API key that has been shared or pasted anywhere.",
+    "The mobile app does not read this file - it holds device credentials in the Android Keystore / iOS Keychain."
+  ]
+}

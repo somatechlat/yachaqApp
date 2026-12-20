@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YACHAQ AI | Inteligencia Artificial entrenada para Ecuador</title>
+  <meta name="description" content="YACHAQ LLM EC — Modelo de inteligencia artificial fine-tuned con datos oficiales del Estado ecuatoriano. No alucina. Cita fuentes reales.">
+  <meta name="theme-color" content="#FF4D00">
+  <link rel="icon" type="image/png" href="assets/logo-yachaq.png">
+  <link rel="apple-touch-icon" href="assets/logo-yachaq.png">
+  <link rel="canonical" href="https://yachaq.ai/">
+  <link rel="alternate" hreflang="es-ec" href="https://yachaq.ai/">
+  <link rel="alternate" hreflang="x-default" href="https://yachaq.ai/">
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
+  <link rel="alternate" hreflang="es-ec" href="https://yachaq.ai/chat.html">
+  <link rel="alternate" hreflang="es-ec" href="https://yachaq.ai/fuentes.html">
+
+  <!-- SEO Meta -->
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <meta name="author" content="YACHAQ.AI">
+  <meta name="keywords" content="inteligencia artificial ecuador, IA ecuador, LLM ecuador, yachaq, modelo de lenguaje ecuador, SRI, INEC, BCE, leyes ecuador, IA latinoamérica, chatbot ecuador, datos oficiales ecuador">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="YACHAQ.AI | Inteligencia Artificial entrenada con datos oficiales del Ecuador">
+  <meta property="og:description" content="YACHAQ LLM EC es un modelo de inteligencia artificial fine-tuned con datos oficiales del Estado ecuatoriano. Consulta leyes, normativas, estadísticas y más con fuentes verificadas.">
+  <meta property="og:url" content="https://yachaq.ai/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="YACHAQ.AI">
+  <meta property="og:locale" content="es_EC">
+  <meta property="og:image" content="https://yachaq.ai/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Logo YACHAQ.AI">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="YACHAQ.AI | Inteligencia Artificial entrenada con datos oficiales del Ecuador">
+  <meta name="twitter:description" content="YACHAQ LLM EC es un modelo de inteligencia artificial fine-tuned con datos oficiales del Estado ecuatoriano. Consulta leyes, normativas, estadísticas y más con fuentes verificadas.">
+  <meta name="twitter:image" content="https://yachaq.ai/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Logo YACHAQ.AI">
+
+  <!-- Schema.org -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://yachaq.ai/#organization",
+        "name": "YACHAQ.AI",
+        "url": "https://yachaq.ai/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://yachaq.ai/assets/og-image.png",
+          "width": 1200,
+          "height": 630
+        },
+        "sameAs": [
+          "https://www.somatech.dev/",
+          "https://www.yachaq.dev/",
+          "https://www.yachaq.org/"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://yachaq.ai/#website",
+        "url": "https://yachaq.ai/",
+        "name": "YACHAQ.AI",
+        "publisher": { "@id": "https://yachaq.ai/#organization" },
+        "inLanguage": "es-EC"
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://yachaq.ai/#webpage",
+        "url": "https://yachaq.ai/",
+        "name": "YACHAQ.AI | Inteligencia Artificial entrenada con datos oficiales del Ecuador",
+        "description": "YACHAQ LLM EC es un modelo de inteligencia artificial fine-tuned con datos oficiales del Estado ecuatoriano. Consulta leyes, normativas, estadísticas y más con fuentes verificadas.",
+        "isPartOf": { "@id": "https://yachaq.ai/#website" },
+        "about": { "@id": "https://yachaq.ai/#organization" },
+        "inLanguage": "es-EC"
+      }
+    ]
+  }
+  </script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: { brand: '#FF4D00', ink: '#050505' },
+          fontFamily: { geist: ['Geist','sans-serif'], inter: ['Inter','sans-serif'], mono: ['JetBrains Mono','monospace'] }
+        }
+      }
+    }
+  </script>
+  <style>
+    @font-face { font-family: 'Geist'; src: url('https://cdn.jsdelivr.net/npm/geist-font@1.0.1/fonts/geist-sans/Geist-Regular.woff2') format('woff2'); font-weight: 400; }
+    @font-face { font-family: 'Geist'; src: url('https://cdn.jsdelivr.net/npm/geist-font@1.0.1/fonts/geist-sans/Geist-Bold.woff2') format('woff2'); font-weight: 700; }
+    @font-face { font-family: 'Geist'; src: url('https://cdn.jsdelivr.net/npm/geist-font@1.0.1/fonts/geist-sans/Geist-Black.woff2') format('woff2'); font-weight: 900; }
+    html { font-size: 85%; }
+    body { font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; overflow-x: hidden; }
+    .hero-text { font-family: 'Geist', sans-serif; font-size: clamp(3rem, 12vw, 10rem); line-height: 0.85; font-weight: 900; letter-spacing: -0.06em; }
+    .indent-block { padding-left: clamp(1.5rem, 5vw, 4rem); border-left: 1px solid currentColor; }
+    ::selection { background-color: #FF4D00; color: white; }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #FF4D00; border-radius: 10px; }
+
+    .card-brand { background: #f5f5f5; border: 1px solid rgba(0,0,0,0.05); transition: all 0.3s ease; }
+    .card-brand:hover { background: #FF4D00; border-color: #FF4D00; }
+    .card-brand:hover h3, .card-brand:hover h4, .card-brand:hover p, .card-brand:hover span { color: white; }
+    .dark .card-brand { background: rgba(255,255,255,0.03); border-color: rgba(255,255,255,0.05); }
+    .dark .card-brand:hover { background: #FF4D00; border-color: #FF4D00; }
+    .dark .card-brand p { color: rgba(255,255,255,0.55); }
+    .yq-faq { max-width: 52rem; }
+    .yq-faq-item { border: 1px solid rgba(0,0,0,0.08); border-radius: 1rem; padding: 0 1.25rem; margin-bottom: 0.75rem; background: #fafafa; }
+    .dark .yq-faq-item { background: rgba(255,255,255,0.03); border-color: rgba(255,255,255,0.08); }
+    .yq-faq-item summary { cursor: pointer; list-style: none; padding: 1.15rem 0; font-weight: 800; font-size: 1.05rem; }
+    .yq-faq-item summary::-webkit-details-marker { display: none; }
+    .yq-faq-item summary::after { content: '+'; float: right; color: #FF4D00; font-weight: 900; }
+    .yq-faq-item[open] summary::after { content: '–'; }
+    .yq-faq-item p { padding: 0 0 1.15rem; color: #555; line-height: 1.65; }
+    .dark .yq-faq-item p { color: rgba(255,255,255,0.55); }
+    .yq-faq-item a { color: #FF4D00; text-decoration: underline; }
+    .yq-plans-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1.25rem; }
+    @media (max-width: 900px) { .yq-plans-grid { grid-template-columns: 1fr; } }
+    .yq-plans-card { position: relative; border: 1px solid rgba(0,0,0,0.08); border-radius: 1.25rem; padding: 2rem; background: #fafafa; display: flex; flex-direction: column; }
+    .yq-plans-card.is-featured { border-color: #FF4D00; box-shadow: 0 18px 40px rgba(255,77,0,0.12); }
+    .yq-plans-badge { position: absolute; top: -0.75rem; left: 1.25rem; background: #FF4D00; color: #fff; font-size: 11px; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.35rem 0.75rem; border-radius: 999px; }
+    .yq-plans-name { font-size: 1.35rem; font-weight: 900; text-transform: uppercase; letter-spacing: -0.02em; margin-bottom: 0.5rem; }
+    .yq-plans-price { font-size: 2.75rem; font-weight: 900; letter-spacing: -0.04em; }
+    .yq-plans-period { font-size: 1rem; font-weight: 700; color: #666; margin-left: 0.25rem; }
+    .yq-plans-usage { margin: 0.75rem 0 1.25rem; color: #666; font-size: 0.95rem; }
+    .yq-plans-features { list-style: none; padding: 0; margin: 0 0 1.5rem; flex: 1; }
+    .yq-plans-features li { padding: 0.45rem 0; color: #444; border-bottom: 1px solid rgba(0,0,0,0.05); font-size: 0.95rem; }
+    .dark .yq-plans-features li { color: rgba(255,255,255,0.65); border-color: rgba(255,255,255,0.06); }
+    .yq-plans-cta { width: 100%; background: #FF4D00; color: #fff; border: 0; border-radius: 999px; padding: 0.95rem 1.25rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.8rem; cursor: pointer; }
+    .yq-plans-cta:hover { background: #111; }
+    .yq-plans-note { margin-top: 1.25rem; color: #666; font-size: 0.85rem; }
+    .dark .yq-plans-card { background: rgba(255,255,255,0.03); border-color: rgba(255,255,255,0.08); }
+    .dark .yq-plans-card.is-featured { border-color: #FF4D00; box-shadow: 0 18px 40px rgba(255,77,0,0.18); }
+    .dark .yq-plans-period { color: rgba(255,255,255,0.5); }
+    .dark .yq-plans-usage { color: rgba(255,255,255,0.65); }
+    .dark .yq-plans-note { color: rgba(255,255,255,0.5); }
+
+    .section-dark { background: #050505; color: #ffffff; }
+    .section-dark .card-brand { background: #121212; border-color: rgba(255,255,255,0.06); }
+    .section-dark .card-brand p { color: rgba(255,255,255,0.55); }
+    .section-dark .card-brand:hover p { color: white; }
+    .section-dark .text-gray-500, .section-dark .text-gray-400 { color: rgba(255,255,255,0.5); }
+
+    .lang-option.active { background: #FF4D00; color: white; }
+    @media (max-width: 768px) {
+      .card-brand { padding: 1.5rem !important; }
+      .card-brand h3, .card-brand h4 { font-size: 1rem; }
+      .gap-16 { gap: 2rem !important; }
+    }
+
+    .no-scroll { overflow: hidden; }
+    #mobile-menu { display: none; }
+    #mobile-menu.menu-open { display: block; animation: menuFadeIn 0.25s ease; }
+    @keyframes menuFadeIn { from { opacity: 0; } to { opacity: 1; } }
+  </style>
+</head>
+<body class="transition-colors duration-300 bg-white text-ink dark:bg-ink dark:text-white">
+
+<!-- NAVIGATION -->
+<header id="main-nav" class="fixed top-0 left-0 right-0 z-50 border-b border-black/5 bg-white/95 backdrop-blur-xl transition-all duration-300 dark:border-white/10 dark:bg-black/90">
+  <div class="max-w-[1440px] mx-auto px-6 lg:px-12">
+    <div class="flex justify-between items-center h-20 md:h-44">
+      <!-- Logo -->
+      <a href="/" class="flex items-center group flex-shrink-0">
+        <span class="text-lg md:text-2xl font-black tracking-tight uppercase">YACHAQ<span class="text-brand">.AI</span></span>
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden lg:flex items-center">
+        <a href="/" class="px-5 h-20 md:h-44 flex items-center text-[11px] font-black uppercase tracking-[0.2em] text-gray-400 hover:text-ink dark:hover:text-white transition-all">Inicio</a>
+        <a href="chat.html" class="px-5 h-20 md:h-44 flex items-center text-[11px] font-black uppercase tracking-[0.2em] text-gray-400 hover:text-ink dark:hover:text-white transition-all">Chat</a>
+        <a href="fuentes.html" class="px-5 h-20 md:h-44 flex items-center text-[11px] font-black uppercase tracking-[0.2em] text-gray-400 hover:text-ink dark:hover:text-white transition-all">Fuentes</a>
+        <a href="https://www.somatech.dev/" target="_blank" rel="noopener" class="px-5 h-20 md:h-44 flex items-center text-[11px] font-black uppercase tracking-[0.2em] text-gray-400 hover:text-ink dark:hover:text-white transition-all">SomaTech</a>
+      </nav>
+
+      <!-- Right side -->
+      <div class="flex items-center gap-3">
+        <!-- Language Switcher -->
+        <div class="relative" id="lang-menu">
+          <button id="lang-btn" class="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.2em] text-gray-400 hover:text-brand transition-colors h-10 px-3">
+            <span id="current-lang">ES</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div id="lang-dropdown" class="absolute right-0 top-full mt-2 w-40 bg-white dark:bg-ink border border-black/5 dark:border-white/10 rounded-xl shadow-xl opacity-0 invisible transition-all duration-200 z-50 overflow-hidden">
+            <button data-lang="es" class="lang-option w-full text-left px-5 py-3 text-[11px] font-black uppercase tracking-wider hover:bg-brand hover:text-white transition-colors">ES — Espanol</button>
+            <button data-lang="en" class="lang-option w-full text-left px-5 py-3 text-[11px] font-black uppercase tracking-wider hover:bg-brand hover:text-white transition-colors">EN — English</button>
+          </div>
+        </div>
+
+        <!-- Theme Toggle -->
+        <button id="theme-toggle" aria-label="Toggle Theme" class="text-gray-400 hover:text-brand transition-colors p-2">
+          <svg id="sun-icon" class="hidden dark:block" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <svg id="moon-icon" class="block dark:hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+
+        <!-- Mobile Hamburger -->
+        <button id="mobile-menu-btn" aria-label="Menu" class="lg:hidden text-gray-400 hover:text-brand transition-colors p-2">
+          <svg id="menu-open-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
+          <svg id="menu-close-icon" class="hidden" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+
+        <!-- CTA -->
+        <a href="chat.html" class="hidden sm:inline-flex items-center px-6 py-3 bg-brand text-white text-[11px] font-black uppercase tracking-[0.1em] rounded-full hover:bg-black dark:hover:bg-white dark:hover:text-black transition-all shadow-lg shadow-black/5">Probar Chat</a>
+      </div>
+    </div>
+  </div>
+
+</header>
+
+<!-- Mobile Menu Overlay -->
+<div id="mobile-menu" class="lg:hidden fixed inset-x-0 top-20 md:top-44 bottom-0 bg-white/95 dark:bg-ink/95 backdrop-blur-xl border-t border-black/5 dark:border-white/10 overflow-y-auto z-50">
+  <div class="max-w-[1440px] mx-auto px-6 py-8 space-y-1">
+    <a href="/" class="mobile-link block py-6 text-base font-black uppercase tracking-wider text-ink dark:text-white border-b border-black/5 dark:border-white/5">Inicio</a>
+    <a href="chat.html" class="mobile-link block py-6 text-base font-black uppercase tracking-wider text-ink dark:text-white border-b border-black/5 dark:border-white/5">Chat</a>
+    <a href="fuentes.html" class="mobile-link block py-6 text-base font-black uppercase tracking-wider text-ink dark:text-white border-b border-black/5 dark:border-white/5">Fuentes</a>
+    <a href="https://www.somatech.dev/" target="_blank" rel="noopener" class="mobile-link block py-6 text-base font-black uppercase tracking-wider text-ink dark:text-white border-b border-black/5 dark:border-white/5">SomaTech</a>
+    <a href="chat.html" class="mobile-link block w-full text-center mt-8 px-6 py-5 bg-brand text-white text-base font-black uppercase tracking-[0.1em] rounded-full">Probar Chat</a>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="bg-brand text-white min-h-screen flex flex-col justify-end pt-28 md:pt-56 pb-20 lg:pb-32 relative overflow-hidden">
+  <div class="absolute top-0 left-[25%] w-px h-full bg-white/10 hidden lg:block"></div>
+  <div class="absolute top-0 left-[50%] w-px h-full bg-white/10 hidden lg:block"></div>
+  <div class="absolute top-0 left-[75%] w-px h-full bg-white/10 hidden lg:block"></div>
+  <div class="max-w-[1440px] mx-auto px-6 lg:px-12 w-full relative z-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-0">
+      <div class="lg:col-span-12">
+        <div class="mb-12">
+          <img src="assets/logo-yachaq-clean.png" alt="YACHAQ" class="w-48 h-48 md:w-80 md:h-80 lg:w-[28rem] lg:h-[28rem] object-contain opacity-90">
+        </div>
+        <h1 class="hero-text uppercase mb-20 select-none">
+          <span>Inteligencia</span><br>
+          <span>Artificial</span><br>
+          <span>Ecuatoriana</span>
+        </h1>
+        <div class="indent-block lg:ml-[25%] max-w-4xl border-white/30">
+          <p class="text-2xl lg:text-5xl font-bold tracking-tight leading-[1.05] mb-8 text-left md:text-justify">
+            YACHAQ LLM EC — entrenado con datos oficiales de 98 instituciones del Estado ecuatoriano. No alucina. Cita fuentes reales.
+          </p>
+          <div class="flex flex-wrap gap-4 mb-12">
+            <span class="px-4 py-2 bg-white/20 rounded-full text-[10px] font-black uppercase tracking-widest">98 Instituciones</span>
+            <span class="px-4 py-2 bg-white/20 rounded-full text-[10px] font-black uppercase tracking-widest">SRI / INEC / BCE</span>
+            <span class="px-4 py-2 bg-white/20 rounded-full text-[10px] font-black uppercase tracking-widest">Open Source</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-10">
+            <a href="chat.html" class="flex items-center gap-4 text-[11px] font-black uppercase tracking-[0.4em] border-b-2 border-white pb-2 hover:opacity-70 transition-opacity">
+              <span>Probar el Chat</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </a>
+            <a href="#modelo" class="flex items-center gap-4 text-[11px] font-black uppercase tracking-[0.4em] border-b-2 border-white pb-2 hover:opacity-70 transition-opacity">
+              <span>Ver el Modelo</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUTH BANNER -->
+<section class="pt-48 pb-32 bg-white dark:bg-ink transition-colors duration-500">
+  <div class="max-w-[1440px] mx-auto px-6 lg:px-12">
+    <div class="flex items-center gap-4 mb-10">
+      <span class="h-px w-16 bg-brand"></span>
+      <span class="text-[11px] font-black uppercase tracking-[0.5em] text-brand">Por Que No Alucina</span>
+    </div>
+    <h2 class="hero-text uppercase mb-16">No aprendio de<br>internet. Aprendio<br>de Ecuador.</h2>
+    <p class="text-2xl lg:text-4xl text-gray-500 dark:text-gray-400 font-bold leading-tight max-w-4xl tracking-tight mb-24">
+      Mientras otros LLMs inventan leyes, articulos y cifras, YACHAQ cita el articulo exacto del COIP, la resolucion real del SRI, o el dato oficial del INEC.
+    </p>
+
+    <div class="yq-faq" id="faq">
+      <details class="yq-faq-item" open>
+        <summary>¿Qué es YACHAQ.AI?</summary>
+        <p>Un agente de IA entrenado con datos oficiales del Estado ecuatoriano (SRI, INEC, COIP, MSP, IESS y más). Responde con fuentes reales, no con inventos de internet.</p>
+      </details>
+      <details class="yq-faq-item">
+        <summary>¿De dónde salen sus respuestas?</summary>
+        <p>De 98 instituciones y más de 1.500 datasets oficiales: Registro Oficial, datosabiertos.gob.ec, normativa y estadísticas públicas. Puedes ver el detalle en <a href="fuentes.html">Fuentes de Datos</a>.</p>
+      </details>
+      <details class="yq-faq-item">
+        <summary>¿Puede equivocarse o “alucinar”?</summary>
+        <p>Está diseñado para citar el artículo o la resolución exacta. Aun así, siempre verifica la fuente oficial antes de tomar decisiones legales o tributarias.</p>
+      </details>
+      <details class="yq-faq-item">
+        <summary>¿Qué incluye la demo gratis?</summary>
+        <p>Chat con datos oficiales y hasta <strong>2 documentos por sesión</strong> (Word, PDF, etc.). Cuando se acabe la cuota, te invitamos a suscribirte.</p>
+      </details>
+      <details class="yq-faq-item">
+        <summary>¿Cómo me suscribo y qué pasa después del pago?</summary>
+        <p>Elige un plan, deja tu correo y nombre en el chat. Un <strong>asesor de YACHAQ</strong> te contacta, confirma el pago y activa tu acceso.</p>
+      </details>
+      <details class="yq-faq-item">
+        <summary>¿Es seguro? ¿Y mis datos?</summary>
+        <p>Usamos tus datos solo para contactarte y activar el servicio, conforme a la LOPDP. El chat se borra al cerrar; los leads de contacto se conservan para el asesor.</p>
+      </details>
+      <details class="yq-faq-item">
+        <summary>¿Sirve para empresas?</summary>
+        <p>Sí. El plan Enterprise incluye mayor volumen, soporte y onboarding. Escríbenos desde el chat o la sección de planes.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- THE MODEL -->
+<section id="modelo" class="pt-48 pb-64 section-dark transition-colors duration-500">
+  <div class="max-w-[1440px] mx-auto px-6 lg:px-12">
+    <div class="flex items-center gap-4 mb-10">
+      <span class="h-px w-16 bg-brand"></span>
+      <span class="text-[11px] font-black uppercase tracking-[0.5em] text-brand">El Modelo</span>
+    </div>
+    <h2 class="hero-text uppercase mb-16">YACHAQ<br>LLM EC</h2>
+    <p class="text-2xl lg:text-4xl text-gray-500 font-bold leading-tight max-w-4xl tracking-tight mb-24">
+      Mas de un anio de entrenamiento en Amazon SageMaker. 1,573 datasets. 3,212 recursos. 98 instituciones. Un solo modelo que entiende Ecuador.
+    </p>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-24">
+      <div class="card-brand group p-14 rounded-2xl flex flex-col h-full">
+        <div class="flex justify-between items-start mb-10">
+          <h3 class="text-2xl font-black uppercase tracking-tight group-hover:text-white transition-colors">Entrenamiento Real</h3>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="opacity-0 group-hover:opacity-100 transition-all text-brand group-hover:text-white"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </div>
+        <p class="text-base text-gray-500 leading-relaxed mb-6 flex-grow">Todos los datasets abiertos de datosabiertos.gob.ec. Resoluciones del Registro Oficial. Jurisprudencia de la Funcion Judicial. Normativa SRI, IESS, BCE, SCVS.</p>
+        <span class="text-sm font-black uppercase tracking-wider text-brand group-hover:text-white transition-colors">Ver Fuentes &rarr;</span>
+      </div>
+      <div class="card-brand group p-14 rounded-2xl flex flex-col h-full">
+        <div class="flex justify-between items-start mb-10">
+          <h3 class="text-2xl font-black uppercase tracking-tight group-hover:text-white transition-colors">Open Source</h3>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="opacity-0 group-hover:opacity-100 transition-all text-brand group-hover:text-white"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </div>
+        <p class="text-base text-gray-500 leading-relaxed mb-6 flex-grow">Apache 2.0. El codigo es suyo. Puede auditarlo, modificarlo, y desplegarlo donde quiera. Sin vendor lock-in. Sin dependencia de corporaciones extranjeras.</p>
+        <span class="text-sm font-black uppercase tracking-wider text-brand group-hover:text-white transition-colors">GitHub &rarr;</span>
+      </div>
+      <div class="card-brand group p-14 rounded-2xl flex flex-col h-full">
+        <div class="flex justify-between items-start mb-10">
+          <h3 class="text-2xl font-black uppercase tracking-tight group-hover:text-white transition-colors">Multilingue</h3>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="opacity-0 group-hover:opacity-100 transition-all text-brand group-hover:text-white"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </div>
+        <p class="text-base text-gray-500 leading-relaxed mb-6 flex-grow">Espanol ecuatoriano, Kichwa, y Quechua. Entiende el contexto andino, las normativas locales, y el lenguaje juridico-tributario especifico del Ecuador.</p>
+        <span class="text-sm font-black uppercase tracking-wider text-brand group-hover:text-white transition-colors">Ver Idiomas &rarr;</span>
+      </div>
+      <div class="card-brand group p-14 rounded-2xl flex flex-col h-full">
+        <div class="flex justify-between items-start mb-10">
+          <h3 class="text-2xl font-black uppercase tracking-tight group-hover:text-white transition-colors">Soberania de Datos</h3>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="opacity-0 group-hover:opacity-100 transition-all text-brand group-hover:text-white"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </div>
+        <p class="text-base text-gray-500 leading-relaxed mb-6 flex-grow">LOPDP compliant. Edge-first processing. Ningun dato de sus clientes sale de sus servidores a menos que usted decida. Despliegue on-premise o en nubes soberanas.</p>
+        <span class="text-sm font-black uppercase tracking-wider text-brand group-hover:text-white transition-colors">Seguridad &rarr;</span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-10">
+      <div class="text-center">
+        <div class="text-5xl font-black tracking-tighter text-brand mb-3">1,573</div>
+        <div class="text-[11px] font-black uppercase tracking-widest text-gray-500">Datasets</div>
+      </div>
+      <div class="text-center">
+        <div class="text-5xl font-black tracking-tighter text-brand mb-3">3,212</div>
+        <div class="text-[11px] font-black uppercase tracking-widest text-gray-500">Recursos</div>
+      </div>
+      <div class="text-center">
+        <div class="text-5xl font-black tracking-tighter text-brand mb-3">98</div>
+        <div class="text-[11px] font-black uppercase tracking-widest text-gray-500">Instituciones</div>
+      </div>
+      <div class="text-center">
+        <div class="text-5xl font-black tracking-tighter text-brand mb-3">25+</div>
+        <div class="text-[11px] font-black uppercase tracking-widest text-gray-500">Anos SRI</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DATA SOURCES PREVIEW -->
+<section class="pt-48 pb-64 bg-gray-50 dark:bg-white/[0.02] transition-colors duration-500">
+  <div class="max-w-[1440px] mx-auto px-6 lg:px-12">
+    <div class="flex items-center gap-4 mb-10">
+      <span class="h-px w-16 bg-brand"></span>
+      <span class="text-[11px] font-black uppercase tracking-[0.5em] text-brand">Fuentes Oficiales</span>
+    </div>
+    <h2 class="hero-text uppercase mb-16">Datos del<br>Estado Real</h2>
+    <p class="text-2xl lg:text-4xl text-gray-500 dark:text-gray-400 font-bold leading-tight max-w-4xl tracking-tight mb-24">
+      Entrenado con todos los datasets publicos de datosabiertos.gob.ec, mas resoluciones del Registro Oficial, jurisprudencia, y normativa regulatoria.
+    </p>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
+      <div class="card-brand group p-10 rounded-2xl">
+        <h3 class="text-xl font-black uppercase tracking-tight mb-4 group-hover:text-white transition-colors">Tributario</h3>
+        <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed mb-6">SRI — 25+ anos de datos tributarios. Resoluciones, reglamentos, formularios, normativa de retenciones.</p>
+        <span class="text-[11px] font-black uppercase tracking-wider text-brand group-hover:text-white transition-colors">SRI &rarr;</span>
+      </div>
+      <div class="card-brand group p-10 rounded-2xl">
+        <h3 class="text-xl font-black uppercase tracking-tight mb-4 group-hover:text-white transition-colors">Estadisticas</h3>
+        <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed mb-6">INEC — Censos, encuestas, indicadores economicos, demografia, estadisticas sociales y laborales.</p>
+        <span class="text-[11px] font-black uppercase tracking-wider text-brand group-hover:text-white transition-colors">INEC &rarr;</span>
+      </div>
+      <div class="card-brand group p-10 rounded-2xl">
+        <h3 class="text-xl font-black uppercase tracking-tight mb-4 group-hover:text-white transition-colors">Legal</h3>
+        <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed mb-6">Asamblea, Funcion Judicial, COIP, Constitucion, Codigo Civil, jurisprudencia completa.</p>
+        <span class="text-[11px] font-black uppercase tracking-wider text-brand group-hover:text-white transition-colors">Legal &rarr;</span>
+      </div>
+      <div class="card-brand group p-10 rounded-2xl">
+        <h3 class="text-xl font-black uppercase tracking-tight mb-4 group-hover:text-white transition-colors">Financiero</h3>
+        <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed mb-6">BCE, SCVS, Superbancos — Estadisticas monetarias, regulacion financiera, mercado de valores.</p>
+        <span class="text-[11px] font-black uppercase tracking-wider text-brand group-hover:text-white transition-colors">Finanzas &rarr;</span>
+      </div>
+      <div class="card-brand group p-10 rounded-2xl">
+        <h3 class="text-xl font-black uppercase tracking-tight mb-4 group-hover:text-white transition-colors">Salud</h3>
+        <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed mb-6">IESS, MSP — Protocolos medicos, normativa sanitaria, registros de medicamentos, cobertura.</p>
+        <span class="text-[11px] font-black uppercase tracking-wider text-brand group-hover:text-white transition-colors">Salud &rarr;</span>
+      </div>
+      <div class="card-brand group p-10 rounded-2xl">
+        <h3 class="text-xl font-black uppercase tracking-tight mb-4 group-hover:text-white transition-colors">Energia</h3>
+        <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed mb-6">CENACE, CELEC, ARCONEL — Datos del sector electrico, regulacion, generacion, distribucion.</p>
+        <span class="text-[11px] font-black uppercase tracking-wider text-brand group-hover:text-white transition-colors">Energia &rarr;</span>
+      </div>
+    </div>
+
+    <div class="text-center">
+      <a href="fuentes.html" class="inline-flex items-center gap-4 text-[11px] font-black uppercase tracking-[0.4em] border-b-2 border-brand pb-2 hover:opacity-70 transition-opacity text-brand">
+        <span>Ver todas las 98 instituciones</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- SECTORS -->
+<section class="pt-48 pb-64 section-dark transition-colors duration-500">
+  <div class="max-w-[1440px] mx-auto px-6 lg:px-12">
+    <div class="flex items-center gap-4 mb-10">
+      <span class="h-px w-16 bg-brand"></span>
+      <span class="text-[11px] font-black uppercase tracking-[0.5em] text-brand">Sectores</span>
+    </div>
+    <h2 class="hero-text uppercase mb-16">Para Empresas<br>Que No Pueden<br>Equivocarse</h2>
+    <p class="text-2xl lg:text-4xl text-gray-500 font-bold leading-tight max-w-4xl tracking-tight mb-24">
+      Sectores donde una respuesta inventada cuesta millones. YACHAQ entrega precision factual con fuentes verificables.
+    </p>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="card-brand group p-14 rounded-2xl flex flex-col h-full">
+        <div class="flex justify-between items-start mb-10">
+          <h3 class="text-2xl font-black uppercase tracking-tight group-hover:text-white transition-colors">Gobierno</h3>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="opacity-0 group-hover:opacity-100 transition-all text-brand group-hover:text-white"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </div>
+        <p class="text-base text-gray-500 leading-relaxed mb-6 flex-grow">Tramites, atencion ciudadana, normativa publica. Cita resoluciones reales del Registro Oficial y la Asamblea.</p>
+        <div class="flex flex-wrap gap-2"><span class="text-sm font-black uppercase tracking-wider text-gray-500">SomaAgent01</span><span class="text-sm font-black uppercase tracking-wider text-gray-500">AgentVoiceVox</span></div>
+      </div>
+      <div class="card-brand group p-14 rounded-2xl flex flex-col h-full">
+        <div class="flex justify-between items-start mb-10">
+          <h3 class="text-2xl font-black uppercase tracking-tight group-hover:text-white transition-colors">Legal / Tributario</h3>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="opacity-0 group-hover:opacity-100 transition-all text-brand group-hover:text-white"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </div>
+        <p class="text-base text-gray-500 leading-relaxed mb-6 flex-grow">Contratos, consultas juridicas, cumplimiento SRI. Articulos del COIP citados textualmente. No inventa jurisprudencia.</p>
+        <div class="flex flex-wrap gap-2"><span class="text-sm font-black uppercase tracking-wider text-gray-500">Yachaq LLM EC</span><span class="text-sm font-black uppercase tracking-wider text-gray-500">SomaBrain</span></div>
+      </div>
+      <div class="card-brand group p-14 rounded-2xl flex flex-col h-full">
+        <div class="flex justify-between items-start mb-10">
+          <h3 class="text-2xl font-black uppercase tracking-tight group-hover:text-white transition-colors">Salud</h3>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="opacity-0 group-hover:opacity-100 transition-all text-brand group-hover:text-white"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </div>
+        <p class="text-base text-gray-500 leading-relaxed mb-6 flex-grow">Protocolos del MSP, normativa IESS, historias clinicas. No inventa diagnosticos. Cita protocolos oficiales.</p>
+        <div class="flex flex-wrap gap-2"><span class="text-sm font-black uppercase tracking-wider text-gray-500">YACHAQ</span><span class="text-sm font-black uppercase tracking-wider text-gray-500">SomaFractalMemory</span></div>
+      </div>
+      <div class="card-brand group p-14 rounded-2xl flex flex-col h-full">
+        <div class="flex justify-between items-start mb-10">
+          <h3 class="text-2xl font-black uppercase tracking-tight group-hover:text-white transition-colors">Banca / Finanzas</h3>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="opacity-0 group-hover:opacity-100 transition-all text-brand group-hover:text-white"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </div>
+        <p class="text-base text-gray-500 leading-relaxed mb-6 flex-grow">Atencion al cliente, compliance, regulacion Superbancos. Respuestas auditables y trazables.</p>
+        <div class="flex flex-wrap gap-2"><span class="text-sm font-black uppercase tracking-wider text-gray-500">Voyant</span><span class="text-sm font-black uppercase tracking-wider text-gray-500">Yachaq LLM EC</span></div>
+      </div>
+      <div class="card-brand group p-14 rounded-2xl flex flex-col h-full">
+        <div class="flex justify-between items-start mb-10">
+          <h3 class="text-2xl font-black uppercase tracking-tight group-hover:text-white transition-colors">Agro / Comercio</h3>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="opacity-0 group-hover:opacity-100 transition-all text-brand group-hover:text-white"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </div>
+        <p class="text-base text-gray-500 leading-relaxed mb-6 flex-grow">Asistencia tecnica del MAGAP, comercializacion, regulacion aduanera SENAE. Contexto productivo real.</p>
+        <div class="flex flex-wrap gap-2"><span class="text-sm font-black uppercase tracking-wider text-gray-500">VORTEX</span><span class="text-sm font-black uppercase tracking-wider text-gray-500">Voyant</span></div>
+      </div>
+      <div class="card-brand group p-14 rounded-2xl flex flex-col h-full">
+        <div class="flex justify-between items-start mb-10">
+          <h3 class="text-2xl font-black uppercase tracking-tight group-hover:text-white transition-colors">Educacion</h3>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="opacity-0 group-hover:opacity-100 transition-all text-brand group-hover:text-white"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </div>
+        <p class="text-base text-gray-500 leading-relaxed mb-6 flex-grow">Tutores virtuales en espanol, Kichwa y Quechua. Curriculum MINEDUC. Evaluacion automatica.</p>
+        <div class="flex flex-wrap gap-2"><span class="text-sm font-black uppercase tracking-wider text-gray-500">Yachaq LLM EC</span><span class="text-sm font-black uppercase tracking-wider text-gray-500">SomaAgent01</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STACK -->
+<section class="pt-48 pb-64 bg-white dark:bg-ink transition-colors duration-500">
+  <div class="max-w-[1440px] mx-auto px-6 lg:px-12">
+    <div class="flex items-center gap-4 mb-10">
+      <span class="h-px w-16 bg-brand"></span>
+      <span class="text-[11px] font-black uppercase tracking-[0.5em] text-brand">Stack Tecnologico</span>
+    </div>
+    <h2 class="hero-text uppercase mb-16">No Es Solo<br>Un Modelo.</h2>
+    <p class="text-2xl lg:text-4xl text-gray-500 dark:text-gray-400 font-bold leading-tight max-w-4xl tracking-tight mb-24">
+      YACHAQ LLM EC es la capa neuronal del ecosistema SomaTech LAT. Agentes, memoria, orquestacion, y soberania de datos.
+    </p>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="card-brand group p-14 rounded-2xl flex flex-col h-full">
+        <div class="flex justify-between items-start mb-10">
+          <h3 class="text-2xl font-black uppercase tracking-tight group-hover:text-white transition-colors">SomaAgent01</h3>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="opacity-0 group-hover:opacity-100 transition-all text-brand group-hover:text-white"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </div>
+        <p class="text-base text-gray-500 dark:text-gray-400 leading-relaxed mb-6 flex-grow">Agente autonomo que orquesta equipos de especialistas, construye conocimiento duradero y trabaja contigo.</p>
+        <span class="text-sm font-black uppercase tracking-wider text-brand group-hover:text-white transition-colors">Ver producto &rarr;</span>
+      </div>
+      <div class="card-brand group p-14 rounded-2xl flex flex-col h-full">
+        <div class="flex justify-between items-start mb-10">
+          <h3 class="text-2xl font-black uppercase tracking-tight group-hover:text-white transition-colors">SomaBrain</h3>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="opacity-0 group-hover:opacity-100 transition-all text-brand group-hover:text-white"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </div>
+        <p class="text-base text-gray-500 dark:text-gray-400 leading-relaxed mb-6 flex-grow">Memoria cognitiva de largo plazo. 8,192 dimensiones, O(1) retrieval, neuromodulacion biologica. Cada conversacion enriquece el sistema.</p>
+        <span class="text-sm font-black uppercase tracking-wider text-brand group-hover:text-white transition-colors">Ver producto &rarr;</span>
+      </div>
+      <div class="card-brand group p-14 rounded-2xl flex flex-col h-full">
+        <div class="flex justify-between items-start mb-10">
+          <h3 class="text-2xl font-black uppercase tracking-tight group-hover:text-white transition-colors">SomaFractalMemory</h3>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="opacity-0 group-hover:opacity-100 transition-all text-brand group-hover:text-white"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </div>
+        <p class="text-base text-gray-500 dark:text-gray-400 leading-relaxed mb-6 flex-grow">Arquitectura de memoria avanzada que conecta conceptos de forma fractal, imitando el razonamiento humano.</p>
+        <span class="text-sm font-black uppercase tracking-wider text-brand group-hover:text-white transition-colors">Ver producto &rarr;</span>
+      </div>
+      <div class="card-brand group p-14 rounded-2xl flex flex-col h-full">
+        <div class="flex justify-between items-start mb-10">
+          <h3 class="text-2xl font-black uppercase tracking-tight group-hover:text-white transition-colors">SomaAgentHub</h3>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="opacity-0 group-hover:opacity-100 transition-all text-brand group-hover:text-white"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </div>
+        <p class="text-base text-gray-500 dark:text-gray-400 leading-relaxed mb-6 flex-grow">Orquestacion multi-agente a escala. Kubernetes, Temporal, gateway API, motor de politicas. Un conductor, multiples especialistas.</p>
+        <span class="text-sm font-black uppercase tracking-wider text-brand group-hover:text-white transition-colors">Ver producto &rarr;</span>
+      </div>
+      <div class="card-brand group p-14 rounded-2xl flex flex-col h-full">
+        <div class="flex justify-between items-start mb-10">
+          <h3 class="text-2xl font-black uppercase tracking-tight group-hover:text-white transition-colors">Voyant</h3>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="opacity-0 group-hover:opacity-100 transition-all text-brand group-hover:text-white"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </div>
+        <p class="text-base text-gray-500 dark:text-gray-400 leading-relaxed mb-6 flex-grow">Inteligencia de datos autonoma. Conecta, limpia, analiza. Airbyte, Iceberg, Trino, 15+ MCP tools. 23 conectores de datos.</p>
+        <span class="text-sm font-black uppercase tracking-wider text-brand group-hover:text-white transition-colors">Ver producto &rarr;</span>
+      </div>
+      <div class="card-brand group p-14 rounded-2xl flex flex-col h-full">
+        <div class="flex justify-between items-start mb-10">
+          <h3 class="text-2xl font-black uppercase tracking-tight group-hover:text-white transition-colors">YACHAQ</h3>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="opacity-0 group-hover:opacity-100 transition-all text-brand group-hover:text-white"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </div>
+        <p class="text-base text-gray-500 dark:text-gray-400 leading-relaxed mb-6 flex-grow">Soberania de datos personales. Edge-first, consentimiento explicito, blockchain, k-anonymity. LOPDP compliant.</p>
+        <span class="text-sm font-black uppercase tracking-wider text-brand group-hover:text-white transition-colors">Ver producto &rarr;</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="pt-48 pb-64 section-dark transition-colors duration-500">
+  <div class="max-w-[1440px] mx-auto px-6 lg:px-12 text-center">
+    <h2 class="hero-text uppercase mb-16">Prueba<br>YACHAQ</h2>
+    <p class="text-2xl lg:text-4xl text-gray-500 font-bold leading-tight max-w-4xl tracking-tight mb-16 mx-auto">
+      Hazle una pregunta sobre leyes ecuatorianas, tramites del SRI, estadisticas del INEC o cualquier tema del Ecuador. Veras la diferencia.
+    </p>
+    <a href="chat.html" class="inline-flex items-center gap-4 px-8 py-4 bg-brand text-white text-[11px] font-black uppercase tracking-[0.2em] rounded-full hover:bg-white hover:text-ink transition-all shadow-lg">
+      <span>Abrir Demo de Chat</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+    </a>
+  </div>
+</section>
+
+
+<!-- EVENTS -->
+<section class="pt-48 pb-48 bg-white dark:bg-ink transition-colors duration-500">
+  <div class="max-w-[1440px] mx-auto px-6 lg:px-12">
+    <div class="flex items-center gap-4 mb-10">
+      <span class="h-px w-16 bg-brand"></span>
+      <span class="text-[11px] font-black uppercase tracking-[0.5em] text-brand">Proximos Eventos</span>
+    </div>
+    <h2 class="hero-text uppercase mb-16">Comunidad<br>YACHAQ</h2>
+    <p class="text-2xl lg:text-4xl text-gray-500 dark:text-gray-400 font-bold leading-tight max-w-4xl tracking-tight mb-24">
+      Talleres, hackathones y conferencias sobre inteligencia artificial soberana para el Ecuador.
+    </p>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+
+      <!-- Event 1 -->
+      <article class="group rounded-2xl overflow-hidden border border-black/5 dark:border-white/5 bg-gray-50 dark:bg-white/[0.02] hover:shadow-2xl hover:shadow-brand/10 transition-all duration-300">
+        <div class="relative h-64 overflow-hidden">
+          <img src="assets/event-ai-summit.jpg" alt="YACHAQ AI Summit Quito 2026" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+          <div class="absolute top-4 left-4">
+            <span class="px-4 py-2 bg-brand text-white text-[11px] font-black uppercase tracking-wider rounded-full">Conferencia</span>
+          </div>
+        </div>
+        <div class="p-8">
+          <div class="flex items-center gap-3 text-[11px] font-bold uppercase tracking-wider text-brand mb-4">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+            <span>28 Marzo 2026</span>
+            <span class="text-gray-400">·</span>
+            <span>Quito</span>
+          </div>
+          <h3 class="text-xl font-black uppercase tracking-tight mb-3 group-hover:text-brand transition-colors">YACHAQ AI Summit 2026</h3>
+          <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed mb-6">La primera cumbre de IA soberana en Ecuador. Lideres gubernamentales, investigadores y desarrolladores.</p>
+          <a href="#" class="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-brand hover:opacity-70 transition-opacity">
+            <span>Registrarme</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- Event 2 -->
+      <article class="group rounded-2xl overflow-hidden border border-black/5 dark:border-white/5 bg-gray-50 dark:bg-white/[0.02] hover:shadow-2xl hover:shadow-brand/10 transition-all duration-300">
+        <div class="relative h-64 overflow-hidden">
+          <img src="assets/event-workshop.jpg" alt="Taller Fine-tuning LLM Ecuador" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+          <div class="absolute top-4 left-4">
+            <span class="px-4 py-2 bg-white text-ink text-[11px] font-black uppercase tracking-wider rounded-full">Taller</span>
+          </div>
+        </div>
+        <div class="p-8">
+          <div class="flex items-center gap-3 text-[11px] font-bold uppercase tracking-wider text-brand mb-4">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+            <span>12 Abril 2026</span>
+            <span class="text-gray-400">·</span>
+            <span>Guayaquil</span>
+          </div>
+          <h3 class="text-xl font-black uppercase tracking-tight mb-3 group-hover:text-brand transition-colors">Fine-tuning para LLMs en Espanol</h3>
+          <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed mb-6">Taller practico de 4 horas. Entrena tu propio modelo con datos ecuatorianos usando SageMaker.</p>
+          <a href="#" class="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-brand hover:opacity-70 transition-opacity">
+            <span>Registrarme</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- Event 3 -->
+      <article class="group rounded-2xl overflow-hidden border border-black/5 dark:border-white/5 bg-gray-50 dark:bg-white/[0.02] hover:shadow-2xl hover:shadow-brand/10 transition-all duration-300">
+        <div class="relative h-64 overflow-hidden">
+          <img src="assets/event-hackathon.jpg" alt="Hackathon Datos Abiertos Ecuador" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+          <div class="absolute top-4 left-4">
+            <span class="px-4 py-2 bg-white text-ink text-[11px] font-black uppercase tracking-wider rounded-full">Hackathon</span>
+          </div>
+        </div>
+        <div class="p-8">
+          <div class="flex items-center gap-3 text-[11px] font-bold uppercase tracking-wider text-brand mb-4">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+            <span>9-10 Mayo 2026</span>
+            <span class="text-gray-400">·</span>
+            <span>Cuenca</span>
+          </div>
+          <h3 class="text-xl font-black uppercase tracking-tight mb-3 group-hover:text-brand transition-colors">Hackathon Datos Abiertos</h3>
+          <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed mb-6">48 horas construyendo soluciones con datos del Estado. Premios en efectivo y mentorias.</p>
+          <a href="#" class="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-brand hover:opacity-70 transition-opacity">
+            <span>Registrarme</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- PLANS -->
+<section id="planes" class="pt-48 pb-48 bg-white dark:bg-ink transition-colors duration-500">
+  <div class="max-w-[1440px] mx-auto px-6 lg:px-12">
+    <div class="flex items-center gap-4 mb-10">
+      <span class="h-px w-16 bg-brand"></span>
+      <span class="text-[11px] font-black uppercase tracking-[0.5em] text-brand">Planes y Precios</span>
+    </div>
+    <h2 class="hero-text uppercase mb-16">Elige tu<br>plan YACHAQ</h2>
+    <p class="text-2xl lg:text-4xl text-gray-500 dark:text-gray-400 font-bold leading-tight max-w-4xl tracking-tight mb-16">
+      Precios de uso tipo modelo (clase flash). Empieza gratis y escala cuando lo necesites.
+    </p>
+    <div id="yq-plans-home"></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="pt-24 pb-12 bg-white dark:bg-ink border-t border-black/5 dark:border-white/5 transition-colors duration-500">
+  <div class="max-w-[1440px] mx-auto px-6 lg:px-12">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-16 mb-24">
+      <div class="space-y-6">
+        <a href="/" class="flex items-center gap-4 group">
+          <div class="w-16 h-16 md:w-28 md:h-28 rounded-2xl bg-ink dark:bg-transparent flex items-center justify-center overflow-hidden flex-shrink-0">
+            <img src="assets/logo-yachaq-clean.png" alt="Logo YACHAQ.AI" class="w-12 h-12 md:w-24 md:h-24 object-contain">
+          </div>
+          <span class="text-lg md:text-2xl font-black tracking-tight uppercase">YACHAQ<span class="text-brand">.AI</span></span>
+        </a>
+        <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
+          Inteligencia artificial entrenada con los datos oficiales de Ecuador. Desarrollada 100% por SomaTech LAT. Soberania, precision y contexto local.
+        </p>
+      </div>
+      <div class="space-y-6">
+        <h4 class="text-sm font-black uppercase tracking-widest">Producto</h4>
+        <ul class="space-y-3">
+          <li><a href="chat.html" class="text-sm text-gray-500 dark:text-gray-400 hover:text-brand transition-colors">Demo Chat</a></li>
+          <li><a href="fuentes.html" class="text-sm text-gray-500 dark:text-gray-400 hover:text-brand transition-colors">Fuentes de Datos</a></li>
+          <li><a href="#modelo" class="text-sm text-gray-500 dark:text-gray-400 hover:text-brand transition-colors">El Modelo</a></li>
+          <li><a href="#planes" class="text-sm text-gray-500 dark:text-gray-400 hover:text-brand transition-colors">Planes</a></li>
+          <li><a href="#faq" class="text-sm text-gray-500 dark:text-gray-400 hover:text-brand transition-colors">Preguntas</a></li>
+        </ul>
+      </div>
+      <div class="space-y-6">
+        <h4 class="text-sm font-black uppercase tracking-widest">Empresa</h4>
+        <ul class="space-y-3">
+          <li><a href="https://www.somatech.dev/" target="_blank" rel="noopener" class="text-sm text-gray-500 dark:text-gray-400 hover:text-brand transition-colors">SomaTech LAT</a></li>
+          <li><a href="https://www.somatech.dev/ecosystem/" target="_blank" rel="noopener" class="text-sm text-gray-500 dark:text-gray-400 hover:text-brand transition-colors">Ecosistema</a></li>
+          <li><a href="https://www.yachaq.dev/" target="_blank" rel="noopener" class="text-sm text-gray-500 dark:text-gray-400 hover:text-brand transition-colors">Yachaq.dev</a></li>
+          <li><a href="https://www.yachaq.org/" target="_blank" rel="noopener" class="text-sm text-gray-500 dark:text-gray-400 hover:text-brand transition-colors">Yachaq.org</a></li>
+          <li><a href="https://www.somatech.dev/contact/" target="_blank" rel="noopener" class="text-sm text-gray-500 dark:text-gray-400 hover:text-brand transition-colors">Contacto</a></li>
+        </ul>
+      </div>
+      <div class="space-y-6">
+        <h4 class="text-sm font-black uppercase tracking-widest">Legal</h4>
+        <ul class="space-y-3">
+          <li><a href="privacidad.html" class="text-sm text-gray-500 dark:text-gray-400 hover:text-brand transition-colors">Privacidad</a></li>
+          <li><a href="#" class="text-sm text-gray-500 dark:text-gray-400 hover:text-brand transition-colors">Terminos</a></li>
+          <li><a href="#" class="text-sm text-gray-500 dark:text-gray-400 hover:text-brand transition-colors">LOPDP</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="pt-8 border-t border-black/5 dark:border-white/5 flex flex-col md:flex-row justify-between items-center gap-4">
+      <p class="text-[11px] text-gray-400 uppercase tracking-widest">&copy; 2026 SomaTech LAT. Todos los derechos reservados.</p>
+      <p class="text-[11px] text-gray-400 uppercase tracking-widest">Hecho en Ecuador</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Theme Toggle
+  const themeToggle = document.getElementById('theme-toggle');
+  const html = document.documentElement;
+
+  function applyTheme(theme) {
+    if (theme === 'dark') html.classList.add('dark');
+    else html.classList.remove('dark');
+  }
+
+  themeToggle.addEventListener('click', () => {
+    const isDark = html.classList.contains('dark');
+    const next = isDark ? 'light' : 'dark';
+    applyTheme(next);
+    localStorage.setItem('yachaq-theme', next);
+  });
+
+  const savedTheme = localStorage.getItem('yachaq-theme');
+  if (savedTheme) applyTheme(savedTheme);
+  else if (window.matchMedia('(prefers-color-scheme: dark)').matches) applyTheme('dark');
+
+  // Language Switcher
+  const langBtn = document.getElementById('lang-btn');
+  const langDropdown = document.getElementById('lang-dropdown');
+  const langOptions = document.querySelectorAll('.lang-option');
+
+  langBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isOpen = langDropdown.classList.contains('opacity-100');
+    if (isOpen) {
+      langDropdown.classList.remove('opacity-100', 'visible');
+      langDropdown.classList.add('opacity-0', 'invisible');
+    } else {
+      langDropdown.classList.remove('opacity-0', 'invisible');
+      langDropdown.classList.add('opacity-100', 'visible');
+    }
+  });
+
+  document.addEventListener('click', () => {
+    langDropdown.classList.remove('opacity-100', 'visible');
+    langDropdown.classList.add('opacity-0', 'invisible');
+  });
+
+  // Mobile Menu
+  const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+  const mobileMenu = document.getElementById('mobile-menu');
+  const menuOpenIcon = document.getElementById('menu-open-icon');
+  const menuCloseIcon = document.getElementById('menu-close-icon');
+
+  function openMenu() {
+    mobileMenu.classList.add('menu-open');
+    menuOpenIcon.classList.add('hidden');
+    menuCloseIcon.classList.remove('hidden');
+    document.body.classList.add('no-scroll');
+  }
+
+  function closeMenu() {
+    mobileMenu.classList.remove('menu-open');
+    menuOpenIcon.classList.remove('hidden');
+    menuCloseIcon.classList.add('hidden');
+    document.body.classList.remove('no-scroll');
+  }
+
+  function toggleMobileMenu(forceClose) {
+    const isOpen = mobileMenu.classList.contains('menu-open');
+    if (isOpen || forceClose) closeMenu(); else openMenu();
+  }
+
+  mobileMenuBtn.addEventListener('click', () => toggleMobileMenu());
+
+  // Close on link click
+  document.querySelectorAll('.mobile-link').forEach(link => {
+    link.addEventListener('click', () => toggleMobileMenu(true));
+  });
+
+  // Close on outside click
+  mobileMenu.addEventListener('click', (e) => {
+    if (e.target === mobileMenu) toggleMobileMenu(true);
+  });
+
+  // Close on ESC
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && mobileMenu.classList.contains('menu-open')) toggleMobileMenu(true);
+  });
+</script>
+
+
+  <!-- YACHAQ chat FAB (index only — not on chat.html) -->
+  <link rel="stylesheet" href="assets/css/yachaq-chat.css">
+  <script src="assets/js/yq-plans.js"></script>
+  <script src="assets/js/yq-subscribe.js"></script>
+  <script>
+    document.body.dataset.somatechChatProxy = './chat-proxy.php';
+    document.body.dataset.somatechChatProfile = 'yachaq-ai';
+    if (window.YQRenderPlans) {
+      window.YQRenderPlans(document.getElementById('yq-plans-home'), {
+        onSelect: function (plan) {
+          if (window.YQChat && typeof window.YQChat.subscribe === 'function') {
+            window.YQChat.subscribe(plan);
+            return;
+          }
+          window.location.href = 'chat.html?plan=' + encodeURIComponent(plan) + '&intent=subscribe';
+        }
+      });
+    }
+  </script>
+  <script src="assets/js/yachaq-chat.js"></script>
+</body>
+</html>
