@@ -1,0 +1,693 @@
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;900&family=Inter:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;700&family=Playfair+Display:wght@400;500;600;700;800&display=swap');
+
+/* ============================================================= YACHAQ DS ==
+   SINGLE SOURCE OF TRUTH — design system for the FINAL Yachaq app mocks.
+   Tokens extracted 1:1 from BRANDING.md / app/src/theme/tokens.ts.
+   Brand #FF4D00 · Ink #050505 · Geist (display) · Inter (body) · JetBrains Mono
+   Two schemes, merged from both mock sets:
+     · "new"  = the dark elegant base (the Desktop set the team chose)
+     · "warm" = the approved warm-cream hero accents (yachaq-home-slider)
+   Icons are INLINE SVG (via .ic <svg><use href="#i-…">) so they ALWAYS render —
+   never a webfont that silently falls back to raw ligature text.
+   ========================================================================= */
+
+:root {
+  --brand:        #FF4D00;
+  --brand-warm:   #F04E23;
+  --brand-deep:   #d94000;
+  --brand-soft:   rgba(255, 77, 0, 0.12);
+  --ok:           #22B46E;
+  --warn:         #D9534F;
+  --info:         #3B82F6;
+
+  --ink:          #050505;
+  --white:        #FFFFFF;
+
+  /* dark (primary) surfaces */
+  --bg:           #0b0b0c;
+  --bg-elev:      #141418;
+  --card:         rgba(255, 255, 255, 0.03);
+  --card-solid:   #17171b;
+  --border:       rgba(255, 255, 255, 0.08);
+  --fg:           #ffffff;
+  --muted:        rgba(255, 255, 255, 0.55);
+  --subtle:       rgba(255, 255, 255, 0.38);
+
+  --display: 'Geist', system-ui, -apple-system, sans-serif;
+  --hero:    'Playfair Display', Georgia, 'Times New Roman', serif;
+  --body:    'Inter', system-ui, -apple-system, sans-serif;
+  --mono:    'JetBrains Mono', ui-monospace, monospace;
+
+  --rem: 13.6px;
+  --r-card: 13.6px;
+  --r-plan: 17px;
+  --r-pill: 999px;
+  --shadow: 0 18px 48px rgba(0,0,0,0.45);
+}
+
+/* real hero tokens (app/src/theme/palette.ts) */
+:root {
+  --hero-bg:      #FF4D00;
+  --hero-text:    #ffffff;
+  --hero-muted:   rgba(255, 255, 255, 0.85);
+  --hero-border:  rgba(255, 255, 255, 0.30);
+  --hero-pill:    rgba(255, 255, 255, 0.20);
+}
+
+/* warm scheme — the approved light look (theme switch in the app) */
+.warm {
+  --bg:       #faf6f2;
+  --bg-elev:  #ffffff;
+  --card:     #ffffff;
+  --card-solid:#ffffff;
+  --border:   rgba(26, 20, 16, 0.09);
+  --fg:       #1a1410;
+  --muted:    #6f635a;
+  --subtle:   #a3968b;
+  --shadow:   0 18px 48px rgba(26, 20, 16, 0.10);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+
+body {
+  font-family: var(--body);
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.65;
+}
+
+/* ============================================================ presentation
+   Chrome that frames the mock (not part of the app UI). */
+.stage {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 48px 28px 96px;
+}
+.masthead { padding: 22px 0 40px; border-bottom: 1px solid var(--border); margin-bottom: 44px; }
+.masthead .kicker {
+  font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.28em;
+  text-transform: uppercase; color: var(--brand);
+}
+.masthead h1 {
+  font-family: var(--display); font-weight: 900; text-transform: uppercase;
+  letter-spacing: -0.05em; line-height: 0.88; font-size: clamp(2.4rem, 7vw, 4.2rem);
+  margin: 10px 0 8px;
+}
+.masthead .sub { color: var(--muted); font-size: 1.02rem; max-width: 62ch; }
+.legend { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 22px; }
+
+/* status badges */
+.badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.12em;
+  text-transform: uppercase; padding: 5px 11px; border-radius: var(--r-pill);
+  border: 1px solid var(--border); color: var(--muted); white-space: nowrap;
+}
+.badge .d { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.badge.built   { color: var(--ok);    border-color: rgba(34,180,110,0.35); }
+.badge.improve { color: var(--brand); border-color: rgba(255,77,0,0.35); }
+.badge.tobuild { color: var(--info);  border-color: rgba(59,130,246,0.35); }
+.badge.error   { color: var(--warn);  border-color: rgba(217,83,79,0.35); }
+.badge.empty   { color: var(--subtle);}
+.badge.loading { color: var(--muted); }
+
+/* a single mock frame */
+.frame { margin: 0 0 72px; }
+.frame-head {
+  display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap;
+  margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+}
+.frame-head .no {
+  font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.18em; color: var(--brand);
+}
+.frame-head .name {
+  font-family: var(--display); font-weight: 800; text-transform: uppercase;
+  letter-spacing: -0.02em; font-size: 1.32rem;
+}
+.frame-head .meta { color: var(--muted); font-size: 0.82rem; margin-left: auto; }
+.frame-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 30px; align-items: start; }
+
+/* ============================================================ phone canvas */
+.phone {
+  width: 100%; max-width: 320px; margin: 0 auto;
+  background: var(--bg-elev);
+  border-radius: 42px; padding: 12px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  position: relative;
+}
+.warm .phone { background: #f2ece6; }
+.phone .notch {
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+  width: 108px; height: 22px; background: var(--ink); border-radius: 0 0 14px 14px; z-index: 5;
+}
+.viewport {
+  background: var(--bg); border-radius: 32px; overflow: hidden;
+  height: 640px; min-height: 560px; display: flex; flex-direction: column; position: relative;
+  color: var(--fg);
+}
+.warm .viewport { background: var(--bg); }
+
+.statusbar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 20px 4px; font-family: var(--mono); font-size: 0.72rem; color: var(--fg);
+}
+.statusbar .glyphs { display: flex; gap: 6px; align-items: center; }
+
+.appbar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 15px 12px;
+}
+.appbar .title { font-family: var(--hero); font-weight: 600; font-size: 1.08rem; letter-spacing: -0.015em; flex: 0 1 auto; min-width: 0; }
+.appbar .title.big { font-size: 1.22rem; }
+.appbar .tiny { white-space: nowrap; flex: none; }
+.icon-btn {
+  width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+  background: var(--card); border: 1px solid var(--border); color: var(--fg); flex: none;
+}
+.icon-btn.plain { background: transparent; border-color: transparent; }
+
+.scroll {
+  flex: 1; overflow-y: auto; padding: 4px 18px 20px;
+  scrollbar-width: none;
+}
+.scroll::-webkit-scrollbar { display: none; }
+
+/* ============================================================ type roles
+   MERGED with the live app (src/theme/typography.ts):
+   hero + card titles = Playfair Display 600 (editorial serif);
+   section headings = Geist 900; eyebrows/labels = JetBrains Mono. */
+.eyebrow {
+  font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.22em;
+  text-transform: uppercase; color: var(--brand); margin: 18px 0 2px;
+}
+.eyebrow.first { margin-top: 6px; }
+.display  { font-family: var(--hero); font-weight: 600; letter-spacing: -0.015em; line-height: 1.02; }
+.h-lg     { font-family: var(--hero); font-weight: 600; font-size: 1.55rem; letter-spacing: -0.015em; line-height: 1.06; }
+.h-md     { font-family: var(--hero); font-weight: 600; font-size: 1.16rem; letter-spacing: -0.015em; line-height: 1.12; }
+.muted    { color: var(--muted); }
+.subtle   { color: var(--subtle); }
+.mono     { font-family: var(--mono); }
+.tiny     { font-size: 0.78rem; }
+.center   { text-align: center; }
+.grow     { flex: 1; min-width: 0; }
+.mt6{margin-top:6px}.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}
+.mt20{margin-top:20px}.mt24{margin-top:24px}.mt32{margin-top:32px}
+
+/* ============================================================ components */
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r-card); padding: 16px;
+}
+.card + .card { margin-top: 12px; }
+.card.plan { border-radius: var(--r-plan); padding: 20px; }
+.card.brand { background: var(--brand-soft); border-color: rgba(255,77,0,0.22); }
+
+.divider { height: 1px; background: var(--border); margin: 14px 0; }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; height: 28px;
+  padding: 0 12px; border-radius: var(--r-pill); font-size: 0.76rem; font-weight: 600;
+  border: 1px solid var(--border); color: var(--muted); white-space: nowrap;
+}
+.pill .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.pill.brand { color: var(--brand); border-color: rgba(255,77,0,0.35); background: var(--brand-soft); }
+.pill.ok    { color: var(--ok); border-color: rgba(34,180,110,0.35); }
+.pill.warn  { color: var(--warn); border-color: rgba(217,83,79,0.35); }
+
+/* icon tile */
+.tile {
+  width: 44px; height: 44px; border-radius: 12px; flex: none;
+  display: grid; place-items: center;
+  background: var(--brand-soft); color: var(--brand);
+}
+.tile.neutral { background: var(--card); color: var(--fg); border: 1px solid var(--border); }
+.tile.sm { width: 36px; height: 36px; border-radius: 10px; }
+
+/* list rows */
+.list { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-card); overflow: hidden; }
+.row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 15px; border-bottom: 1px solid var(--border);
+}
+.row:last-child { border-bottom: 0; }
+.row .lead { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--card); color: var(--brand); flex: none; }
+.row .body { flex: 1; min-width: 0; }
+.row .body .t { font-weight: 650; font-size: 0.92rem; overflow-wrap: break-word; word-break: normal; }
+.row .body .s { color: var(--muted); font-size: 0.78rem; line-height: 1.45; overflow-wrap: break-word; word-break: normal; }
+.row .chev { color: var(--subtle); flex: none; }
+
+/* stat grid */
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.stat {
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 12px 8px; text-align: center;
+}
+.stat .n { font-family: var(--display); font-weight: 800; font-size: 1.22rem; }
+.stat .l { font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin-top: 3px; line-height: 1.3; overflow-wrap: break-word; word-break: normal; }
+
+/* buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; padding: 14px 18px; border-radius: 14px; border: 1px solid var(--border);
+  background: var(--card); color: var(--fg); font-weight: 650; font-size: 0.95rem;
+}
+.btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn.ghost { background: transparent; }
+.btn.danger { color: var(--warn); border-color: rgba(217,83,79,0.4); background: transparent; }
+/* Small action button (card actions like Descargar/Compartir) — auto-width, aligned in a row. */
+.btn.sm { width: auto; flex: none; padding: 9px 15px; font-size: 0.82rem; gap: 7px; border-radius: 11px; white-space: nowrap; }
+.btn.sm .ic { width: 16px; height: 16px; }
+/* Extra-small action button (e.g. Deshacer in activity rows). */
+.btn.xs { width: auto; flex: none; padding: 5px 12px; font-size: 0.72rem; gap: 6px; border-radius: 9px; margin-top: 7px; white-space: nowrap; }
+.btn.xs .ic { width: 13px; height: 13px; }
+
+/* hero (home slider) — brand block merged from the approved home mock */
+.hero {
+  border-radius: var(--r-card); padding: 16px 16px 18px;
+  background: linear-gradient(155deg, var(--brand) 0%, var(--brand-deep) 100%);
+  color: #fff; position: relative; overflow: hidden;
+}
+.hero .over {
+  font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.18em;
+  text-transform: uppercase; opacity: 0.85;
+}
+.hero h2 { font-family: var(--hero); font-weight: 600; font-size: 1.32rem; line-height: 1.08; letter-spacing: -0.015em; margin: 6px 0; }
+.hero p { font-size: 0.79rem; opacity: 0.92; max-width: 34ch; line-height: 1.45; }
+.hero .dots { display: flex; gap: 6px; margin-top: 11px; }
+.hero .dots i { width: 15px; height: 3px; border-radius: 4px; background: rgba(255,255,255,0.4); }
+.hero .dots i.on { background: #fff; width: 24px; }
+
+/* action cards (home) — compact so all four fit above the fold, and text wraps
+   on WORD boundaries (never break mid-word like "conversació/n"). */
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.action {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--r-card);
+  padding: 13px 13px; display: flex; flex-direction: column; gap: 8px;
+}
+.action .tile { width: 34px; height: 34px; border-radius: 11px; }
+.action .t { font-weight: 700; font-size: 0.86rem; line-height: 1.22; overflow-wrap: break-word; word-break: normal; hyphens: none; }
+.action .s { color: var(--muted); font-size: 0.73rem; line-height: 1.32; overflow-wrap: break-word; word-break: normal; hyphens: none; }
+
+/* ============================================================ home action banner (slider) —
+   MERGED 1:1 from the real `src/features/home/ActionBanner.tsx`: four real action
+   cards, brand fill on card 1, kicker (mono) + Playfair title + body + footer
+   (CTA + "n / 4" counter) + pagination dots (active 16×5 pill). */
+.banner-slider { margin-top: 2px; }
+.banner-card {
+  border-radius: var(--r-plan); padding: 15px 16px;
+  background: var(--card); border: 1px solid var(--border);
+}
+.banner-card.brand {
+  background: var(--hero-bg); border-color: transparent; color: var(--hero-text);
+}
+.banner-card .bk {
+  font-family: var(--mono); font-weight: 700; font-size: 0.62rem;
+  letter-spacing: 0.16em; text-transform: uppercase; color: var(--brand);
+}
+.banner-card.brand .bk { color: var(--hero-muted); }
+.banner-card .bt {
+  font-family: var(--hero); font-weight: 600; font-size: 1.32rem;
+  line-height: 1.12; letter-spacing: -0.015em; margin: 5px 0 3px;
+  overflow-wrap: break-word; word-break: normal;
+}
+.banner-card .bb {
+  font-size: 0.86rem; line-height: 1.5; color: var(--muted);
+}
+.banner-card.brand .bb { color: var(--hero-muted); }
+.banner-card .bfoot { display: flex; align-items: center; gap: 8px; margin-top: 11px; }
+.banner-card .bcta {
+  border: 0; border-radius: var(--r-card); padding: 9px 16px;
+  font-family: var(--body); font-weight: 600; font-size: 0.82rem;
+  background: var(--brand); color: #fff;
+}
+.banner-card .bcta.dark { background: var(--white); color: var(--ink); }
+.banner-card .bcount {
+  margin-left: auto; font-family: var(--mono); font-size: 0.62rem;
+  letter-spacing: 0.12em; color: var(--subtle);
+}
+.banner-card.brand .bcount { color: var(--hero-muted); }
+.dots { display: flex; gap: 5px; justify-content: center; margin-top: 10px; }
+.dots i { width: 5px; height: 5px; border-radius: var(--r-pill); background: var(--border); }
+.dots i.on { width: 16px; background: var(--brand); }
+
+/* chat bubbles */
+.msg { max-width: 82%; padding: 12px 15px; border-radius: 16px; font-size: 0.88rem; line-height: 1.5; }
+.msg.me { margin-left: auto; background: var(--brand); color: #fff; border-bottom-right-radius: 6px; }
+.msg.ai  { background: var(--card); border: 1px solid var(--border); border-bottom-left-radius: 6px; }
+.chat-col { display: flex; flex-direction: column; gap: 12px; }
+.chat-meta { display: flex; align-items: center; gap: 8px; }
+.avatar { width: 28px; height: 28px; border-radius: 9px; background: var(--brand-soft); color: var(--brand); display: grid; place-items: center; font-family: var(--mono); font-size: 0.7rem; font-weight: 700; }
+
+/* tool card (chat tool-use) */
+.tool {
+  background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px;
+  padding: 11px 13px; margin-top: 8px;
+}
+.warm .tool { background: #f6f1ec; }
+.tool .head { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 0.72rem; flex-wrap: wrap; row-gap: 6px; }
+.tool .head .name { color: var(--fg); font-weight: 700; min-width: 0; overflow-wrap: break-word; word-break: normal; }
+.tool .head .kind { color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; flex: none; }
+.tool .head .state { margin-left: auto; color: var(--brand); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; flex: none; }
+.tool .cmd { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); margin-top: 6px; word-break: break-word; }
+.tool .out { font-family: var(--mono); font-size: 0.72rem; color: var(--subtle); margin-top: 3px; }
+
+/* composer */
+.composer {
+  display: flex; align-items: center; gap: 10px; margin-top: 14px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 10px 12px;
+}
+.composer .ph { color: var(--subtle); font-size: 0.88rem; flex: 1; }
+.composer .send { width: 36px; height: 36px; border-radius: 11px; background: var(--brand); color: #fff; display: grid; place-items: center; }
+
+/* ============================================================ memory —
+   Area colour coding. The agent's REAL memory areas (`metadata.area`):
+   `main` · `fragments` · `solutions`. Each gets one elegant hue drawn from
+   existing palette tokens — brand / info / ok — so nothing new is invented.
+     Principal   → brand   #FF4D00
+     Fragmentos  → info    #3B82F6
+     Soluciones  → ok      #22B46E                                                    */
+:root {
+  --area-main:          #FF4D00;
+  --area-fragments:     #3B82F6;
+  --area-solutions:     #22B46E;
+  --area-main-soft:     rgba(255, 77, 0, 0.13);
+  --area-fragments-soft:rgba(59, 130, 246, 0.15);
+  --area-solutions-soft:rgba(34, 180, 110, 0.15);
+}
+
+/* area pill (row badge) */
+.pill.area-main      { color: var(--area-main);      border-color: rgba(255,77,0,0.40);   background: var(--area-main-soft); }
+.pill.area-fragments { color: var(--area-fragments); border-color: rgba(59,130,246,0.42); background: var(--area-fragments-soft); }
+.pill.area-solutions { color: var(--area-solutions); border-color: rgba(34,180,110,0.42); background: var(--area-solutions-soft); }
+
+/* filter chips (memory area filter) */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px;
+  border-radius: var(--r-pill); border: 1px solid var(--border);
+  font-size: 0.78rem; font-weight: 600; color: var(--muted); background: var(--card);
+  white-space: normal; min-width: 0; max-width: 100%; overflow-wrap: break-word; word-break: normal; line-height: 1.3;
+}
+.chip .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.chip.on { color: var(--fg); border-color: rgba(255,255,255,0.22); }
+
+/* Project colour picker — mirrors the real ColorSwatches (32px dot, brand ring on select).
+   Named .pswatch to avoid colliding with the memory-legend .swatch below. */
+.pswatches { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pswatch { width: 42px; height: 42px; display: grid; place-items: center; }
+.pswatch i { display: block; width: 32px; height: 32px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(255,255,255,0.07); }
+.pswatch.on i { box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--brand); }
+
+/* Subtle project accent shown while working inside a project's chats/files. */
+.projbar {
+  --proj: var(--brand);
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 15px; border-bottom: 1px solid var(--border);
+  box-shadow: inset 0 2px 0 var(--proj);
+  background: var(--card);
+}
+.projbar .proj-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--proj); flex: none; }
+.projbar .proj-name { font-weight: 700; color: var(--proj); }
+.projbar .proj-sub { color: var(--muted); font-size: 0.72rem; }
+.warm .chip.on { border-color: rgba(26,20,16,0.22); }
+.chip.area-main.on      { color: var(--area-main);      border-color: rgba(255,77,0,0.55);   background: var(--area-main-soft); }
+.chip.area-fragments.on { color: var(--area-fragments); border-color: rgba(59,130,246,0.55); background: var(--area-fragments-soft); }
+.chip.area-solutions.on { color: var(--area-solutions); border-color: rgba(34,180,110,0.55); background: var(--area-solutions-soft); }
+
+/* memory card — coloured left accent bar by area */
+.mcard {
+  position: relative; background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r-card); padding: 14px 15px 14px 18px; overflow: hidden;
+}
+.mcard + .mcard { margin-top: 11px; }
+.mcard::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--muted); }
+.mcard.area-main::before      { background: var(--area-main); }
+.mcard.area-fragments::before { background: var(--area-fragments); }
+.mcard.area-solutions::before { background: var(--area-solutions); }
+.mcard .m-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.mcard .m-when { margin-left: auto; font-family: var(--mono); font-size: 0.68rem; color: var(--subtle); white-space: nowrap; }
+.mcard .m-body { font-size: 0.86rem; line-height: 1.5; }
+.mcard .m-tags { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); margin-top: 8px; }
+.mcard .m-fields { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); display: grid; gap: 5px; }
+.mcard .m-field { display: flex; gap: 8px; font-size: 0.74rem; min-width: 0; }
+.mcard .m-field .k { color: var(--subtle); font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.06em; min-width: 54px; flex: none; }
+.mcard .m-field .v { color: var(--muted); min-width: 0; line-height: 1.45; overflow-wrap: break-word; word-break: normal; }
+
+/* small colour swatch (legend) */
+.swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex: none; }
+.swatch.main      { background: var(--area-main); }
+.swatch.fragments { background: var(--area-fragments); }
+.swatch.solutions { background: var(--area-solutions); }
+
+/* ============================================================ controls —
+   Combo box, forms, segmented, toggles and role pickers for the Models
+   "create / connect a model" flow. Designed for one-hand mobile use. */
+.combo {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 13px 15px; border-radius: 13px; border: 1px solid var(--border);
+  background: var(--card); color: var(--fg); font-size: 0.92rem; font-weight: 600;
+}
+.combo .ph { color: var(--subtle); font-weight: 500; }
+.combo .caret { margin-left: auto; color: var(--muted); flex: none; }
+
+.combo-menu {
+  margin-top: 8px; border: 1px solid var(--border); border-radius: 14px;
+  background: var(--bg-elev); overflow: hidden; box-shadow: var(--shadow);
+}
+.warm .combo-menu { background: #fff; }
+.combo-search {
+  display: flex; align-items: center; gap: 9px; padding: 12px 15px;
+  border-bottom: 1px solid var(--border); color: var(--subtle); font-size: 0.86rem;
+}
+.optgroup {
+  font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--subtle); padding: 12px 15px 5px;
+}
+.option {
+  display: flex; align-items: center; gap: 11px; padding: 11px 15px;
+  font-size: 0.9rem; border-top: 1px solid var(--border); min-width: 0;
+}
+.option .oname { font-weight: 600; flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; word-break: normal; hyphens: none; }
+.option .osub { color: var(--muted); font-size: 0.72rem; text-align: right; flex: 0 1 auto; max-width: 44%; line-height: 1.35; overflow-wrap: break-word; word-break: normal; }
+.option.on { background: var(--brand-soft); color: var(--brand); }
+.option.on .osub { color: var(--brand); }
+.option .tick { margin-left: auto; color: var(--brand); flex: none; }
+.option .lead-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex: none; }
+
+.field { margin-top: 15px; }
+.field-label {
+  font-family: var(--mono); font-size: 0.63rem; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 7px;
+}
+.input {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--card); color: var(--fg); font-size: 0.9rem; font-weight: 550;
+}
+.input .ph { color: var(--subtle); font-weight: 500; }
+.input .unit { margin-left: auto; color: var(--muted); font-family: var(--mono); font-size: 0.78rem; flex: none; }
+
+.seg {
+  display: flex; gap: 4px; padding: 4px; border-radius: 12px;
+  background: var(--card); border: 1px solid var(--border);
+}
+.seg button {
+  flex: 1; padding: 10px 10px; border: 0; border-radius: 9px; background: transparent;
+  color: var(--muted); font-weight: 650; font-size: 0.82rem; white-space: nowrap;
+}
+.seg button.on { background: var(--brand); color: #fff; }
+.seg.multi button.on { background: var(--brand-soft); color: var(--brand); }
+
+.toggle { display: inline-flex; padding: 4px; border-radius: 11px; background: var(--card); border: 1px solid var(--border); }
+.toggle button { padding: 8px 20px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-weight: 650; font-size: 0.82rem; }
+.toggle button.on { background: var(--brand); color: #fff; }
+
+.roles { display: flex; flex-wrap: wrap; gap: 8px; }
+.role {
+  display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px;
+  border-radius: var(--r-pill); border: 1px solid var(--border);
+  background: var(--card); color: var(--muted); font-size: 0.82rem; font-weight: 600;
+}
+.role.on { border-color: rgba(255,77,0,0.5); background: var(--brand-soft); color: var(--brand); }
+
+/* model / connection card (created & available only) */
+.model-card {
+  position: relative; background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r-card); padding: 15px;
+  width: 100%; max-width: 100%; box-sizing: border-box; overflow: hidden;
+}
+.model-card + .model-card { margin-top: 11px; }
+.model-card .mc-top { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.model-card .mc-name { font-weight: 700; font-size: 0.98rem; letter-spacing: -0.01em; min-width: 0; overflow-wrap: break-word; word-break: normal; }
+.model-card .mc-sub { color: var(--muted); font-size: 0.76rem; margin-top: 2px; min-width: 0; overflow-wrap: break-word; word-break: normal; }
+.model-card .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); flex: none; }
+.model-card .dot.off { background: var(--subtle); }
+.model-card .mc-stats { display: flex; gap: 10px 18px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); flex-wrap: wrap; }
+.model-card .mc-stat { min-width: 0; }
+.model-card .mc-stat .v { font-weight: 750; font-size: 0.98rem; }
+.model-card .mc-stat .l { font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin-top: 1px; white-space: nowrap; }
+.model-card .mc-tag {
+  font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--info); border: 1px solid rgba(59,130,246,0.35); background: var(--area-fragments-soft);
+  padding: 3px 8px; border-radius: var(--r-pill); white-space: nowrap; flex: none; margin-left: auto;
+}
+.model-card .mc-tag.claude { color: var(--brand-deep); border-color: rgba(217,64,0,0.35); background: var(--area-main-soft); }
+
+/* role-assignment row (mode / combination editor) */
+.assign { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--border); }
+.assign:last-child { border-bottom: 0; }
+.assign .a-ico { width: 38px; height: 38px; border-radius: 11px; background: var(--card); border: 1px solid var(--border); display: grid; place-items: center; color: var(--brand); flex: none; }
+.assign .a-name { font-weight: 650; font-size: 0.92rem; }
+.assign .a-sub { color: var(--muted); font-size: 0.74rem; }
+.assign .a-val { margin-left: auto; text-align: right; }
+.assign .a-val .v { font-weight: 650; font-size: 0.86rem; }
+.assign .a-val .c { color: var(--muted); font-size: 0.72rem; }
+
+/* ============================================================ tab bar —
+   The APPROVED 5-tab bar: INICIO · CHATS · ARCHIVOS · AGENTE · AJUSTES */
+.tabbar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 16px 16px; border-top: 1px solid var(--border); background: var(--bg-elev);
+}
+.warm .tabbar { background: var(--bg-elev); }
+.tab { display: flex; flex-direction: column; align-items: center; gap: 5px; color: var(--subtle); flex: 1; }
+.tab .ic-wrap { width: 40px; height: 30px; display: grid; place-items: center; border-radius: 10px; }
+.tab .lbl { font-family: var(--mono); font-size: 0.56rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.tab.active { color: var(--brand); }
+.tab.active .ic-wrap { background: var(--brand-soft); }
+
+/* ============================================================ states */
+.state-wrap {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; gap: 12px; padding: 48px 24px; min-height: 320px;
+}
+.state-icon {
+  width: 72px; height: 72px; border-radius: 22px; display: grid; place-items: center;
+  background: var(--card); border: 1px solid var(--border); color: var(--brand);
+}
+.state-icon.err { color: var(--warn); }
+.state-title { font-family: var(--display); font-weight: 800; font-size: 1.16rem; }
+.state-body { color: var(--muted); font-size: 0.86rem; max-width: 30ch; }
+
+/* skeleton loading */
+.skel { background: linear-gradient(90deg, var(--card) 25%, var(--border) 50%, var(--card) 75%); background-size: 200% 100%; border-radius: 10px; }
+.skel.line { height: 12px; margin: 8px 0; }
+.skel.line.sm { width: 55%; }
+.skel.block { height: 88px; margin: 12px 0; }
+
+/* inline SVG icon default sizing */
+.ic { width: 22px; height: 22px; display: inline-block; vertical-align: middle; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.ic.sm { width: 18px; height: 18px; }
+.ic.xs { width: 14px; height: 14px; }
+.ic.lg { width: 30px; height: 30px; }
+.ic.xl { width: 40px; height: 40px; stroke-width: 1.6; }
+.ic.fill { fill: currentColor; stroke: none; }
+
+/* section index (nav on the gallery) */
+.toc { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin-top: 20px; }
+.toc a {
+  display: flex; align-items: center; gap: 10px; padding: 11px 13px;
+  border: 1px solid var(--border); border-radius: 12px; color: var(--fg);
+  text-decoration: none; background: var(--card);
+}
+.toc a:hover { border-color: var(--brand); }
+.toc a .no { font-family: var(--mono); color: var(--brand); font-size: 0.72rem; }
+.toc a .nm { font-weight: 600; font-size: 0.82rem; }
+
+/* ============================================================ brand mark —
+   The REAL Yachaq logo = the Andean staff-bearer (feathered headdress, staff,
+   textile patterns) — the phone app's `assets/yachaq-mark-{white,ink,brand}.png`.
+   Used as <img> so it is always the true mark, never a generic spark/star.
+   white → dark & brand grounds · ink → warm/cream grounds · brand → light. */
+.logo { height: 30px; width: auto; display: block; flex: none; }
+.logo.sm { height: 22px; }
+.logo.md { height: 28px; }
+.logo.lg { height: 40px; }
+.logo.xl { height: 60px; }
+.brand-lockup { display: flex; align-items: center; gap: 10px; }
+.brand-lockup .wm {
+  font-family: var(--hero); font-weight: 700; letter-spacing: -0.01em;
+  font-size: 1.16rem; line-height: 1;
+}
+.brand-lockup .wm small {
+  display: block; font-family: var(--mono); font-weight: 500;
+  font-size: 0.56rem; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--muted); margin-top: 2px;
+}
+
+/* ============================================================ swipe actions —
+   Native mobile interaction: swipe a row left/right to reveal actions
+   (Eliminar / Archivar / Editar). Static mock shows the REVEALED state. */
+.swipe-row {
+  position: relative; border-radius: var(--r-card); overflow: hidden;
+  border: 1px solid var(--border); background: var(--bg-elev);
+}
+.swipe-row + .swipe-row { margin-top: 11px; }
+.swipe-actions { position: absolute; top: 0; bottom: 0; right: 0; display: flex; }
+.swipe-actions.left { right: auto; left: 0; }
+.swipe-btn {
+  width: 72px; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 5px; color: #fff;
+  font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.05em;
+  text-transform: uppercase; font-weight: 600;
+}
+.swipe-btn .ic { width: 18px; height: 18px; }
+.swipe-btn.del  { background: var(--warn); }
+.swipe-btn.arch { background: #7a6bff; }
+.swipe-btn.edit { background: var(--info); }
+.swipe-btn.star { background: var(--brand); }
+.swipe-content {
+  position: relative; background: var(--card-solid); padding: 15px;
+  transition: transform .22s ease; will-change: transform;
+  width: 100%; max-width: 100%; box-sizing: border-box;
+}
+.swipe-row.open-right .swipe-content { transform: translateX(-144px); }
+.swipe-row.open-left  .swipe-content { transform: translateX(144px); }
+.swipe-hint {
+  display: flex; align-items: center; gap: 7px; margin: 2px 2px 10px;
+  font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--subtle);
+}
+
+/* ============================================================ action sheet —
+   Bottom sheet for destructive/confirm actions (delete, archive, remove). */
+.sheet-back {
+  position: absolute; inset: 0; background: rgba(0,0,0,0.5); z-index: 20;
+  display: flex; align-items: flex-end;
+}
+.sheet {
+  width: 100%; background: var(--bg-elev); border-radius: 22px 22px 0 0;
+  padding: 10px 18px 22px; border-top: 1px solid var(--border);
+}
+.warm .sheet { background: #fff; }
+.sheet .grab { width: 40px; height: 4px; border-radius: 4px; background: var(--border); margin: 4px auto 14px; }
+.sheet .s-title { font-family: var(--display); font-weight: 800; font-size: 1.12rem; }
+.sheet .s-body { color: var(--muted); font-size: 0.86rem; margin-top: 6px; line-height: 1.5; }
+.sheet .s-btn {
+  width: 100%; margin-top: 10px; padding: 14px; border-radius: 13px;
+  border: 1px solid var(--border); background: var(--card); color: var(--fg);
+  font-weight: 700; font-size: 0.95rem;
+}
+.sheet .s-btn.danger { background: var(--warn); border-color: var(--warn); color: #fff; }
+.sheet .s-btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+/* ============================================================ data visibility —
+   Data must be EASILY VISIBLE: wrap long values, never truncate important info. */
+.wrap, .row .body .s.wrap, .stat .l.wrap, .mcard .m-field .v.wrap {
+  white-space: normal; overflow: visible; text-overflow: clip; word-break: break-word;
+}
+.val-mono { font-family: var(--mono); font-size: 0.82rem; word-break: break-all; color: var(--muted); }
+
+/* compact hero — the home banner must not dominate the screen */
+.hero.compact { padding: 16px 16px 18px; border-radius: var(--r-card); }
+.hero.compact h2 { font-size: 1.28rem; margin: 6px 0; }
+.hero.compact p { font-size: 0.82rem; }
+.hero.compact .dots { margin-top: 12px; }
+
+@media (max-width: 640px) {
+  .stage { padding: 24px 14px 60px; }
+  .frame-grid { grid-template-columns: 1fr; }
+}

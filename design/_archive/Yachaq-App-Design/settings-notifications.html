@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yachaq — Notifications</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="stage">
+  <div class="screen-label">Screen 12 · <b>Settings</b> — Notifications</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="glyphs"><span class="mi sm">signal_cellular_alt</span><span class="mi sm">wifi</span><span class="mi sm">battery_full</span></span>
+    </div>
+    <div class="view">
+      <div class="appbar">
+        <div class="icon-btn"><span class="mi md">arrow_back</span></div>
+        <div class="title" style="font-size:1.15rem">Notifications</div>
+        <div class="icon-btn"><span class="mi md">done_all</span></div>
+      </div>
+
+      <div class="scroll">
+
+        <div class="card" style="display:flex; gap:11px; align-items:center">
+          <div class="lead" style="width:36px;height:36px;border-radius:10px;background:rgba(255,77,0,0.12);color:var(--brand);display:grid;place-items:center"><span class="mi sm">notifications_active</span></div>
+          <div style="flex:1">
+            <div style="font-weight:600; font-size:0.88rem">Push enabled</div>
+            <div class="muted" style="font-size:0.78rem">Task results & agent alerts</div>
+          </div>
+          <div class="toggle on"></div>
+        </div>
+
+        <div class="segment mt16">
+          <div class="seg on">All</div>
+          <div class="seg">Unread</div>
+          <div class="seg">Mentions</div>
+        </div>
+
+        <div class="eyebrow mt20">Today</div>
+        <div class="list mt12">
+          <div class="row" style="align-items:flex-start">
+            <div class="lead" style="background:rgba(255,77,0,0.14)"><span class="mi sm">task_alt</span></div>
+            <div class="body"><div class="t">Task complete</div><div class="s">Nightly backup finished · 3:04 AM</div></div>
+            <div class="dot" style="width:9px;height:9px;border-radius:50%;background:var(--brand);margin-top:6px"></div>
+          </div>
+          <div class="row" style="align-items:flex-start">
+            <div class="lead" style="background:rgba(255,77,0,0.14)"><span class="mi sm">campaign</span></div>
+            <div class="body"><div class="t">Agent needs input</div><div class="s">deploy-pipeline paused · 9:12 AM</div></div>
+            <div class="dot" style="width:9px;height:9px;border-radius:50%;background:var(--brand);margin-top:6px"></div>
+          </div>
+        </div>
+
+        <div class="eyebrow mt20">Earlier</div>
+        <div class="list mt12">
+          <div class="row" style="align-items:flex-start">
+            <div class="lead" style="background:rgba(255,255,255,0.05); color:var(--muted)"><span class="mi sm">check_circle</span></div>
+            <div class="body"><div class="t" style="color:var(--muted)">Reindex done</div><div class="s">1,284 chunks · yesterday</div></div>
+          </div>
+          <div class="row" style="align-items:flex-start">
+            <div class="lead" style="background:rgba(255,255,255,0.05); color:var(--muted)"><span class="mi sm">security</span></div>
+            <div class="body"><div class="t" style="color:var(--muted)">New device paired</div><div class="s">iPhone · yesterday</div></div>
+          </div>
+          <div class="row" style="align-items:flex-start">
+            <div class="lead" style="background:rgba(255,255,255,0.05); color:var(--muted)"><span class="mi sm">error</span></div>
+            <div class="body"><div class="t" style="color:var(--muted)">Rate limit hit</div><div class="s">openai · 2 days ago</div></div>
+          </div>
+        </div>
+
+        <div class="mt20">
+          <button class="btn btn-ghost"><span class="mi sm">done_all</span> Mark all read</button>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="tabbar">
+      <div class="tab"><div class="dot"><span class="mi md">chat_bubble</span></div>Chat</div>
+      <div class="tab"><div class="dot"><span class="mi md">folder_open</span></div>Files</div>
+      <div class="tab"><div class="dot"><span class="mi md">widgets</span></div>Projects</div>
+      <div class="tab active"><div class="dot"><span class="mi md">settings</span></div>Settings</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

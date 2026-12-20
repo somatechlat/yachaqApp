@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yachaq — Files</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="stage">
+  <div class="screen-label">Screen 06 · <b>Files</b> — Browser (appearance syncs)</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="glyphs"><span class="mi sm">signal_cellular_alt</span><span class="mi sm">wifi</span><span class="mi sm">battery_full</span></span>
+    </div>
+    <div class="view">
+      <div class="appbar">
+        <div class="icon-btn"><span class="mi md">menu</span></div>
+        <div class="title" style="font-size:1.15rem">Files</div>
+        <div class="actions">
+          <div class="icon-btn"><span class="mi md">sort</span></div>
+          <div class="icon-btn"><span class="mi md">view_list</span></div>
+        </div>
+      </div>
+
+      <div class="scroll">
+
+        <!-- path bar (buttons mode) -->
+        <div class="chips" style="flex-wrap:nowrap; overflow:hidden; margin-bottom:14px">
+          <div class="chip on mono" style="height:32px">/</div>
+          <div class="chip mono" style="height:32px">a0</div>
+          <div class="chip mono" style="height:32px">usr</div>
+          <div class="chip mono" style="height:32px">projects</div>
+          <div class="chip mono" style="height:32px; border-color:var(--brand); color:var(--brand)">yachaq</div>
+        </div>
+
+        <div class="grid2" style="margin-bottom:12px">
+          <div class="card" style="padding:14px">
+            <div class="stat"><div class="n">128</div><div class="l">Files</div></div>
+          </div>
+          <div class="card" style="padding:14px">
+            <div class="stat"><div class="n">14</div><div class="l">Folders</div></div>
+          </div>
+        </div>
+
+        <div class="eyebrow">Folders</div>
+        <div class="list mt12">
+          <div class="row">
+            <div class="lead" style="background:rgba(255,77,0,0.1)"><span class="mi sm">folder</span></div>
+            <div class="body"><div class="t mono">src</div><div class="s">42 items · 2.4 MB</div></div>
+            <div class="chev"><span class="mi sm">chevron_right</span></div>
+          </div>
+          <div class="row">
+            <div class="lead" style="background:rgba(255,77,0,0.1)"><span class="mi sm">folder</span></div>
+            <div class="body"><div class="t mono">docs</div><div class="s">8 items · 1.1 MB</div></div>
+            <div class="chev"><span class="mi sm">chevron_right</span></div>
+          </div>
+        </div>
+
+        <div class="eyebrow mt20">Files</div>
+        <div class="list mt12">
+          <div class="row">
+            <div class="lead" style="background:rgba(255,255,255,0.05); color:var(--muted)"><span class="mi sm">description</span></div>
+            <div class="body"><div class="t mono">README.md</div><div class="s">4.2 KB · 2h ago</div></div>
+            <div class="chev"><span class="mi sm">more_horiz</span></div>
+          </div>
+          <div class="row">
+            <div class="lead" style="background:rgba(255,255,255,0.05); color:var(--muted)"><span class="mi sm">image</span></div>
+            <div class="body"><div class="t mono">architecture.png</div><div class="s">240 KB · 1d ago</div></div>
+            <div class="chev"><span class="mi sm">more_horiz</span></div>
+          </div>
+          <div class="row">
+            <div class="lead" style="background:rgba(255,255,255,0.05); color:var(--muted)"><span class="mi sm">data_object</span></div>
+            <div class="body"><div class="t mono">settings.json</div><div class="s">1.8 KB · 3d ago</div></div>
+            <div class="chev"><span class="mi sm">more_horiz</span></div>
+          </div>
+        </div>
+
+        <div class="mt20">
+          <button class="btn btn-ghost"><span class="mi sm">upload</span> Upload files</button>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="tabbar">
+      <div class="tab"><div class="dot"><span class="mi md">chat_bubble</span></div>Chat</div>
+      <div class="tab active"><div class="dot"><span class="mi md">folder_open</span></div>Files</div>
+      <div class="tab"><div class="dot"><span class="mi md">widgets</span></div>Projects</div>
+      <div class="tab"><div class="dot"><span class="mi md">settings</span></div>Settings</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

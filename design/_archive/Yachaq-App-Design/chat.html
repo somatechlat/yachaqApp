@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yachaq — Chat</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="stage">
+  <div class="screen-label">Screen 04 · <b>Chat</b> — Active context (tool use + streaming)</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="glyphs"><span class="mi sm">signal_cellular_alt</span><span class="mi sm">wifi</span><span class="mi sm">battery_full</span></span>
+    </div>
+    <div class="view">
+      <div class="appbar">
+        <div style="display:flex; align-items:center; gap:11px">
+          <div class="icon-btn"><span class="mi md">menu</span></div>
+          <div>
+            <div style="font-family:var(--display); font-weight:900; text-transform:uppercase; letter-spacing:-0.02em; font-size:1.05rem">Deploy pipeline</div>
+            <div style="display:flex; align-items:center; gap:6px; margin-top:2px">
+              <span class="pill brand" style="height:22px; font-size:0.62rem; padding:0 9px"><span class="dot"></span>agent0 · gpt-5</span>
+            </div>
+          </div>
+        </div>
+        <div class="actions">
+          <div class="icon-btn"><span class="mi md">search</span></div>
+          <div class="icon-btn"><span class="mi md">more_vert</span></div>
+        </div>
+      </div>
+
+      <div class="scroll">
+
+        <div class="center muted" style="font-family:var(--mono); font-size:0.66rem; letter-spacing:0.12em; margin:6px 0 4px">TODAY · CONTEXT #a41f</div>
+
+        <div class="msg me">
+          <div class="avatar">YO</div>
+          <div class="bubble">Run the test suite and fix the failing auth middleware test.</div>
+        </div>
+
+        <div class="msg ai">
+          <div class="avatar">YZ</div>
+          <div class="bubble" style="width:82%">
+            I'll run the suite, isolate the failure, and patch it.
+            <div class="tool">
+              <div class="tool-head"><span class="mi sm">terminal</span> code_execution <span class="ok" style="margin-left:auto">✓ 2.4s</span></div>
+              <div class="tool-body">pytest tests/test_auth.py -q
+1 failed, 3 passed</div>
+            </div>
+            <div class="tool">
+              <div class="tool-head"><span class="mi sm">edit_note</span> text_editor <span class="ok" style="margin-left:auto">✓ applied</span></div>
+              <div class="tool-body">helpers/auth.py  +6 −2
+patched middleware token check</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="msg ai">
+          <div class="avatar">YZ</div>
+          <div class="bubble" style="width:82%">
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px">
+              <span class="pill brand" style="height:22px; font-size:0.62rem; padding:0 10px"><span class="dot" style="animation:pulse 1s infinite"></span>Streaming</span>
+            </div>
+            Fixed. The middleware was rejecting tokens missing the <span class="mono brand-text">kid</span> header. All tests pass now — <span class="mono">4 passed</span>.
+          </div>
+        </div>
+
+        <div class="msg me">
+          <div class="avatar">YO</div>
+          <div class="bubble">Great. Open the failing log and commit.</div>
+        </div>
+
+        <div class="msg ai">
+          <div class="avatar">YZ</div>
+          <div class="bubble" style="width:82%">
+            <div class="tool collapsed">
+              <div class="tool-head"><span class="mi sm">description</span> api_log_get <span style="margin-left:auto">12 lines</span></div>
+            </div>
+            <div class="tool">
+              <div class="tool-head"><span class="mi sm">terminal</span> code_execution <span class="ok" style="margin-left:auto">✓ running</span></div>
+              <div class="tool-body">git add helpers/auth.py && git commit -m "fix: token kid header"</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="composer">
+        <div class="input">
+          <div class="txt">Message agent0…</div>
+          <div class="icon-btn" style="width:34px;height:34px"><span class="mi sm">add_circle</span></div>
+          <div class="send"><span class="mi md">arrow_upward</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabbar">
+      <div class="tab active"><div class="dot"><span class="mi md">chat_bubble</span></div>Chat</div>
+      <div class="tab"><div class="dot"><span class="mi md">folder_open</span></div>Files</div>
+      <div class="tab"><div class="dot"><span class="mi md">widgets</span></div>Projects</div>
+      <div class="tab"><div class="dot"><span class="mi md">settings</span></div>Settings</div>
+    </div>
+  </div>
+</div>
+<style>@keyframes pulse { 0%,100% { opacity:1 } 50% { opacity:0.3 } }</style>
+</body>
+</html>

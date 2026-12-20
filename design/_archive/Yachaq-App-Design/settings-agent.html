@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yachaq — Agent</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="stage">
+  <div class="screen-label">Screen 14 · <b>Settings</b> — Agent profile</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="glyphs"><span class="mi sm">signal_cellular_alt</span><span class="mi sm">wifi</span><span class="mi sm">battery_full</span></span>
+    </div>
+    <div class="view">
+      <div class="appbar">
+        <div class="icon-btn"><span class="mi md">arrow_back</span></div>
+        <div class="title" style="font-size:1.15rem">Agent</div>
+        <div class="icon-btn"><span class="mi md">save</span></div>
+      </div>
+
+      <div class="scroll">
+
+        <div class="card" style="display:flex; align-items:center; gap:13px">
+          <div style="width:48px;height:48px;border-radius:14px;background:var(--brand);color:#fff;display:grid;place-items:center;font-family:var(--display);font-weight:900">A0</div>
+          <div style="flex:1">
+            <div style="font-weight:700">agent0</div>
+            <div class="muted mono" style="font-size:0.72rem">default profile · active</div>
+          </div>
+          <div class="icon-btn"><span class="mi sm">edit</span></div>
+        </div>
+
+        <div class="eyebrow mt20">Profile</div>
+        <div class="list mt12">
+          <div class="row"><div class="lead"><span class="mi sm">badge</span></div><div class="body"><div class="t">Name</div><div class="s">agent0</div></div><div class="chev"><span class="mi sm">chevron_right</span></div></div>
+          <div class="row"><div class="lead"><span class="mi sm">smart_toy</span></div><div class="body"><div class="t">Utility model</div><div class="s">gpt-5-mini</div></div><div class="chev"><span class="mi sm">chevron_right</span></div></div>
+        </div>
+
+        <div class="eyebrow mt20">Prompt</div>
+        <div class="card mt12">
+          <div class="mono" style="font-size:0.78rem; line-height:1.7; color:var(--muted)">
+            <span class="brand-text">## Identity</span><br>
+            You are agent0, a precise engineering assistant.<br><br>
+            <span class="brand-text">## Priorities</span><br>
+            1. Correctness<br>
+            2. Minimal diffs<br>
+            3. Clear reasoning
+          </div>
+          <button class="btn btn-ghost mt12 btn-sm"><span class="mi sm">edit_note</span> Edit system prompt</button>
+        </div>
+
+        <div class="eyebrow mt20">Behaviour</div>
+        <div class="list mt12">
+          <div class="row"><div class="lead"><span class="mi sm">autorenew</span></div><div class="body"><div class="t">Auto-continue</div><div class="s">Keep going until done</div></div><div class="toggle on"></div></div>
+          <div class="row"><div class="lead"><span class="mi sm">rule</span></div><div class="body"><div class="t">Tool policy</div><div class="s">Scoped per project</div></div><div class="chev"><span class="mi sm">chevron_right</span></div></div>
+          <div class="row"><div class="lead"><span class="mi sm">tune</span></div><div class="body"><div class="t">Max unusable responses</div><div class="s">3</div></div><div class="chev"><span class="mi sm">chevron_right</span></div></div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="tabbar">
+      <div class="tab"><div class="dot"><span class="mi md">chat_bubble</span></div>Chat</div>
+      <div class="tab"><div class="dot"><span class="mi md">folder_open</span></div>Files</div>
+      <div class="tab"><div class="dot"><span class="mi md">widgets</span></div>Projects</div>
+      <div class="tab active"><div class="dot"><span class="mi md">settings</span></div>Settings</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

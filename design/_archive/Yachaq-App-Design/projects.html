@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yachaq — Projects</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="stage">
+  <div class="screen-label">Screen 16 · <b>Projects</b> — Contexts & subagents</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="glyphs"><span class="mi sm">signal_cellular_alt</span><span class="mi sm">wifi</span><span class="mi sm">battery_full</span></span>
+    </div>
+    <div class="view">
+      <div class="appbar">
+        <div class="icon-btn"><span class="mi md">menu</span></div>
+        <div class="title">Projects</div>
+        <div class="icon-btn"><span class="mi md">add</span></div>
+      </div>
+
+      <div class="scroll">
+
+        <div class="eyebrow">Projects</div>
+        <div class="grid2 mt12">
+          <div class="card" style="border-top:3px solid var(--brand)">
+            <div class="card-heading" style="font-size:0.92rem">Yachaq</div>
+            <div class="muted" style="font-size:0.78rem; margin-top:6px">12 contexts · 3 running</div>
+            <div class="chips" style="margin-top:12px"><span class="pill brand" style="height:24px; font-size:0.62rem"><span class="dot"></span>Active</span></div>
+          </div>
+          <div class="card">
+            <div class="card-heading" style="font-size:0.92rem">Website</div>
+            <div class="muted" style="font-size:0.78rem; margin-top:6px">6 contexts · idle</div>
+            <div class="chips" style="margin-top:12px"><span class="pill" style="height:24px; font-size:0.62rem">Paused</span></div>
+          </div>
+        </div>
+
+        <div class="eyebrow mt20">Recent contexts</div>
+        <div class="list mt12">
+          <div class="row">
+            <div class="lead"><span class="mi sm">chat_bubble</span></div>
+            <div class="body"><div class="t">Deploy pipeline</div><div class="s">gpt-5 · 4 messages</div></div>
+            <div class="pill brand" style="height:22px; font-size:0.6rem"><span class="dot" style="animation:pulse 1s infinite"></span>Live</div>
+          </div>
+          <div class="row">
+            <div class="lead" style="background:rgba(255,255,255,0.05); color:var(--muted)"><span class="mi sm">chat_bubble</span></div>
+            <div class="body"><div class="t">Refactor auth</div><div class="s">claude · 28 messages</div></div>
+            <div class="chev"><span class="mi sm">chevron_right</span></div>
+          </div>
+          <div class="row">
+            <div class="lead" style="background:rgba(255,255,255,0.05); color:var(--muted)"><span class="mi sm">chat_bubble</span></div>
+            <div class="body"><div class="t">Docs summary</div><div class="s">gpt-5-mini · 12 messages</div></div>
+            <div class="chev"><span class="mi sm">chevron_right</span></div>
+          </div>
+        </div>
+
+        <div class="eyebrow mt20">Subagents & tasks</div>
+        <div class="list mt12">
+          <div class="row">
+            <div class="lead" style="background:rgba(255,77,0,0.12); color:var(--brand)"><span class="mi sm">memory</span></div>
+            <div class="body"><div class="t">explore</div><div class="s">Surveying codebase · 2m</div></div>
+            <div class="bar" style="width:52px"><span style="width:60%"></span></div>
+          </div>
+          <div class="row">
+            <div class="lead" style="background:rgba(255,255,255,0.05); color:var(--muted)"><span class="mi sm">task_alt</span></div>
+            <div class="body"><div class="t">general</div><div class="s">Completed · 8m</div></div>
+            <div class="chev"><span class="mi sm">check_circle</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="tabbar">
+      <div class="tab"><div class="dot"><span class="mi md">chat_bubble</span></div>Chat</div>
+      <div class="tab"><div class="dot"><span class="mi md">folder_open</span></div>Files</div>
+      <div class="tab active"><div class="dot"><span class="mi md">widgets</span></div>Projects</div>
+      <div class="tab"><div class="dot"><span class="mi md">settings</span></div>Settings</div>
+    </div>
+  </div>
+</div>
+<style>@keyframes pulse { 0%,100% { opacity:1 } 50% { opacity:0.3 } }</style>
+</body>
+</html>

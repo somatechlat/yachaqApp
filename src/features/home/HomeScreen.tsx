@@ -11,6 +11,7 @@ import {
 import { localizeApiFailure, type ApiFailure } from '@/api/errors';
 import { fetchHistory, lastMessagePreview } from '@/api/history';
 import { useLocaleStore, useT } from '@/i18n';
+import { homeGreetingKey } from '@/i18n/messages';
 import {
   formatRelativeTime,
   sortByRecency,
@@ -96,7 +97,7 @@ function TopBar({ right }: { right?: React.ReactNode }) {
       <BrandGlyph />
       <View style={{ flex: 1, minWidth: 0 }}>
         <YachaqText role="eyebrow" size={9} tracking={0.12} color={theme.colors.subtle}>
-          {t('home.greeting')}
+          {t(homeGreetingKey())}
         </YachaqText>
         <YachaqText role="display" size={theme.rem * 1.2} numberOfLines={1}>
           {t('home.title')}

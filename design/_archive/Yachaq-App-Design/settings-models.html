@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yachaq — Models</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="stage">
+  <div class="screen-label">Screen 09 · <b>Settings</b> — Models & API keys</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="glyphs"><span class="mi sm">signal_cellular_alt</span><span class="mi sm">wifi</span><span class="mi sm">battery_full</span></span>
+    </div>
+    <div class="view">
+      <div class="appbar">
+        <div class="icon-btn"><span class="mi md">arrow_back</span></div>
+        <div class="title" style="font-size:1.15rem">Models</div>
+        <div class="icon-btn"><span class="mi md">add</span></div>
+      </div>
+
+      <div class="scroll">
+
+        <div class="eyebrow">Active configuration</div>
+        <div class="card mt12">
+          <div style="display:flex; align-items:center; gap:12px">
+            <div style="width:44px;height:44px;border-radius:12px;background:rgba(255,77,0,0.12);color:var(--brand);display:grid;place-items:center"><span class="mi md">auto_awesome</span></div>
+            <div style="flex:1">
+              <div style="font-weight:700">GPT-5 · high</div>
+              <div class="muted mono" style="font-size:0.74rem">openai · chat</div>
+            </div>
+            <div class="pill brand"><span class="dot"></span>Active</div>
+          </div>
+          <div class="divider"></div>
+          <div class="grid3">
+            <div class="stat"><div class="n">0.2</div><div class="l">Temp</div></div>
+            <div class="stat"><div class="n">128k</div><div class="l">Context</div></div>
+            <div class="stat"><div class="n">4</div><div class="l">Tools</div></div>
+          </div>
+        </div>
+
+        <div class="eyebrow mt20">Presets</div>
+        <div class="list mt12">
+          <div class="row">
+            <div class="lead"><span class="mi sm">bolt</span></div>
+            <div class="body"><div class="t">Fast</div><div class="s">gpt-5-mini · low reasoning</div></div>
+            <div class="chev"><span class="mi sm">chevron_right</span></div>
+          </div>
+          <div class="row">
+            <div class="lead"><span class="mi sm">balance</span></div>
+            <div class="body"><div class="t">Balanced</div><div class="s">gpt-5 · medium</div></div>
+            <div class="chev"><span class="mi sm">check_circle</span></div>
+          </div>
+          <div class="row">
+            <div class="lead"><span class="mi sm">psychology</span></div>
+            <div class="body"><div class="t">Deep</div><div class="s">claude-4.5 · high reasoning</div></div>
+            <div class="chev"><span class="mi sm">chevron_right</span></div>
+          </div>
+        </div>
+
+        <div class="eyebrow mt20">Providers & keys</div>
+        <div class="list mt12">
+          <div class="row">
+            <div class="lead" style="background:rgba(255,255,255,0.06); color:var(--fg)"><span class="mi sm">api</span></div>
+            <div class="body"><div class="t">OpenAI</div><div class="s mono">sk-············4f2a</div></div>
+            <div class="pill brand" style="height:24px"><span class="dot"></span>Set</div>
+          </div>
+          <div class="row">
+            <div class="lead" style="background:rgba(255,255,255,0.06); color:var(--fg)"><span class="mi sm">api</span></div>
+            <div class="body"><div class="t">Anthropic</div><div class="s mono">sk-ant-············b19</div></div>
+            <div class="pill brand" style="height:24px"><span class="dot"></span>Set</div>
+          </div>
+          <div class="row">
+            <div class="lead" style="background:rgba(255,255,255,0.06); color:var(--muted)"><span class="mi sm">api</span></div>
+            <div class="body"><div class="t">OpenRouter</div><div class="s">Not configured</div></div>
+            <div class="pill" style="height:24px">Add</div>
+          </div>
+        </div>
+
+        <div class="card mt16" style="display:flex; gap:11px; align-items:center">
+          <div class="lead" style="width:36px;height:36px;border-radius:10px;background:rgba(255,77,0,0.12);color:var(--brand);display:grid;place-items:center"><span class="mi sm">enhanced_encryption</span></div>
+          <div class="muted" style="font-size:0.78rem">Keys are held in secure hardware and never returned in plaintext.</div>
+        </div>
+
+        <div class="mt20">
+          <button class="btn btn-primary">Add provider  →</button>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="tabbar">
+      <div class="tab"><div class="dot"><span class="mi md">chat_bubble</span></div>Chat</div>
+      <div class="tab"><div class="dot"><span class="mi md">folder_open</span></div>Files</div>
+      <div class="tab"><div class="dot"><span class="mi md">widgets</span></div>Projects</div>
+      <div class="tab active"><div class="dot"><span class="mi md">settings</span></div>Settings</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

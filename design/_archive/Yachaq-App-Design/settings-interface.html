@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yachaq — Interface</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="stage">
+  <div class="screen-label">Screen 08 · <b>Settings</b> — Interface (<span class="mono">ui_preferences</span> · syncs web↔app)</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="glyphs"><span class="mi sm">signal_cellular_alt</span><span class="mi sm">wifi</span><span class="mi sm">battery_full</span></span>
+    </div>
+    <div class="view">
+      <div class="appbar">
+        <div class="icon-btn"><span class="mi md">arrow_back</span></div>
+        <div class="title" style="font-size:1.15rem">Interface</div>
+        <div class="icon-btn"><span class="mi md">sync</span></div>
+      </div>
+
+      <div class="scroll">
+
+        <div class="pill brand" style="margin-bottom:16px"><span class="dot"></span>Synced to server · web & app</div>
+
+        <div class="eyebrow">Theme</div>
+        <div class="mt12 segment">
+          <div class="seg on">Dark</div>
+          <div class="seg">Light</div>
+          <div class="seg">Auto</div>
+        </div>
+
+        <div class="eyebrow mt20">Chat width</div>
+        <div class="mt12 segment">
+          <div class="seg">MIN</div>
+          <div class="seg on">WIDE</div>
+          <div class="seg">2X</div>
+          <div class="seg">FULL</div>
+        </div>
+
+        <div class="eyebrow mt20">Detail level</div>
+        <div class="mt12 segment">
+          <div class="seg">NO</div>
+          <div class="seg">LIST</div>
+          <div class="seg on">STEP</div>
+          <div class="seg">ALL</div>
+        </div>
+
+        <div class="eyebrow mt20">Behaviour</div>
+        <div class="list mt12">
+          <div class="row">
+            <div class="lead"><span class="mi sm">record_voice_over</span></div>
+            <div class="body"><div class="t">Speech</div><div class="s">Read responses aloud</div></div>
+            <div class="toggle"></div>
+          </div>
+          <div class="row">
+            <div class="lead"><span class="mi sm">format_align_left</span></div>
+            <div class="body"><div class="t">Utility messages</div><div class="s">Show system/interim steps</div></div>
+            <div class="toggle"></div>
+          </div>
+          <div class="row">
+            <div class="lead"><span class="mi sm">data_object</span></div>
+            <div class="body"><div class="t">Tool arguments</div><div class="s">Show raw tool call args</div></div>
+            <div class="toggle on"></div>
+          </div>
+        </div>
+
+        <div class="eyebrow mt20">Control visibility</div>
+        <div class="mt12" style="display:flex; gap:10px">
+          <div class="chip mono" style="height:30px; font-size:0.62rem">CONTROL</div>
+          <div class="chip mono" style="height:30px; font-size:0.62rem; flex:1; justify-content:center">MOBILE</div>
+          <div class="chip mono" style="height:30px; font-size:0.62rem; flex:1; justify-content:center">DESKTOP</div>
+        </div>
+        <div class="list mt8">
+          <div class="row" style="padding:11px 16px">
+            <div class="body"><div class="t" style="font-size:0.85rem">Project selector</div></div>
+            <div class="toggle on" style="transform:scale(0.8)"></div>
+            <div class="toggle on" style="transform:scale(0.8)"></div>
+          </div>
+          <div class="row" style="padding:11px 16px">
+            <div class="body"><div class="t" style="font-size:0.85rem">Time</div></div>
+            <div class="toggle" style="transform:scale(0.8)"></div>
+            <div class="toggle on" style="transform:scale(0.8)"></div>
+          </div>
+          <div class="row" style="padding:11px 16px">
+            <div class="body"><div class="t" style="font-size:0.85rem">Connection status</div></div>
+            <div class="toggle on" style="transform:scale(0.8)"></div>
+            <div class="toggle on" style="transform:scale(0.8)"></div>
+          </div>
+          <div class="row" style="padding:11px 16px">
+            <div class="body"><div class="t" style="font-size:0.85rem">Context window</div></div>
+            <div class="toggle on" style="transform:scale(0.8)"></div>
+            <div class="toggle on" style="transform:scale(0.8)"></div>
+          </div>
+          <div class="row" style="padding:11px 16px">
+            <div class="body"><div class="t" style="font-size:0.85rem">Right canvas rail</div></div>
+            <div class="toggle on" style="transform:scale(0.8)"></div>
+            <div class="toggle on" style="transform:scale(0.8)"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="tabbar">
+      <div class="tab"><div class="dot"><span class="mi md">chat_bubble</span></div>Chat</div>
+      <div class="tab"><div class="dot"><span class="mi md">folder_open</span></div>Files</div>
+      <div class="tab"><div class="dot"><span class="mi md">widgets</span></div>Projects</div>
+      <div class="tab active"><div class="dot"><span class="mi md">settings</span></div>Settings</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

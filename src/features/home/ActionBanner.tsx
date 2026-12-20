@@ -485,16 +485,6 @@ export function ActionBanner({ onStartChat, startingChat }: ActionBannerProps) {
           </Pressable>
         ))}
       </View>
-
-      <YachaqText
-        role="code"
-        size={8}
-        letterSpacing={0.96}
-        color={theme.colors.subtle}
-        style={{ textTransform: 'uppercase', textAlign: 'center', marginTop: 6 }}
-      >
-        {t('home.banner.auto_rotate')}
-      </YachaqText>
     </View>
   );
 }

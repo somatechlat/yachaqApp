@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yachaq — Scan</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="stage">
+  <div class="screen-label">Screen 02 · <b>Pairing</b> — Scan QR</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="glyphs"><span class="mi sm">signal_cellular_alt</span><span class="mi sm">wifi</span><span class="mi sm">battery_full</span></span>
+    </div>
+    <div class="view">
+      <div class="appbar">
+        <div class="icon-btn"><span class="mi md">arrow_back</span></div>
+        <div class="title" style="font-size:1.1rem">Scan</div>
+        <div class="icon-btn"><span class="mi md">flashlight_on</span></div>
+      </div>
+      <div class="scroll">
+
+        <div class="muted center" style="font-size:0.9rem; margin-bottom:18px">
+          Point at the QR code shown in <span class="brand-text" style="font-weight:600">Agent Zero → Settings → Devices</span>
+        </div>
+
+        <div class="camera">
+          <div class="viewfinder">
+            <div class="corner tl"></div><div class="corner tr"></div>
+            <div class="corner bl"></div><div class="corner br"></div>
+            <div style="position:absolute; inset:0; display:grid; place-items:center; color:rgba(255,255,255,0.25); font-family:var(--mono); font-size:0.72rem; letter-spacing:0.14em">ALIGN CODE</div>
+            <div style="position:absolute; left:0; right:0; top:50%; height:2px; background:var(--brand); box-shadow:0 0 18px var(--brand)"></div>
+          </div>
+        </div>
+
+        <div class="card mt16" style="display:flex; align-items:center; gap:13px">
+          <div class="lead" style="width:38px;height:38px;border-radius:11px;background:rgba(255,77,0,0.12);color:var(--brand);display:grid;place-items:center"><span class="mi md">photo_camera</span></div>
+          <div style="flex:1">
+            <div style="font-weight:600; font-size:0.9rem">Camera access required</div>
+            <div class="muted" style="font-size:0.78rem">Used only to read the pairing QR. Never stored.</div>
+          </div>
+          <div class="toggle on"></div>
+        </div>
+
+        <div class="mt20">
+          <button class="btn btn-ghost">Enter code manually</button>
+        </div>
+
+        <div class="center mt16">
+          <div class="eyebrow" style="justify-content:center">60-second single-use token</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

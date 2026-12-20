@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yachaq — Export</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="stage">
+  <div class="screen-label">Screen 15 · <b>Settings</b> — Export & import</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="glyphs"><span class="mi sm">signal_cellular_alt</span><span class="mi sm">wifi</span><span class="mi sm">battery_full</span></span>
+    </div>
+    <div class="view">
+      <div class="appbar">
+        <div class="icon-btn"><span class="mi md">arrow_back</span></div>
+        <div class="title" style="font-size:1.15rem">Export</div>
+        <div style="width:38px"></div>
+      </div>
+
+      <div class="scroll">
+
+        <div class="eyebrow">Export</div>
+        <div class="list mt12">
+          <div class="row">
+            <div class="lead"><span class="mi sm">chat</span></div>
+            <div class="body"><div class="t">Export a chat</div><div class="s">Markdown, JSON, or PDF</div></div>
+            <div class="chev"><span class="mi sm">chevron_right</span></div>
+          </div>
+          <div class="row">
+            <div class="lead"><span class="mi sm">folder_zip</span></div>
+            <div class="body"><div class="t">Export all chats</div><div class="s">23 contexts · 4.2 MB</div></div>
+            <div class="chev"><span class="mi sm">chevron_right</span></div>
+          </div>
+          <div class="row">
+            <div class="lead"><span class="mi sm">settings_backup_restore</span></div>
+            <div class="body"><div class="t">Export settings</div><div class="s">Portable config snapshot</div></div>
+            <div class="chev"><span class="mi sm">chevron_right</span></div>
+          </div>
+        </div>
+
+        <div class="eyebrow mt20">Import</div>
+        <div class="list mt12">
+          <div class="row">
+            <div class="lead" style="background:rgba(255,77,0,0.12); color:var(--brand)"><span class="mi sm">upload_file</span></div>
+            <div class="body"><div class="t">Import chat</div><div class="s">Drop a .json or .md export</div></div>
+            <div class="chev"><span class="mi sm">chevron_right</span></div>
+          </div>
+          <div class="row">
+            <div class="lead" style="background:rgba(255,77,0,0.12); color:var(--brand)"><span class="mi sm">publish</span></div>
+            <div class="body"><div class="t">Import settings</div><div class="s">Restore from a snapshot</div></div>
+            <div class="chev"><span class="mi sm">chevron_right</span></div>
+          </div>
+        </div>
+
+        <div class="card mt16" style="border-style:dashed">
+          <div class="center" style="padding:14px 0">
+            <div class="lead" style="width:48px;height:48px;border-radius:14px;background:rgba(255,77,0,0.12);color:var(--brand);display:grid;place-items:center; margin:0 auto 12px"><span class="mi md">cloud_upload</span></div>
+            <div style="font-weight:600">Drop a file to import</div>
+            <div class="muted" style="font-size:0.8rem; margin-top:4px">Chat exports merge into a new context</div>
+          </div>
+        </div>
+
+        <div class="mt20">
+          <button class="btn btn-primary">Export everything  →</button>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="tabbar">
+      <div class="tab"><div class="dot"><span class="mi md">chat_bubble</span></div>Chat</div>
+      <div class="tab"><div class="dot"><span class="mi md">folder_open</span></div>Files</div>
+      <div class="tab"><div class="dot"><span class="mi md">widgets</span></div>Projects</div>
+      <div class="tab active"><div class="dot"><span class="mi md">settings</span></div>Settings</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

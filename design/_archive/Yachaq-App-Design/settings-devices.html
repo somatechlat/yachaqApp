@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yachaq — Devices</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="stage">
+  <div class="screen-label">Screen 13 · <b>Settings</b> — Devices & security</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="glyphs"><span class="mi sm">signal_cellular_alt</span><span class="mi sm">wifi</span><span class="mi sm">battery_full</span></span>
+    </div>
+    <div class="view">
+      <div class="appbar">
+        <div class="icon-btn"><span class="mi md">arrow_back</span></div>
+        <div class="title" style="font-size:1.15rem">Devices</div>
+        <div class="icon-btn"><span class="mi md">add</span></div>
+      </div>
+
+      <div class="scroll">
+
+        <div class="hero-block" style="padding:22px 22px 24px">
+          <div class="eyebrow" style="color:#fff">Proof of possession</div>
+          <div class="card-heading" style="color:#fff; margin-top:12px; font-size:1.15rem">Hardware-bound keys</div>
+          <div class="lede" style="font-size:0.86rem; margin-top:8px">Each device signs requests with a non-extractable ECDSA key. Revoking a device kills its access instantly.</div>
+        </div>
+
+        <div class="eyebrow mt20">Paired devices</div>
+        <div class="list mt12">
+          <div class="row">
+            <div class="lead" style="background:rgba(255,77,0,0.14)"><span class="mi sm">phone_iphone</span></div>
+            <div class="body">
+              <div class="t">iPhone 15 <span class="pill brand" style="height:20px; font-size:0.6rem; padding:0 8px; margin-left:6px"><span class="dot"></span>This device</span></div>
+              <div class="s mono">fp 9f2a··c41e · active now</div>
+            </div>
+            <div class="chev"><span class="mi sm">chevron_right</span></div>
+          </div>
+          <div class="row">
+            <div class="lead" style="background:rgba(255,255,255,0.05); color:var(--muted)"><span class="mi sm">laptop_mac</span></div>
+            <div class="body">
+              <div class="t">MacBook Pro</div>
+              <div class="s mono">fp 3c81··a02f · 2 days ago</div>
+            </div>
+            <div class="chev"><span class="mi sm" style="color:#ff5c5c">block</span></div>
+          </div>
+          <div class="row">
+            <div class="lead" style="background:rgba(255,255,255,0.05); color:var(--muted)"><span class="mi sm">tablet_android</span></div>
+            <div class="body">
+              <div class="t">Pixel Tablet</div>
+              <div class="s mono">fp b7d2··19ac · 1 week ago</div>
+            </div>
+            <div class="chev"><span class="mi sm" style="color:#ff5c5c">block</span></div>
+          </div>
+        </div>
+
+        <div class="eyebrow mt20">Security</div>
+        <div class="list mt12">
+          <div class="row">
+            <div class="lead"><span class="mi sm">timer</span></div>
+            <div class="body"><div class="t">Token rotation</div><div class="s">10-min access · rotating refresh</div></div>
+            <div class="pill brand" style="height:24px"><span class="dot"></span>On</div>
+          </div>
+          <div class="row">
+            <div class="lead"><span class="mi sm">history</span></div>
+            <div class="body"><div class="t">Audit log</div><div class="s">Every signed request recorded</div></div>
+            <div class="chev"><span class="mi sm">chevron_right</span></div>
+          </div>
+          <div class="row">
+            <div class="lead"><span class="mi sm">lock</span></div>
+            <div class="body"><div class="t">Certificate pinning</div><div class="s">TOFU · pinned to server</div></div>
+            <div class="pill brand" style="height:24px"><span class="dot"></span>On</div>
+          </div>
+        </div>
+
+        <div class="mt20">
+          <button class="btn btn-primary"><span class="mi sm">qr_code_scanner</span> Pair a new device</button>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="tabbar">
+      <div class="tab"><div class="dot"><span class="mi md">chat_bubble</span></div>Chat</div>
+      <div class="tab"><div class="dot"><span class="mi md">folder_open</span></div>Files</div>
+      <div class="tab"><div class="dot"><span class="mi md">widgets</span></div>Projects</div>
+      <div class="tab active"><div class="dot"><span class="mi md">settings</span></div>Settings</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

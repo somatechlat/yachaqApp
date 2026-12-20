@@ -28,6 +28,11 @@ Out of scope: `node_modules`, build output, the Agent Zero server side
    Read this first; every other doc assumes it.
 2. The area doc for the code you are touching (below).
 3. The tracker `../yachaq-feature-tracker.md` for feature status and history.
+4. **Before building/changing any screen:** `../ISO_SRS_YACHAQ_AGENT_FEATURES.md`
+   (the audit → mock → code working doc: §3 coverage matrix, §5 real model data,
+   §7 implementation spec per screen, Appendices A–D = full agent settings/API/
+   plugin/live-value inventory). The mock gallery is `../../design/index.html`
+   (single source of truth, 27 screens). **Workflow: mock approved → then code.**
 
 ## 3. Documents
 

@@ -38,10 +38,10 @@ export const es = {
     'Una app profesional para tu Yachaq en ejecución. Vincula una vez, de forma segura.',
   'welcome.pill.pop': 'Conexión segura',
   'welcome.pill.enclave': 'Privado por diseño',
-  'welcome.feature.parity.title': 'Paridad total',
+  'welcome.feature.parity.title': 'Todo sincronizado',
   'welcome.feature.parity.body':
     'Cada función y ajuste, reflejado y sincronizado.',
-  'welcome.feature.secrets.title': 'Cero secretos',
+  'welcome.feature.secrets.title': 'Tus datos, protegidos',
   'welcome.feature.secrets.body':
     'Tu información sensible se queda protegida en el teléfono.',
   'welcome.cta': 'Vincular agente  →',
@@ -152,7 +152,7 @@ export const es = {
     'El agente no tiene un modelo de lenguaje configurado. Configúralo en la interfaz web para poder conversar.',
 
   // Files tab
-  'files.eyebrow': 'Espacio de trabajo',
+  'files.eyebrow': 'Tus archivos',
   'files.hero': 'Archivos',
   'files.lead':
     'Los archivos de tu agente se leen del servidor. Este dispositivo tiene los siguientes permisos.',
@@ -218,14 +218,14 @@ export const es = {
   'error.pair_id_unknown': 'El código de vinculación ya no existe.',
   'error.pair_id_used': 'El código de vinculación ya fue usado.',
   'error.pair_expired': 'El código de vinculación expiró.',
-  'error.pair_token_mismatch': 'El token de vinculación no coincide.',
+  'error.pair_token_mismatch': 'El código de vinculación no coincide.',
   'error.pair_code_mismatch': 'El código de confirmación no coincide.',
   'error.pair_locked': 'La vinculación está bloqueada por intentos fallidos.',
   'error.pair_binding_mismatch': 'La vinculación no corresponde a esta clave.',
   'error.nonce_reuse': 'Solicitud repetida rechazada.',
   'error.clock_skew': 'El reloj del dispositivo está desfasado.',
   'error.refresh_invalid': 'La sesión ya no es válida.',
-  'error.refresh_reuse': 'Sesión revocada por reutilización de token.',
+  'error.refresh_reuse': 'Sesión revocada por reutilización de código.',
   'error.device_revoked': 'Este dispositivo fue revocado.',
   'error.cert_mismatch': 'La huella del servidor no coincide.',
   'error.transcription_required':
@@ -247,7 +247,7 @@ export const es = {
   'settings.nav.agent': 'Perfil del agente',
   'settings.nav.agent.sub': 'Prompt, comportamiento, herramientas',
   'settings.nav.knowledge': 'Conocimiento',
-  'settings.nav.knowledge.sub': 'Fuentes, embeddings, reindexar',
+  'settings.nav.knowledge.sub': 'Fuentes y memoria',
   'settings.nav.scheduler': 'Programador y tareas',
   'settings.nav.scheduler.sub': 'Tareas programadas y ejecuciones',
   'settings.nav.notifications': 'Notificaciones',
@@ -282,7 +282,7 @@ export const es = {
   'settings.interface.behaviour': 'Comportamiento',
   'settings.interface.speech': 'Voz',
   'settings.interface.speech.sub': 'Leer las respuestas en voz alta',
-  'settings.interface.utility': 'Mensajes de utilidad',
+  'settings.interface.utility': 'Mensajes del sistema',
   'settings.interface.utility.sub': 'Mostrar pasos del sistema',
   'settings.interface.toolargs': 'Argumentos de herramientas',
   'settings.interface.toolargs.sub': 'Mostrar los argumentos sin procesar',
@@ -311,7 +311,7 @@ export const es = {
   'settings.models.context': 'Contexto',
   'settings.models.tools': 'Herram.',
   'settings.models.vision': 'Visión',
-  'settings.models.maxTokens': 'Máx. tokens',
+  'settings.models.maxTokens': 'Máx. respuesta',
   'settings.models.notConfigured': 'Sin modelo configurado',
   'settings.models.notConfiguredBody': 'Tu agente aún no tiene un modelo de chat activo. Añade una clave de proveedor y elige uno.',
   'settings.models.empty': 'El agente no tiene preajustes de modelo.',
@@ -377,7 +377,10 @@ export const es = {
 
   // Home / Inicio
   'home.eyebrow': 'Inicio',
-  'home.greeting': 'Buenos días',
+  // Greeting follows the phone clock — picked by homeGreetingKey() below.
+  'home.greeting.morning': 'Buenos días',
+  'home.greeting.afternoon': 'Buenas tardes',
+  'home.greeting.evening': 'Buenas noches',
   'home.lead': 'Tu agente está listo.',
   'home.new_chat': 'Nueva conversación',
   'home.recent': 'Conversaciones recientes',
@@ -616,7 +619,7 @@ export const es = {
   'home.banner.voice.cta': "Grabar ahora",
   'home.banner.voice.turns': "por turnos",
   'home.banner.projects.title': "Crear proyecto",
-  'home.banner.projects.body': "Un espacio de trabajo con archivos e instrucciones propias.",
+  'home.banner.projects.body': "Un proyecto con sus propios archivos e instrucciones.",
   'home.banner.projects.one': "{count} proyecto",
   'home.banner.projects.other': "{count} proyectos",
   'home.banner.whatsapp.kicker': "Canales",
@@ -625,7 +628,6 @@ export const es = {
   'home.banner.no_data': "Sin datos",
   'home.banner.card_of': "Tarjeta {current} de {total}",
   'home.banner.goto_card': "Ir a la tarjeta {current} de {total}",
-  'home.banner.auto_rotate': "Rotación automática · 5 s · deslizable",
   'home.title': "¿Qué creamos hoy?",
   'home.quick.files': "Explora tus archivos",
   'home.quick.settings': "Modelo · interfaz",
@@ -719,7 +721,7 @@ export const es = {
   'voice.engine.stt': "Transcripción (STT)",
   'voice.engine.active': "activo",
   'voice.engine.inactive': "inactivo",
-  'projects.hero.kick': "Espacios de trabajo",
+  'projects.hero.kick': "Proyectos",
   'projects.hero.title': "Un lugar para cada tema",
   'projects.hero.body': "Cada proyecto tiene sus archivos, sus instrucciones y su propio contexto para el agente.",
   'projects.create': "Crear proyecto",
@@ -737,8 +739,8 @@ export const es = {
   'projects.import.nameA11y': "Nombre de la carpeta del proyecto",
   'projects.import.namePlaceholder': "ventas",
   'projects.import.urlLabel': "URL del repositorio",
-  'projects.import.tokenLabel': "Token de acceso (opcional)",
-  'projects.import.tokenA11y': "Token de acceso",
+  'projects.import.tokenLabel': "Código de acceso (opcional)",
+  'projects.import.tokenA11y': "Código de acceso",
   'projects.import.submit': "Clonar y crear proyecto",
   'projects.field.name': "Nombre (carpeta)",
   'projects.name.required': "Escribe un nombre de carpeta.",
@@ -896,7 +898,7 @@ export const es = {
   'settings.agent.tp.desc.off': "Todas las herramientas quedan bloqueadas para este perfil.",
   'settings.agent.tp.desc.custom': "Defines qué herramientas se permiten o se bloquean.",
   'settings.agent.tp.defaultRule': "Herramientas sin regla",
-  'settings.agent.tp.mcpRule': "Herramientas MCP sin regla",
+  'settings.agent.tp.mcpRule': "Herramientas externas sin regla",
   'settings.agent.tp.customize': "Personalizar herramientas",
   'settings.agent.tp.counts': "{explicit} con regla · {total} total",
   'settings.agent.tp.empty': "El agente no reportó herramientas configurables.",
@@ -936,7 +938,7 @@ export const es = {
   'integrations.field.smtpServer': "Servidor SMTP",
   'integrations.channels.hero': "Conecta tus cuentas",
   'integrations.channels.lead': "Habla con tu agente por WhatsApp, Telegram o correo.",
-  'integrations.channels.secretsNote': "Los tokens y contraseñas viajan solo hacia tu agente y viven en su configuración. Esta app no los guarda ni los registra.",
+  'integrations.channels.secretsNote': "Los códigos y contraseñas viajan solo hacia tu agente y viven en su configuración. Esta app no los guarda ni los registra.",
   'integrations.whatsapp.disconnect.title': "¿Desconectar WhatsApp?",
   'integrations.whatsapp.disconnect.body': "Se eliminará la sesión vinculada. Deberás escanear un código QR nuevo para volver a conectar.",
   'integrations.whatsapp.disconnect.action': "Desconectar",
@@ -970,12 +972,12 @@ export const es = {
   'integrations.telegram.bots.one': "{count} bot configurado",
   'integrations.telegram.bots.many': "{count} bots configurados",
   'integrations.telegram.empty.title': "Sin bots",
-  'integrations.telegram.empty.body': "Crea un bot con @BotFather, pega aquí su token y habla con tu agente desde Telegram.",
+  'integrations.telegram.empty.body': "Crea un bot con @BotFather, pega aquí su código y habla con tu agente desde Telegram.",
   'integrations.telegram.addBot': "Añadir bot",
   'integrations.telegram.botName': "Bot {n}",
   'integrations.telegram.botNameLower': "bot {n}",
   'integrations.telegram.toggleBot': "Activar {name}",
-  'integrations.telegram.botToken': "Token del bot",
+  'integrations.telegram.botToken': "Código del bot",
   'integrations.telegram.name.placeholder': "my_bot",
   'integrations.telegram.token.placeholder': "123456789:AA…",
   'integrations.telegram.delivery': "Entrega de mensajes",
@@ -990,7 +992,7 @@ export const es = {
   'integrations.telegram.allowedUsers.hint': "IDs o @usuario de Telegram. Con la lista vacía, cualquiera puede usar el bot.",
   'integrations.telegram.removeBot': "Eliminar bot",
   'integrations.telegram.plugin.toggle': "Activar el plugin de Telegram",
-  'integrations.telegram.plugin.hint': "Cada bot también necesita su propio interruptor «activo» arriba. Los cambios de token o modo reinician el bot al guardar.",
+  'integrations.telegram.plugin.hint': "Cada bot también necesita su propio interruptor «activo» arriba. Los cambios de código o modo reinician el bot al guardar.",
   'integrations.email.title': "Correo",
   'integrations.email.plugin.on': "Plugin de correo activado",
   'integrations.email.plugin.off': "Plugin de correo desactivado",
@@ -1142,10 +1144,10 @@ export const en: Record<MessageKey, string> = {
     'A professional app for your running Yachaq. Pair once, securely.',
   'welcome.pill.pop': 'Conexión segura',
   'welcome.pill.enclave': 'Private by design',
-  'welcome.feature.parity.title': 'Feature parity',
+  'welcome.feature.parity.title': 'Everything in sync',
   'welcome.feature.parity.body':
     'Every feature and setting, mirrored and synced.',
-  'welcome.feature.secrets.title': 'Zero secrets',
+  'welcome.feature.secrets.title': 'Your data, protected',
   'welcome.feature.secrets.body':
     'Your sensitive information stays protected on your phone.',
   'welcome.cta': 'Pair agent  →',
@@ -1249,7 +1251,7 @@ export const en: Record<MessageKey, string> = {
   'chat.model_missing.body':
     'The agent has no language model configured. Set one in the web interface to start chatting.',
 
-  'files.eyebrow': 'Workspace',
+  'files.eyebrow': 'Your files',
   'files.hero': 'Files',
   'files.lead':
     'Your agent files are read from the server. This device has the following permissions.',
@@ -1312,14 +1314,14 @@ export const en: Record<MessageKey, string> = {
   'error.pair_id_unknown': 'The pairing code no longer exists.',
   'error.pair_id_used': 'The pairing code was already used.',
   'error.pair_expired': 'The pairing code expired.',
-  'error.pair_token_mismatch': 'The pairing token does not match.',
+  'error.pair_token_mismatch': 'The pairing code does not match.',
   'error.pair_code_mismatch': 'The confirmation code does not match.',
   'error.pair_locked': 'Pairing is locked after failed attempts.',
   'error.pair_binding_mismatch': 'The pairing does not belong to this key.',
   'error.nonce_reuse': 'Repeated request rejected.',
   'error.clock_skew': 'The device clock is out of step.',
   'error.refresh_invalid': 'The session is no longer valid.',
-  'error.refresh_reuse': 'Session revoked for token reuse.',
+  'error.refresh_reuse': 'Session revoked for code reuse.',
   'error.device_revoked': 'This device was revoked.',
   'error.cert_mismatch': 'The server fingerprint does not match.',
   'error.transcription_required':
@@ -1341,7 +1343,7 @@ export const en: Record<MessageKey, string> = {
   'settings.nav.agent': 'Agent profile',
   'settings.nav.agent.sub': 'Prompt, behaviour, tools',
   'settings.nav.knowledge': 'Knowledge',
-  'settings.nav.knowledge.sub': 'Sources, embeddings, reindex',
+  'settings.nav.knowledge.sub': 'Sources and memory',
   'settings.nav.scheduler': 'Scheduler & tasks',
   'settings.nav.scheduler.sub': 'Scheduled jobs and runs',
   'settings.nav.notifications': 'Notifications',
@@ -1376,7 +1378,7 @@ export const en: Record<MessageKey, string> = {
   'settings.interface.behaviour': 'Behaviour',
   'settings.interface.speech': 'Speech',
   'settings.interface.speech.sub': 'Read responses aloud',
-  'settings.interface.utility': 'Utility messages',
+  'settings.interface.utility': 'System messages',
   'settings.interface.utility.sub': 'Show system steps',
   'settings.interface.toolargs': 'Tool arguments',
   'settings.interface.toolargs.sub': 'Show raw arguments',
@@ -1405,7 +1407,7 @@ export const en: Record<MessageKey, string> = {
   'settings.models.context': 'Context',
   'settings.models.tools': 'Tools',
   'settings.models.vision': 'Vision',
-  'settings.models.maxTokens': 'Max tokens',
+  'settings.models.maxTokens': 'Max response',
   'settings.models.notConfigured': 'No model configured',
   'settings.models.notConfiguredBody': 'Your agent has no active chat model yet. Add a provider key and choose one.',
   'settings.models.empty': 'The agent has no model presets.',
@@ -1471,7 +1473,10 @@ export const en: Record<MessageKey, string> = {
 
   // Home / Inicio
   'home.eyebrow': 'Home',
-  'home.greeting': 'Good morning',
+  // Greeting follows the phone clock — picked by homeGreetingKey() below.
+  'home.greeting.morning': 'Good morning',
+  'home.greeting.afternoon': 'Good afternoon',
+  'home.greeting.evening': 'Good evening',
   'home.lead': 'Your agent is ready.',
   'home.new_chat': 'New conversation',
   'home.recent': 'Recent conversations',
@@ -1710,7 +1715,7 @@ export const en: Record<MessageKey, string> = {
   'home.banner.voice.cta': "Record now",
   'home.banner.voice.turns': "turn-based",
   'home.banner.projects.title': "Create project",
-  'home.banner.projects.body': "A workspace with its own files and instructions.",
+  'home.banner.projects.body': "A project with its own files and instructions.",
   'home.banner.projects.one': "{count} project",
   'home.banner.projects.other': "{count} projects",
   'home.banner.whatsapp.kicker': "Channels",
@@ -1719,7 +1724,6 @@ export const en: Record<MessageKey, string> = {
   'home.banner.no_data': "No data",
   'home.banner.card_of': "Card {current} of {total}",
   'home.banner.goto_card': "Go to card {current} of {total}",
-  'home.banner.auto_rotate': "Auto rotation · 5 s · swipeable",
   'home.title': "What shall we create today?",
   'home.quick.files': "Browse your files",
   'home.quick.settings': "Model · interface",
@@ -1813,7 +1817,7 @@ export const en: Record<MessageKey, string> = {
   'voice.engine.stt': "Transcription (STT)",
   'voice.engine.active': "active",
   'voice.engine.inactive': "inactive",
-  'projects.hero.kick': "Workspaces",
+  'projects.hero.kick': "Projects",
   'projects.hero.title': "One place for every topic",
   'projects.hero.body': "Each project has its files, its instructions and its own context for the agent.",
   'projects.create': "Create project",
@@ -1831,8 +1835,8 @@ export const en: Record<MessageKey, string> = {
   'projects.import.nameA11y': "Project folder name",
   'projects.import.namePlaceholder': "sales",
   'projects.import.urlLabel': "Repository URL",
-  'projects.import.tokenLabel': "Access token (optional)",
-  'projects.import.tokenA11y': "Access token",
+  'projects.import.tokenLabel': "Access code (optional)",
+  'projects.import.tokenA11y': "Access code",
   'projects.import.submit': "Clone and create project",
   'projects.field.name': "Name (folder)",
   'projects.name.required': "Enter a folder name.",
@@ -1990,7 +1994,7 @@ export const en: Record<MessageKey, string> = {
   'settings.agent.tp.desc.off': "All tools are blocked for this profile.",
   'settings.agent.tp.desc.custom': "You define which tools are allowed or blocked.",
   'settings.agent.tp.defaultRule': "Tools without a rule",
-  'settings.agent.tp.mcpRule': "MCP tools without a rule",
+  'settings.agent.tp.mcpRule': "External tools without a rule",
   'settings.agent.tp.customize': "Customize tools",
   'settings.agent.tp.counts': "{explicit} with rules · {total} total",
   'settings.agent.tp.empty': "The agent reported no configurable tools.",
@@ -2030,7 +2034,7 @@ export const en: Record<MessageKey, string> = {
   'integrations.field.smtpServer': "SMTP server",
   'integrations.channels.hero': "Connect your accounts",
   'integrations.channels.lead': "Talk to your agent via WhatsApp, Telegram or email.",
-  'integrations.channels.secretsNote': "Tokens and passwords travel only to your agent and live in its configuration. This app never stores or logs them.",
+  'integrations.channels.secretsNote': "Codes and passwords travel only to your agent and live in its configuration. This app never stores or logs them.",
   'integrations.whatsapp.disconnect.title': "Disconnect WhatsApp?",
   'integrations.whatsapp.disconnect.body': "The linked session will be deleted. You will need to scan a new QR code to reconnect.",
   'integrations.whatsapp.disconnect.action': "Disconnect",
@@ -2064,12 +2068,12 @@ export const en: Record<MessageKey, string> = {
   'integrations.telegram.bots.one': "{count} bot configured",
   'integrations.telegram.bots.many': "{count} bots configured",
   'integrations.telegram.empty.title': "No bots",
-  'integrations.telegram.empty.body': "Create a bot with @BotFather, paste its token here and talk to your agent from Telegram.",
+  'integrations.telegram.empty.body': "Create a bot with @BotFather, paste its code here and talk to your agent from Telegram.",
   'integrations.telegram.addBot': "Add bot",
   'integrations.telegram.botName': "Bot {n}",
   'integrations.telegram.botNameLower': "bot {n}",
   'integrations.telegram.toggleBot': "Enable {name}",
-  'integrations.telegram.botToken': "Bot token",
+  'integrations.telegram.botToken': "Bot code",
   'integrations.telegram.name.placeholder': "my_bot",
   'integrations.telegram.token.placeholder': "123456789:AA…",
   'integrations.telegram.delivery': "Message delivery",
@@ -2084,7 +2088,7 @@ export const en: Record<MessageKey, string> = {
   'integrations.telegram.allowedUsers.hint': "Telegram IDs or @usernames. With an empty list, anyone can use the bot.",
   'integrations.telegram.removeBot': "Remove bot",
   'integrations.telegram.plugin.toggle': "Enable the Telegram plugin",
-  'integrations.telegram.plugin.hint': "Each bot also needs its own \"active\" switch above. Token or mode changes restart the bot on save.",
+  'integrations.telegram.plugin.hint': "Each bot also needs its own \"active\" switch above. Code or mode changes restart the bot on save.",
   'integrations.email.title': "Email",
   'integrations.email.plugin.on': "Email plugin enabled",
   'integrations.email.plugin.off': "Email plugin disabled",
@@ -2213,6 +2217,18 @@ export type Translate = (key: MessageKey) => string;
 
 export function translate(locale: Locale, key: MessageKey): string {
   return messages[locale][key];
+}
+
+/**
+ * Time-of-day greeting key from the device clock: morning 05:00–11:59,
+ * afternoon 12:00–18:59, evening/night otherwise. Both packs ship the three
+ * keys as twins, so the helper is locale-agnostic.
+ */
+export function homeGreetingKey(date: Date = new Date()): MessageKey {
+  const hour = date.getHours();
+  if (hour >= 19 || hour < 5) return 'home.greeting.evening';
+  if (hour < 12) return 'home.greeting.morning';
+  return 'home.greeting.afternoon';
 }
 
 /**

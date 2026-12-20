@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yachaq — Scheduler</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="stage">
+  <div class="screen-label">Screen 11 · <b>Settings</b> — Scheduler & tasks</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="glyphs"><span class="mi sm">signal_cellular_alt</span><span class="mi sm">wifi</span><span class="mi sm">battery_full</span></span>
+    </div>
+    <div class="view">
+      <div class="appbar">
+        <div class="icon-btn"><span class="mi md">arrow_back</span></div>
+        <div class="title" style="font-size:1.15rem">Scheduler</div>
+        <div class="icon-btn"><span class="mi md">add</span></div>
+      </div>
+
+      <div class="scroll">
+
+        <div class="segment">
+          <div class="seg on">Active</div>
+          <div class="seg">History</div>
+          <div class="seg">Failed</div>
+        </div>
+
+        <div class="eyebrow mt20">Recurring</div>
+        <div class="list mt12">
+          <div class="row">
+            <div class="lead"><span class="mi sm">update</span></div>
+            <div class="body">
+              <div class="t">Nightly backup</div>
+              <div class="s mono">0 3 * * * · next 11h</div>
+            </div>
+            <div class="toggle on"></div>
+          </div>
+          <div class="row">
+            <div class="lead"><span class="mi sm">summarize</span></div>
+            <div class="body">
+              <div class="t">Daily digest</div>
+              <div class="s mono">0 8 * * 1-5 · next 22h</div>
+            </div>
+            <div class="toggle on"></div>
+          </div>
+          <div class="row">
+            <div class="lead"><span class="mi sm">cleaning_services</span></div>
+            <div class="body">
+              <div class="t">Log cleanup</div>
+              <div class="s mono">0 0 * * 0 · next 6d</div>
+            </div>
+            <div class="toggle"></div>
+          </div>
+        </div>
+
+        <div class="eyebrow mt20">One-off</div>
+        <div class="list mt12">
+          <div class="row">
+            <div class="lead" style="background:rgba(255,77,0,0.12); color:var(--brand)"><span class="mi sm">schedule_send</span></div>
+            <div class="body"><div class="t">Reindex knowledge</div><div class="s">Runs at 2:00 AM</div></div>
+            <div class="chev"><span class="mi sm">play_circle</span></div>
+          </div>
+          <div class="row">
+            <div class="lead" style="background:rgba(255,255,255,0.05); color:var(--muted)"><span class="mi sm">task_alt</span></div>
+            <div class="body"><div class="t">Report generation</div><div class="s">Completed · 4m ago</div></div>
+            <div class="chev"><span class="mi sm">chevron_right</span></div>
+          </div>
+        </div>
+
+        <div class="card mt16">
+          <div class="eyebrow">Create task</div>
+          <div class="field mt12"><span class="mi sm">title</span> Task name</div>
+          <div class="field mt8"><span class="mi sm">schedule</span> Cron or time</div>
+          <div class="mt12">
+            <button class="btn btn-primary">Schedule task  →</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="tabbar">
+      <div class="tab"><div class="dot"><span class="mi md">chat_bubble</span></div>Chat</div>
+      <div class="tab"><div class="dot"><span class="mi md">folder_open</span></div>Files</div>
+      <div class="tab"><div class="dot"><span class="mi md">widgets</span></div>Projects</div>
+      <div class="tab active"><div class="dot"><span class="mi md">settings</span></div>Settings</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

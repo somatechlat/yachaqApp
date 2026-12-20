@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yachaq — Knowledge</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="stage">
+  <div class="screen-label">Screen 10 · <b>Settings</b> — Knowledge base</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="glyphs"><span class="mi sm">signal_cellular_alt</span><span class="mi sm">wifi</span><span class="mi sm">battery_full</span></span>
+    </div>
+    <div class="view">
+      <div class="appbar">
+        <div class="icon-btn"><span class="mi md">arrow_back</span></div>
+        <div class="title" style="font-size:1.15rem">Knowledge</div>
+        <div class="icon-btn"><span class="mi md">add</span></div>
+      </div>
+
+      <div class="scroll">
+
+        <div class="grid3">
+          <div class="card" style="padding:15px"><div class="stat"><div class="n">1,284</div><div class="l">Chunks</div></div></div>
+          <div class="card" style="padding:15px"><div class="stat"><div class="n">42</div><div class="l">Docs</div></div></div>
+          <div class="card" style="padding:15px"><div class="stat"><div class="n">3</div><div class="l">Sets</div></div></div>
+        </div>
+
+        <div class="card mt16">
+          <div style="display:flex; align-items:center; gap:11px">
+            <div class="lead" style="width:38px;height:38px;border-radius:11px;background:rgba(255,77,0,0.12);color:var(--brand);display:grid;place-items:center"><span class="mi md">hub</span></div>
+            <div style="flex:1">
+              <div style="font-weight:700; font-size:0.9rem">Vector index</div>
+              <div class="muted" style="font-size:0.78rem">FAISS · text-embedding-3-large</div>
+            </div>
+            <div class="pill brand"><span class="dot"></span>Ready</div>
+          </div>
+          <div class="bar mt12"><span style="width:100%"></span></div>
+          <div class="muted mono" style="font-size:0.68rem; margin-top:8px">Last reindex 2 hours ago</div>
+        </div>
+
+        <div class="eyebrow mt20">Knowledge sets</div>
+        <div class="list mt12">
+          <div class="row">
+            <div class="lead"><span class="mi sm">folder_special</span></div>
+            <div class="body"><div class="t">Company docs</div><div class="s">24 docs · 640 chunks</div></div>
+            <div class="chev"><span class="mi sm">chevron_right</span></div>
+          </div>
+          <div class="row">
+            <div class="lead"><span class="mi sm">folder_special</span></div>
+            <div class="body"><div class="t">Codebase</div><div class="s">15 docs · 512 chunks</div></div>
+            <div class="chev"><span class="mi sm">chevron_right</span></div>
+          </div>
+          <div class="row">
+            <div class="lead"><span class="mi sm">folder_special</span></div>
+            <div class="body"><div class="t">Policies</div><div class="s">3 docs · 132 chunks</div></div>
+            <div class="chev"><span class="mi sm">chevron_right</span></div>
+          </div>
+        </div>
+
+        <div class="eyebrow mt20">Import</div>
+        <div class="mt12 grid2">
+          <button class="btn btn-ghost"><span class="mi sm">upload_file</span> Files</button>
+          <button class="btn btn-ghost"><span class="mi sm">link</span> URL</button>
+        </div>
+
+        <div class="mt16">
+          <button class="btn btn-primary"><span class="mi sm">refresh</span> Reindex all</button>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="tabbar">
+      <div class="tab"><div class="dot"><span class="mi md">chat_bubble</span></div>Chat</div>
+      <div class="tab"><div class="dot"><span class="mi md">folder_open</span></div>Files</div>
+      <div class="tab"><div class="dot"><span class="mi md">widgets</span></div>Projects</div>
+      <div class="tab active"><div class="dot"><span class="mi md">settings</span></div>Settings</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

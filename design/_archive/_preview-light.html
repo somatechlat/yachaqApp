@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YACHAQ.AI — Todas las pantallas (light + dark)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* brand: unified Yachaq orange (merged #FF4D00 app + #F04E23 web) */
+    --brand:#FF4D00; --brand-warm:#F04E23; --brand-strong:#ff7a33; --brand-deep:#d94000;
+    --grad:linear-gradient(135deg,#FF6A2C,#E13A12);
+    /* type: Playfair (elegant display) · Geist/Inter (UI) · JetBrains Mono (labels/code) */
+    --serif:'Playfair Display',Georgia,serif;
+    --display:Geist,Inter,sans-serif; --body:Inter,system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+    --r-card:13.6px; --r-plan:18px; --r-sm:9px; --pill:999px;
+    --ok:#22B46E; --warn:#D9534F;
+  }
+  [data-theme="dark"]{
+    --bg:#0b0b0c; --fg:#ffffff; --muted:rgba(255,255,255,0.55); --subtle:rgba(255,255,255,0.38);
+    --card:rgba(255,255,255,0.035); --card2:rgba(255,255,255,0.06); --border:rgba(255,255,255,0.09);
+    --tile:rgba(255,255,255,0.06); --input:rgba(255,255,255,0.05);
+    --chip:rgba(255,77,0,0.14); --chip-ink:#ff8a4d; --chip-gray:rgba(255,255,255,0.07); --chip-gray-ink:rgba(255,255,255,0.55);
+    --seg-bg:rgba(255,255,255,0.05); --seg-on:var(--brand);
+    --shadow:0 18px 50px rgba(0,0,0,0.55); --logo:var(--logo-white); --logo-color:#ffffff;
+  }
+  [data-theme="light"]{
+    --bg:#faf6f2; --fg:#1a1410; --muted:#6f635a; --subtle:#a3968b;
+    --card:#ffffff; --card2:#fdf3ef; --border:rgba(120,80,55,0.10);
+    --tile:#f6ece6; --input:#f6ece6;
+    --chip:rgba(255,77,0,0.10); --chip-ink:#c9430c; --chip-gray:#f0e7df; --chip-gray-ink:#8a7a6e;
+    --seg-bg:#f1e7df; --seg-on:var(--brand);
+    --shadow:0 18px 44px rgba(120,60,30,0.14); --logo:var(--logo-ink); --logo-color:#241a14;
+  }
+  *{box-sizing:border-box; -webkit-font-smoothing:antialiased}
+  html,body{margin:0}
+  body{background:var(--bg); color:var(--fg); font-family:var(--display); padding:26px 20px 70px; transition:background .3s,color .3s}
+
+  /* ===== theme toggle ===== */
+  .themectl{position:fixed; top:16px; right:16px; z-index:999; display:flex; align-items:center; gap:4px;
+    background:var(--card2); border:1px solid var(--border); border-radius:var(--pill); padding:5px; box-shadow:var(--shadow); backdrop-filter:blur(14px)}
+  .themectl .lg{width:22px; height:22px; margin:0 4px 0 6px}
+  .themectl button{border:0; cursor:pointer; font-family:var(--body); font-size:12px; font-weight:600; color:var(--muted);
+    background:transparent; padding:7px 15px; border-radius:var(--pill); letter-spacing:.01em}
+  .themectl button.on{background:var(--brand); color:#fff}
+  [data-theme="dark"] #btnDark{background:var(--brand); color:#fff}
+  [data-theme="dark"] #btnLight{background:transparent; color:var(--muted)}
+  [data-theme="light"] #btnLight{background:var(--brand); color:#fff}
+  [data-theme="light"] #btnDark{background:transparent; color:var(--muted)}
+
+  .doc-head{max-width:1340px; margin:0 auto 8px}
+  .doc-head .wm{display:flex; align-items:center; gap:13px; margin-bottom:16px}
+  .doc-head .wm .lg{width:46px; height:46px}
+  .doc-head .wm .wordmark{font-family:var(--serif); font-size:29px; font-weight:600; letter-spacing:.01em}
+  .doc-head .wm .wordmark .ai{color:var(--brand); font-family:var(--display); font-weight:800; letter-spacing:.01em}
+  .doc-head h1{font-family:var(--serif); font-size:27px; font-weight:600; letter-spacing:-.01em; margin:0 0 7px}
+  .doc-head .sub{font-family:var(--body); font-size:13.5px; color:var(--muted); max-width:920px; line-height:1.6}
+  .doc-head .sub b{color:var(--fg)}
+
+  /* logo: yachaq mark rendered as a mask so it auto-recolors with the theme */
+  .logo{width:100%; height:100%; object-fit:contain; display:block}
+  /* on brand/orange surfaces the mark is always the white yachaq */
+
+  .strip{display:flex; gap:13px; flex-wrap:wrap; align-items:flex-end; margin:18px 0 34px}
+  .sw{display:flex; flex-direction:column; gap:6px; font-family:var(--mono); font-size:9px; color:var(--subtle); letter-spacing:.04em}
+  .sw .chip{width:58px; height:42px; border-radius:11px; border:1px solid var(--border)}
+
+  .sec{max-width:1340px; margin:0 auto}
+  .sec h2{font-size:16px; font-weight:700; letter-spacing:-.01em; margin:38px 0 3px}
+  .sec .desc{font-family:var(--body); font-size:12px; color:var(--muted); margin:0 0 15px}
+  .rail{display:flex; gap:22px; overflow-x:auto; padding:6px 2px 20px; scroll-snap-type:x mandatory}
+  .rail::-webkit-scrollbar{height:8px}
+  .rail::-webkit-scrollbar-thumb{background:var(--card2); border-radius:8px}
+  .cell{scroll-snap-align:start; flex:0 0 auto}
+  .cell .cap{font-family:var(--body); font-size:11.5px; font-weight:600; color:var(--fg); margin:0 0 8px; display:flex; align-items:center; gap:8px}
+  .cell .cap .n{background:var(--brand); color:#fff; font-family:var(--mono); font-size:9px; padding:3px 8px; border-radius:999px; letter-spacing:.03em}
+
+  /* ===== phone frame ===== */
+  .phone{width:342px; height:722px; background:var(--bg); border:1.5px solid var(--border); border-radius:36px; overflow:hidden; position:relative; box-shadow:var(--shadow)}
+  .pt{position:absolute; top:0; left:0; right:0; height:25px; display:flex; align-items:center; justify-content:space-between; padding:0 17px; font-family:var(--mono); font-size:9px; color:var(--fg); z-index:5; letter-spacing:.02em}
+  .pt .dots{letter-spacing:1.5px; opacity:.7}
+  .sbar{position:absolute; bottom:6px; left:50%; transform:translateX(-50%); width:112px; height:4px; border-radius:999px; background:var(--fg); opacity:.28; z-index:6}
+  .scr{position:absolute; top:25px; left:0; right:0; bottom:0; overflow:hidden}
+  .scroll{position:absolute; inset:0; overflow:hidden}
+
+  /* ===== top / appbar ===== */
+  .topbar{display:flex; align-items:center; gap:11px; padding:11px 13px}
+  .topbar .lead{font-family:var(--mono); font-size:9px; letter-spacing:.12em; text-transform:uppercase; color:var(--subtle)}
+  .topbar .ttl{font-family:var(--display); font-size:17px; font-weight:700; letter-spacing:-.015em}
+  .topbar .glyph{width:34px; height:34px; border-radius:11px; background:var(--tile); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; overflow:hidden; flex:0 0 auto}
+  .topbar .glyph.brand{background:var(--brand); border-color:var(--brand)}
+  .topbar .glyph.brand .logo{width:78%; height:78%}
+  .topbar .glyph .logo{width:80%; height:80%}
+  .spacer{flex:1}
+  .iconbtn{width:36px; height:36px; border-radius:11px; background:var(--card); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; color:var(--fg); flex:0 0 auto}
+  .iconbtn.brand{background:var(--brand); border-color:var(--brand); color:#fff}
+  .ico{width:19px; height:19px; display:block}
+
+  /* ===== hero ===== */
+  .hero{background:var(--card); border:1px solid var(--border); border-radius:var(--r-plan); padding:17px}
+  .hero.brand{background:var(--grad); border-color:transparent; color:#fff}
+  .hero .kick{font-family:var(--mono); font-size:8.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--brand); font-weight:500}
+  .hero.brand .kick{color:rgba(255,255,255,0.85)}
+  .hero h3{font-family:var(--serif); font-size:21px; font-weight:600; letter-spacing:-.01em; line-height:1.12; margin:7px 0 5px}
+  .hero.brand h3{color:#fff; font-size:30px; line-height:1.02; font-weight:600; letter-spacing:-.015em}
+  .hero p{font-family:var(--body); font-size:11.5px; color:var(--muted); margin:0; line-height:1.55}
+  .hero.brand p{color:rgba(255,255,255,0.9)}
+
+  /* ===== list ===== */
+  .sect-lbl{font-family:var(--mono); font-size:8.5px; letter-spacing:.15em; text-transform:uppercase; color:var(--subtle); font-weight:500; margin:16px 0 8px}
+  .list{border:1px solid var(--border); border-radius:var(--r-card); overflow:hidden; background:var(--card)}
+  .row{display:flex; align-items:center; gap:11px; padding:12px 13px}
+  .row + .row{border-top:1px solid var(--border)}
+  .row .row-ico{width:35px; height:35px; border-radius:10px; background:var(--tile); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; color:var(--fg); flex:0 0 auto}
+  .row .row-ico.brand{background:var(--chip); border-color:transparent; color:var(--chip-ink)}
+  .row .t{font-family:var(--body); font-size:12.5px; font-weight:600; color:var(--fg)}
+  .row .d{font-family:var(--body); font-size:10.5px; color:var(--muted); margin-top:1px; line-height:1.4}
+  .row .chev{color:var(--subtle); margin-left:auto}
+  .row .grow{flex:1; min-width:0}
+
+  /* ===== controls ===== */
+  .seg{display:flex; background:var(--seg-bg); border:1px solid var(--border); border-radius:var(--pill); padding:4px; gap:4px}
+  .seg div{flex:1; text-align:center; font-family:var(--body); font-size:11px; font-weight:600; color:var(--muted); padding:8px 0; border-radius:var(--pill); cursor:default}
+  .seg div.on{background:var(--seg-on); color:#fff}
+  .toggle{width:46px; height:27px; border-radius:999px; background:var(--card2); border:1px solid var(--border); position:relative; margin-left:auto; flex:0 0 auto}
+  .toggle::after{content:''; position:absolute; top:2px; left:2px; width:21px; height:21px; border-radius:50%; background:#fff; transition:.2s; box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .toggle.on{background:var(--brand); border-color:var(--brand)}
+  .toggle.on::after{left:21px}
+  .pill{display:inline-flex; align-items:center; gap:6px; border:1px solid var(--border); background:var(--card); border-radius:var(--pill); padding:5px 11px; font-family:var(--mono); font-size:8.5px; letter-spacing:.11em; text-transform:uppercase; color:var(--muted)}
+  .pill.brand{background:var(--chip); color:var(--chip-ink); border-color:transparent}
+  .pill .dot{width:7px; height:7px; border-radius:50%; background:currentColor}
+  .chip{display:inline-flex; align-items:center; gap:5px; background:var(--chip); color:var(--chip-ink); font-family:var(--body); font-size:10px; font-weight:600; padding:5px 10px; border-radius:999px}
+  .chip.gray{background:var(--chip-gray); color:var(--chip-gray-ink)}
+  .btn{display:flex; align-items:center; justify-content:center; gap:8px; font-family:var(--display); font-weight:600; font-size:13.5px; border-radius:13px; padding:13px; border:1px solid transparent}
+  .btn.pri{background:var(--brand); color:#fff}
+  .btn.ghost{background:transparent; border-color:var(--border); color:var(--fg)}
+  .btn.dark{background:#fff; color:#0b0b0c}
+  .search{display:flex; align-items:center; gap:9px; background:var(--input); border:1px solid var(--border); border-radius:var(--pill); padding:11px 14px}
+  .search input{border:0; outline:0; font-family:var(--body); font-size:12px; color:var(--fg); width:100%; background:transparent}
+  .search input::placeholder{color:var(--subtle)}
+  .field{display:flex; align-items:center; gap:10px; background:var(--input); border:1px solid var(--border); border-radius:var(--r-card); padding:11px 14px}
+  .field .flabel{font-family:var(--mono); font-size:8px; letter-spacing:.13em; text-transform:uppercase; color:var(--subtle)}
+  .field .fval{font-family:var(--body); font-size:12px; color:var(--fg)}
+
+  /* metrics */
+  .metrics{display:flex; gap:8px}
+  .metric{flex:1; background:var(--card); border:1px solid var(--border); border-radius:var(--r-card); padding:12px 10px; text-align:center}
+  .metric .v{font-family:var(--display); font-size:19px; font-weight:800; letter-spacing:-.02em}
+  .metric .k{font-family:var(--mono); font-size:8px; letter-spacing:.13em; text-transform:uppercase; color:var(--subtle); margin-top:3px}
+
+  /* ===== chat ===== */
+  .msg{display:flex; gap:9px; margin-bottom:12px}
+  .msg.me{flex-direction:row-reverse}
+  .av{width:28px; height:28px; border-radius:9px; flex:0 0 auto; display:flex; align-items:center; justify-content:center; overflow:hidden; font-weight:800; font-size:11px}
+  .av.ai{background:var(--tile); border:1px solid var(--border)}
+  .av.ai .logo{width:82%; height:82%}
+  .av.me{background:var(--brand); color:#fff}
+  .bubble{max-width:240px; padding:10px 12px; border-radius:15px; font-family:var(--body); font-size:12px; line-height:1.55}
+  .bubble.me{background:var(--brand); color:#fff; border-bottom-right-radius:5px}
+  .bubble.ai{background:var(--card); border:1px solid var(--border); color:var(--fg); border-bottom-left-radius:5px}
+  .bubble.ai b{color:var(--fg)}
+  .bubble.ai code{font-family:var(--mono); font-size:10.5px; background:var(--chip); color:var(--chip-ink); padding:1px 5px; border-radius:5px}
+  .codeblk{margin:8px 0 2px; background:#0e0e11; border:1px solid var(--border); border-radius:11px; overflow:hidden}
+  [data-theme="light"] .codeblk{background:#141418}
+  .codeblk .ch{display:flex; justify-content:space-between; padding:6px 10px; font-family:var(--mono); font-size:8px; color:#8b8b96; border-bottom:1px solid #24242c; letter-spacing:.06em}
+  .codeblk pre{margin:0; padding:9px 10px; font-family:var(--mono); font-size:9.5px; line-height:1.6; color:#e9e9ee}
+  .codeblk .k{color:#ff8a4d} .codeblk .s{color:#7fd6a0}
+  .tool{border:1px solid var(--border); border-radius:var(--r-card); background:var(--card); margin-bottom:12px; overflow:hidden}
+  .tool .th{display:flex; align-items:center; gap:8px; padding:10px 12px; font-family:var(--mono); font-size:8.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted)}
+  .tool .th .ok{color:var(--brand)}
+  .tool .th .cnt{margin-left:auto; font-family:var(--mono); font-size:8px; color:var(--chip-ink); background:var(--chip); padding:2px 7px; border-radius:999px}
+  .step{display:flex; gap:8px; padding:8px 12px; border-top:1px solid var(--border); font-family:var(--body); font-size:10.5px; color:var(--muted)}
+  .step .dot{width:6px; height:6px; border-radius:50%; background:var(--brand); margin-top:5px; flex:0 0 auto}
+  .step .dot.done{background:var(--subtle)}
+  .step b{color:var(--fg)}
+
+  .composer{position:absolute; bottom:0; left:0; right:0; background:var(--bg); border-top:1px solid var(--border); padding:11px 11px 13px}
+  .composer .inrow{display:flex; align-items:flex-end; gap:8px}
+  .composer .in{flex:1; background:var(--input); border:1px solid var(--border); border-radius:20px; padding:11px 14px; font-family:var(--body); font-size:12px; color:var(--subtle)}
+  .composer .round{width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex:0 0 auto}
+  .composer .plus{background:var(--card); border:1px solid var(--border); color:var(--fg); font-size:17px; font-weight:600}
+  .composer .mic{background:var(--card); border:1px solid var(--border); color:var(--fg)}
+  .composer .send{background:var(--brand); color:#fff}
+
+  /* tabs */
+  .tabbar{position:absolute; bottom:0; left:0; right:0; height:64px; background:var(--bg); border-top:1px solid var(--border); display:flex; align-items:flex-start; justify-content:space-around; padding:10px 8px 0}
+  .tab{display:flex; flex-direction:column; align-items:center; gap:3px; color:var(--subtle)}
+  .tab.on{color:var(--brand)}
+  .tab .lab{font-family:var(--mono); font-size:8px; font-weight:500; letter-spacing:.1em}
+  .fab{position:absolute; right:16px; bottom:80px; width:52px; height:52px; border-radius:17px; background:var(--brand); color:#fff; display:flex; align-items:center; justify-content:center; box-shadow:0 10px 26px rgba(255,77,0,0.4)}
+
+  .footnote{max-width:1340px; margin:40px auto 0; font-family:var(--body); font-size:11.5px; color:var(--muted); line-height:1.7; border-top:1px solid var(--border); padding-top:18px}
+  .footnote b{color:var(--fg)}
+</style>
+</head>
+<body>
+
+<div class="themectl">
+  <div class="lg"><img class="logo" src="assets/yachaq-logo-white.png" alt="Yachaq"></div>
+  <button id="btnDark" class="on" onclick="setTheme('dark')">Oscuro</button>
+  <button id="btnLight" onclick="setTheme('light')">Claro</button>
+</div>
+
+<div class="doc-head">
+  <div class="wm">
+    <div class="lg"><img class="logo" src="assets/yachaq-logo-white.png" alt="Yachaq"></div>
+    <div class="wordmark">YACHAQ<span class="ai">.AI</span></div>
+  </div>
+  <h1>Todas las pantallas — sistema real, light + dark</h1>
+  <div class="sub">Maquetas con el sistema de diseño fusionado (paleta oscura de referencia + layout Yachaq). El <b>logo yachaq de Yachaq</b> está aplicado en cada marca. Usa el <b>selector Oscuro / Claro</b> arriba para ver el tema completo. Aprueba o corrige aquí y luego replico exacto en Expo + Tauri.</div>
+</div>
+
+<div class="strip">
+  <div class="sw"><div class="chip" style="background:#FF4D00"></div>brand #FF4D00</div>
+  <div class="sw"><div class="chip" style="background:#0b0b0c"></div>bg dark #0B0B0C</div>
+  <div class="sw"><div class="chip" style="background:rgba(255,255,255,0.06); border-color:rgba(255,255,255,0.14)"></div>card dark .035</div>
+  <div class="sw"><div class="chip" style="background:#f6f3ef"></div>bg light #F6F3EF</div>
+  <div class="sw"><div class="chip" style="background:#fff"></div>card light</div>
+  <div class="sw" style="margin-left:12px; font-family:var(--body); font-size:12px; color:var(--muted)"><b style="color:var(--fg)">Geist</b> display · <b style="color:var(--fg)">Inter</b> texto · <b style="color:var(--fg)">JetBrains Mono</b> etiquetas/código</div>
+</div>
+
+<!-- ============================================================= -->
+<div class="sec">
+  <h2>1 · Onboarding y vinculación (QR)</h2>
+  <p class="desc">Marca Yachaq (logo yachaq), hero de bienvenida, escaneo QR y confirmación de código.</p>
+</div>
+<div class="sec"><div class="rail">
+
+  <div class="cell"><div class="cap"><span class="n">1.1</span> Bienvenida</div>
+    <div class="phone"><div class="pt"><span>9:41</span><span class="dots">▪▪▪ ▮</span></div>
+      <div class="scr">
+        <div class="topbar">
+          <div class="glyph brand"><img class="logo" src="assets/yachaq-logo-white.png" alt="Yachaq"></div>
+          <div class="ttl">YACHAQ<span style="color:var(--brand)">.AI</span></div>
+          <div class="spacer"></div>
+          <div class="lead">v2.10</div>
+        </div>
+        <div style="padding:8px 14px">
+          <div class="hero brand" style="padding:22px 20px">
+            <div class="kick">Asistente · Yachaq</div>
+            <h3>Tu agente.<br>En todas partes.</h3>
+            <p>Una app profesional para tu Yachaq en ejecución. Vincula una vez, de forma segura.</p>
+            <div style="margin-top:16px; display:flex; flex-direction:column; gap:9px">
+              <div class="btn dark" style="font-size:13.5px">Vincular por QR</div>
+              <div class="btn" style="background:rgba(255,255,255,0.14); color:#fff; font-size:13px">Ingresar código manualmente</div>
+            </div>
+          </div>
+          <div class="sect-lbl">Paridad de funciones</div>
+          <div class="list">
+            <div class="row"><div class="row-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12a8 8 0 0 1-11.3 7.3L3 21l1.7-6.7A8 8 0 1 1 21 12z"/></svg></div><div class="grow"><div class="t">Chat completo</div><div class="d">Mismo motor que la web</div></div><div class="chip">activo</div></div>
+            <div class="row"><div class="row-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><div class="grow"><div class="t">Cero secretos</div><div class="d">Tu información sensible se queda protegida en el teléfono.</div></div><div class="chip">seguro</div></div>
+          </div>
+        </div>
+      </div><div class="sbar"></div></div>
+  </div>
+
+  <div class="cell"><div class="cap"><span class="n">1.2</span> Escanear QR</div>
+    <div class="phone"><div class="pt"><span>9:41</span><span class="dots">▪▪▪ ▮</span></div>
+      <div class="scr">
+        <div class="topbar">
+          <div class="iconbtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
+          <div class="ttl">Escanear QR</div>
+        </div>
+        <div style="position:relative; margin:18px 32px; aspect-ratio:1; border-radius:24px; background:var(--card); border:1px solid var(--border)">
+          <div style="position:absolute; inset:0; border:2.5px solid var(--brand); border-radius:24px"></div>
+          <div style="position:absolute; left:11%; right:11%; top:50%; height:2px; background:var(--brand); box-shadow:0 0 16px 4px rgba(255,77,0,0.55)"></div>
+          <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; opacity:.25"><img class="logo" src="assets/yachaq-logo-white.png" alt="Yachaq"></div>
+        </div>
+        <div style="text-align:center; color:var(--muted); font-family:var(--body); font-size:12px; line-height:1.6; padding:0 34px">Apunta al código QR que aparece en tu servidor <b style="color:var(--fg)">Yachaq</b>.</div>
+        <div style="padding:20px 15px 0"><div class="btn ghost">Ingresar código manualmente</div></div>
+      </div><div class="sbar"></div></div>
+  </div>
+
+  <div class="cell"><div class="cap"><span class="n">1.3</span> Confirmar código</div>
+    <div class="phone"><div class="pt"><span>9:41</span><span class="dots">▪▪▪ ▮</span></div>
+      <div class="scr">
+        <div class="topbar">
+          <div class="iconbtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div>
+          <div class="ttl">Confirmar</div>
+        </div>
+        <div style="padding:14px 16px">
+          <div class="pill brand" style="margin-bottom:12px"><span class="dot"></span>Paso 2 de 3</div>
+          <h3 style="font-family:var(--display); font-size:27px; font-weight:800; letter-spacing:-.025em; line-height:1.05; margin:4px 0 8px">Verifica<br>el código</h3>
+          <p style="font-family:var(--body); font-size:12px; color:var(--muted); line-height:1.6; margin:0">Confirma que el código de 6 dígitos coincida con el de tu pantalla Yachaq.</p>
+          <div style="display:flex; gap:7px; margin:22px 0">
+            <div style="flex:1; aspect-ratio:.82; background:var(--card); border:1px solid var(--border); border-radius:13px; display:flex; align-items:center; justify-content:center; font-family:var(--display); font-size:27px; font-weight:800">4</div>
+            <div style="flex:1; aspect-ratio:.82; background:var(--card); border:1px solid var(--border); border-radius:13px; display:flex; align-items:center; justify-content:center; font-family:var(--display); font-size:27px; font-weight:800">8</div>
+            <div style="flex:1; aspect-ratio:.82; background:var(--card); border:1px solid var(--border); border-radius:13px; display:flex; align-items:center; justify-content:center; font-family:var(--display); font-size:27px; font-weight:800">2</div>
+            <div style="flex:1; aspect-ratio:.82; background:var(--card); border:1px solid var(--border); border-radius:13px; display:flex; align-items:center; justify-content:center; font-family:var(--display); font-size:27px; font-weight:800">1</div>
+            <div style="flex:1; aspect-ratio:.82; background:var(--card); border:1px solid var(--border); border-radius:13px; display:flex; align-items:center; justify-content:center; font-family:var(--display); font-size:27px; font-weight:800">9</div>
+            <div style="flex:1; aspect-ratio:.82; background:var(--brand); border:1px solid var(--brand); border-radius:13px; display:flex; align-items:center; justify-content:center; font-family:var(--display); font-size:27px; font-weight:800; color:#fff">7</div>
+          </div>
+          <div class="field" style="margin-bottom:12px"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="1.9"><path d="M21 2l-2 2m-7.6 7.6a5 5 0 1 1-7.1 7.1 5 5 0 0 1 7.1-7.1z"/></svg><div><div class="flabel">Clave del dispositivo</div><div class="fval">by: 9fa · v2.10 · Secure Enclave</div></div></div>
+          <div class="btn pri">Confirmar y vincular</div>
+          <div style="text-align:center; margin-top:12px"><span class="pill">Reenviar código</span></div>
+        </div>
+      </div><div class="sbar"></div></div>
+  </div>
+
+</div></div>
+
+<!-- ============================================================= -->
+<div class="sec">
+  <h2>2 · Inicio y navegación</h2>
+  <p class="desc">Marca Yachaq (yachaq) en la barra, acceso rápido y navegación por pestañas.</p>
+</div>
+<div class="sec"><div class="rail">
+
+  <div class="cell"><div class="cap"><span class="n">2.1</span> Inicio</div>
+    <div class="phone"><div class="pt"><span>9:41</span><span class="dots">▪▪▪ ▮</span></div>
+      <div class="scr">
+        <div class="topbar">
+          <div class="glyph brand"><img class="logo" src="assets/yachaq-logo-white.png" alt="Yachaq"></div>
+          <div><div class="lead">Buenos días</div><div class="ttl" style="font-family:var(--serif); font-size:16px; font-weight:600">¿Qué creamos hoy?</div></div>
+          <div class="spacer"></div>
+          <div class="iconbtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div>
+        </div>
+        <div style="padding:6px 14px">
+          <div class="hero brand" style="padding:20px">
+            <div class="kick">Tu agente está listo</div>
+            <h3>Empieza una<br>conversación</h3>
+            <p>Pregúntale, pídele que investigue, escriba código o gestione tus archivos.</p>
+            <div style="margin-top:15px; display:flex; gap:9px">
+              <div class="btn dark" style="font-size:12.5px; padding:11px 15px">Nueva conversación</div>
+              <div class="btn" style="background:rgba(255,255,255,0.16); color:#fff; font-size:12.5px; padding:11px 15px">Usar voz</div>
+            </div>
+          </div>
+          <div class="sect-lbl">Acceso rápido</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px">
+            <div class="hero" style="padding:13px"><div class="row-ico brand" style="margin-bottom:9px"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18"/></svg></div><div class="t" style="font-family:var(--body); font-size:12px; font-weight:600">Archivos</div><div class="d" style="font-family:var(--body); font-size:10.5px; color:var(--muted); margin-top:1px">128 elementos</div></div>
+            <div class="hero" style="padding:13px"><div class="row-ico" style="margin-bottom:9px"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></div><div class="t" style="font-family:var(--body); font-size:12px; font-weight:600">Conocimiento</div><div class="d" style="font-family:var(--body); font-size:10.5px; color:var(--muted); margin-top:1px">4 colecciones</div></div>
+            <div class="hero" style="padding:13px"><div class="row-ico" style="margin-bottom:9px"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></div><div class="t" style="font-family:var(--body); font-size:12px; font-weight:600">Agenda</div><div class="d" style="font-family:var(--body); font-size:10.5px; color:var(--muted); margin-top:1px">2 programados</div></div>
+            <div class="hero" style="padding:13px"><div class="row-ico" style="margin-bottom:9px"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></div><div class="t" style="font-family:var(--body); font-size:12px; font-weight:600">Ajustes</div><div class="d" style="font-family:var(--body); font-size:10.5px; color:var(--muted); margin-top:1px">Modelo · interfaz</div></div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab on"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span class="lab">INICIO</span></div>
+          <div class="tab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12a8 8 0 0 1-11.3 7.3L3 21l1.7-6.7A8 8 0 1 1 21 12z"/></svg><span class="lab">CHATS</span></div>
+          <div class="tab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18"/></svg><span class="lab">ARCHIVOS</span></div>
+          <div class="tab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span class="lab">AGENTE</span></div>
+          <div class="tab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span class="lab">AJUSTES</span></div>
+        </div>
+      </div><div class="sbar"></div></div>
+  </div>
+
+  <div class="cell"><div class="cap"><span class="n">2.2</span> Conversaciones</div>
+    <div class="phone"><div class="pt"><span>9:41</span><span class="dots">▪▪▪ ▮</span></div>
+      <div class="scr">
+        <div class="topbar"><div class="glyph"><img class="logo" src="assets/yachaq-logo-white.png" alt="Yachaq"></div><div class="ttl">Conversaciones</div><div class="spacer"></div><div class="iconbtn brand"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div></div>
+        <div style="padding:4px 14px">
+          <div class="search"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="var(--subtle)" stroke-width="1.9"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg><input placeholder="Buscar conversaciones"></div>
+          <div style="display:flex; gap:7px; margin:13px 0 4px"><div class="pill brand"><span class="dot"></span>Todas · 12</div><div class="pill">Fijadas · 2</div><div class="pill">Archivadas</div></div>
+          <div class="list" style="margin-top:11px">
+            <div class="row"><div class="row-ico brand"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12a8 8 0 0 1-11.3 7.3L3 21l1.7-6.7A8 8 0 1 1 21 12z"/></svg></div><div class="grow"><div class="t">Informe trimestral de ventas</div><div class="d">Hace 12 min · Proyecto: Ventas</div></div></div>
+            <div class="row"><div class="row-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12a8 8 0 0 1-11.3 7.3L3 21l1.7-6.7A8 8 0 1 1 21 12z"/></svg></div><div class="grow"><div class="t">Análisis de datos CSV</div><div class="d">Hace 2 h · 15 mensajes</div></div></div>
+            <div class="row"><div class="row-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12a8 8 0 0 1-11.3 7.3L3 21l1.7-6.7A8 8 0 1 1 21 12z"/></svg></div><div class="grow"><div class="t">Script de automatización</div><div class="d">Ayer · 24 mensajes</div></div></div>
+            <div class="row"><div class="row-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12a8 8 0 0 1-11.3 7.3L3 21l1.7-6.7A8 8 0 1 1 21 12z"/></svg></div><div class="grow"><div class="t">Configuración del servidor</div><div class="d">12 dic · 31 mensajes</div></div></div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span class="lab">INICIO</span></div>
+          <div class="tab on"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12a8 8 0 0 1-11.3 7.3L3 21l1.7-6.7A8 8 0 1 1 21 12z"/></svg><span class="lab">CHATS</span></div>
+          <div class="tab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18"/></svg><span class="lab">ARCHIVOS</span></div>
+          <div class="tab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span class="lab">AGENTE</span></div>
+          <div class="tab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span class="lab">AJUSTES</span></div>
+        </div>
+      </div><div class="sbar"></div></div>
+  </div>
+
+</div></div>
+
+<!-- ============================================================= -->
+<div class="sec">
+  <h2>3 · Chat con el agente</h2>
+  <p class="desc">Burbujas, pasos de trabajo colapsables, markdown + código, composer con adjuntos y voz.</p>
+</div>
+<div class="sec"><div class="rail">
+
+  <div class="cell"><div class="cap"><span class="n">3.1</span> Conversación</div>
+    <div class="phone"><div class="pt"><span>9:41</span><span class="dots">▪▪▪ ▮</span></div>
+      <div class="scr">
+        <div class="topbar" style="border-bottom:1px solid var(--border)">
+          <div class="glyph"><img class="logo" src="assets/yachaq-logo-white.png" alt="Yachaq"></div>
+          <div style="min-width:0"><div class="ttl" style="font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">Informe trimestral</div><div class="lead" style="color:var(--ok)">● en línea</div></div>
+          <div class="spacer"></div>
+          <div class="iconbtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.4a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 13.6H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 7a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10.4 3V3a2 2 0 1 1 4 0v.1A1.7 1.7 0 0 0 17 4.6a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1.6z"/></svg></div>
+        </div>
+        <div style="padding:12px 12px 0">
+          <div class="msg me"><div class="av me">S</div><div class="bubble me">Genera el informe trimestral con el CSV adjunto 📄</div></div>
+          <div class="msg"><div class="av ai"><img class="logo" src="assets/yachaq-logo-white.png" alt="Yachaq"></div><div class="bubble ai">¡Claro! Analizaré <code>ventas_q4.csv</code> y prepararé el informe.<br><br><b>Resumen:</b><br>• Ingresos: <b>$284.500</b> (+12%)<br>• Mejor región: <b>Sierra</b> (+18%)<br>• Producto estrella: <b>Plan Pro</b></div></div>
+          <div class="tool">
+            <div class="th"><svg class="ico" style="width:15px;height:15px" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span class="ok">Trabajo del agente</span><span class="cnt">4 pasos</span></div>
+            <div class="step"><div class="dot done"></div><div><b>Lectura de archivo</b> · ventas_q4.csv · 1.240 filas</div></div>
+            <div class="step"><div class="dot done"></div><div><b>Análisis de datos</b> · agrupado por región</div></div>
+            <div class="step"><div class="dot"></div><div><b>Generando informe</b> · redactando resumen…</div></div>
+          </div>
+        </div>
+        <div class="composer"><div class="inrow"><div class="round plus">+</div><div class="in">Escribe tu mensaje…</div><div class="round mic"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></div><div class="round send"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></div></div></div>
+      </div><div class="sbar"></div></div>
+  </div>
+
+  <div class="cell"><div class="cap"><span class="n">3.2</span> Markdown + código</div>
+    <div class="phone"><div class="pt"><span>9:41</span><span class="dots">▪▪▪ ▮</span></div>
+      <div class="scr">
+        <div class="topbar" style="border-bottom:1px solid var(--border)"><div class="glyph"><img class="logo" src="assets/yachaq-logo-white.png" alt="Yachaq"></div><div style="min-width:0"><div class="ttl" style="font-size:13px">Script de automatización</div><div class="lead" style="color:var(--ok)">● en línea</div></div><div class="spacer"></div><div class="iconbtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></div></div>
+        <div style="padding:12px 12px 0">
+          <div class="msg"><div class="av ai"><img class="logo" src="assets/yachaq-logo-white.png" alt="Yachaq"></div><div class="bubble ai" style="max-width:252px">
+            <b style="font-family:var(--serif); font-size:14px">Solución propuesta</b><br>
+            Usa <code>pandas</code> para procesar los datos:<br>
+            <div class="codeblk"><div class="ch"><span>python</span><span>copiar</span></div><pre><span class="k">import</span> pandas <span class="k">as</span> pd
+
+df = pd.<span class="k">read_csv</span>(<span class="s">"ventas.csv"</span>)
+resumen = df.<span class="k">groupby</span>(<span class="s">"region"</span>).<span class="k">sum</span>()</pre></div>
+            ¿Lo ejecuto?
+          </div></div>
+          <div class="msg me"><div class="av me">S</div><div class="bubble me">Sí, ejecútalo y guárdalo en /informes ✅</div></div>
+        </div>
+        <div class="composer"><div class="inrow"><div class="round plus">+</div><div class="in">Escribe tu mensaje…</div><div class="round mic"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></div><div class="round send"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></div></div></div>
+      </div><div class="sbar"></div></div>
+  </div>
+
+</div></div>
+
+<!-- ============================================================= -->
+<div class="sec">
+  <h2>4 · Archivos · 5 · Agente · 6 · Ajustes</h2>
+  <p class="desc">Explorador de archivos, perfil del agente y modelos de IA en vivo (sin datos falsos).</p>
+</div>
+<div class="sec"><div class="rail">
+
+  <div class="cell"><div class="cap"><span class="n">4.1</span> Archivos</div>
+    <div class="phone"><div class="pt"><span>9:41</span><span class="dots">▪▪▪ ▮</span></div>
+      <div class="scr">
+        <div class="topbar"><div class="glyph"><img class="logo" src="assets/yachaq-logo-white.png" alt="Yachaq"></div><div class="ttl">Archivos</div><div class="spacer"></div><div class="iconbtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg></div></div>
+        <div style="padding:4px 14px">
+          <div class="search"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="var(--subtle)" stroke-width="1.9"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg><input placeholder="Buscar en archivos"></div>
+          <div style="display:flex; align-items:center; gap:6px; margin:13px 0 4px; font-family:var(--mono); font-size:8.5px; letter-spacing:.1em; color:var(--subtle); text-transform:uppercase">RAÍZ <span>/</span> <b style="color:var(--brand)">INFORMES</b><div class="spacer"></div><div class="pill">128 elementos</div></div>
+          <div class="list">
+            <div class="row"><div class="row-ico brand"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div><div class="grow"><div class="t">proyectos</div><div class="d">14 elementos · Hoy</div></div><div class="chev">›</div></div>
+            <div class="row"><div class="row-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div><div class="grow"><div class="t">datos</div><div class="d">8 elementos · Ayer</div></div><div class="chev">›</div></div>
+            <div class="row"><div class="row-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div><div class="grow"><div class="t">ventas_q4.csv</div><div class="d">2,4 MB · Hoy 09:12</div></div><div class="chev">⋮</div></div>
+            <div class="row"><div class="row-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div><div class="grow"><div class="t">informe_final.pdf</div><div class="d">890 KB · Ayer</div></div><div class="chev">⋮</div></div>
+            <div class="row"><div class="row-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></div><div class="grow"><div class="t">grafico_ventas.png</div><div class="d">1,1 MB · Ayer</div></div><div class="chev">⋮</div></div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span class="lab">INICIO</span></div>
+          <div class="tab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12a8 8 0 0 1-11.3 7.3L3 21l1.7-6.7A8 8 0 1 1 21 12z"/></svg><span class="lab">CHATS</span></div>
+          <div class="tab on"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18"/></svg><span class="lab">ARCHIVOS</span></div>
+          <div class="tab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span class="lab">AGENTE</span></div>
+          <div class="tab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span class="lab">AJUSTES</span></div>
+        </div>
+      </div><div class="sbar"></div></div>
+  </div>
+
+  <div class="cell"><div class="cap"><span class="n">5.1</span> Agente</div>
+    <div class="phone"><div class="pt"><span>9:41</span><span class="dots">▪▪▪ ▮</span></div>
+      <div class="scr">
+        <div class="topbar"><div class="glyph"><img class="logo" src="assets/yachaq-logo-white.png" alt="Yachaq"></div><div class="ttl">Agente</div></div>
+        <div style="padding:6px 14px">
+          <div class="hero" style="text-align:center; padding:22px">
+            <div class="glyph brand" style="width:62px; height:62px; border-radius:19px; margin:0 auto"><img class="logo" src="assets/yachaq-logo-white.png" alt="Yachaq"></div>
+            <h3 style="margin-top:12px; font-family:var(--serif)">Agente Yachaq</h3>
+            <p>Asistente autónomo · <b style="color:var(--fg)">Claude Sonnet 4.5</b></p>
+            <div style="margin-top:13px; display:flex; gap:7px; justify-content:center"><span class="pill brand"><span class="dot"></span>Activo</span><span class="pill">Uptime 14 h</span></div>
+          </div>
+          <div class="sect-lbl">Comportamiento</div>
+          <div class="list">
+            <div class="row"><div class="row-ico brand"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></div><div class="grow"><div class="t">Modelo de lenguaje</div><div class="d">Claude Sonnet 4.5 · Anthropic</div></div><div class="chev">›</div></div>
+            <div class="row"><div class="row-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 7v5l3 2"/></svg></div><div class="grow"><div class="t">Nivel de autonomía</div><div class="d">Medio · pregunta antes de actuar</div></div><div class="chev">›</div></div>
+            <div class="row"><div class="row-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div><div class="grow"><div class="t">Instrucciones del sistema</div><div class="d">Personaliza el comportamiento</div></div><div class="chev">›</div></div>
+          </div>
+          <div class="sect-lbl">Herramientas activas</div>
+          <div style="display:flex; gap:7px; flex-wrap:wrap"><span class="chip">Navegador</span><span class="chip">Código</span><span class="chip">Archivos</span><span class="chip">Búsqueda</span><span class="chip">Voz</span><span class="chip gray">+6</span></div>
+        </div>
+        <div class="tabbar">
+          <div class="tab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span class="lab">INICIO</span></div>
+          <div class="tab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12a8 8 0 0 1-11.3 7.3L3 21l1.7-6.7A8 8 0 1 1 21 12z"/></svg><span class="lab">CHATS</span></div>
+          <div class="tab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18"/></svg><span class="lab">ARCHIVOS</span></div>
+          <div class="tab on"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span class="lab">AGENTE</span></div>
+          <div class="tab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span class="lab">AJUSTES</span></div>
+        </div>
+      </div><div class="sbar"></div></div>
+  </div>
+
+  <div class="cell"><div class="cap"><span class="n">6.1</span> Modelos de IA</div>
+    <div class="phone"><div class="pt"><span>9:41</span><span class="dots">▪▪▪ ▮</span></div>
+      <div class="scr">
+        <div class="topbar"><div class="iconbtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div><div class="ttl">Modelos</div><div class="spacer"></div><div class="iconbtn brand"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div></div>
+        <div style="padding:4px 14px">
+          <div class="pill brand" style="margin-bottom:12px"><span class="dot"></span>Datos en vivo del servidor</div>
+          <div class="sect-lbl">Configuración activa</div>
+          <div class="hero" style="padding:15px">
+            <div style="display:flex; align-items:center; gap:11px"><div class="row-ico brand"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></div><div><div class="t" style="font-family:var(--body); font-size:13px; font-weight:600">Claude Sonnet 4.5</div><div class="d" style="font-family:var(--body); font-size:10.5px; color:var(--muted)">Anthropic · activo</div></div><div class="chip" style="margin-left:auto">● Usando</div></div>
+            <div class="metrics" style="margin-top:13px"><div class="metric"><div class="v">0.2</div><div class="k">temp</div></div><div class="metric"><div class="v">128k</div><div class="k">contexto</div></div><div class="metric"><div class="v">4</div><div class="k">herram.</div></div></div>
+          </div>
+          <div class="sect-lbl">Disponibles</div>
+          <div class="list">
+            <div class="row"><div class="row-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/></svg></div><div class="grow"><div class="t">GPT-5</div><div class="d">OpenAI · 400K contexto</div></div><div class="chev">›</div></div>
+            <div class="row"><div class="row-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/></svg></div><div class="grow"><div class="t">Gemini 2.5 Pro</div><div class="d">Google · 1M contexto</div></div><div class="chev">›</div></div>
+            <div class="row"><div class="row-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/></svg></div><div class="grow"><div class="t">Llama 4 70B</div><div class="d">Local · auto-alojado</div></div><div class="chev">›</div></div>
+          </div>
+          <div class="sect-lbl">Otros roles</div>
+          <div class="list">
+            <div class="row"><div class="row-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/></svg></div><div class="grow"><div class="t">Voz (TTS)</div><div class="d">Kokoro</div></div><div class="chip gray">activo</div></div>
+            <div class="row"><div class="row-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/></svg></div><div class="grow"><div class="t">Transcripción (STT)</div><div class="d">Whisper</div></div><div class="chip gray">activo</div></div>
+          </div>
+        </div>
+      </div><div class="sbar"></div></div>
+  </div>
+
+</div></div>
+
+<!-- ============================================================= -->
+<div class="sec">
+  <h2>7 · Conocimiento · 8 · Notificaciones · 9 · Agenda</h2>
+  <p class="desc">Base de conocimiento, centro de avisos y tareas programadas.</p>
+</div>
+<div class="sec"><div class="rail">
+
+  <div class="cell"><div class="cap"><span class="n">7.1</span> Conocimiento</div>
+    <div class="phone"><div class="pt"><span>9:41</span><span class="dots">▪▪▪ ▮</span></div>
+      <div class="scr">
+        <div class="topbar"><div class="glyph"><img class="logo" src="assets/yachaq-logo-white.png" alt="Yachaq"></div><div class="ttl">Conocimiento</div><div class="spacer"></div><div class="iconbtn brand"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div></div>
+        <div style="padding:6px 14px">
+          <div class="hero" style="padding:16px"><div class="kick">Base de conocimiento</div><h3 style="font-family:var(--serif); font-size:19px">4 colecciones</h3><p>1.240 documentos indexados · última sincronización hace 5 min</p></div>
+          <div class="sect-lbl">Colecciones</div>
+          <div class="list">
+            <div class="row"><div class="row-ico brand"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><div class="grow"><div class="t">Documentación técnica</div><div class="d">420 docs · PDF, Markdown</div></div><div class="chev">›</div></div>
+            <div class="row"><div class="row-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><div class="grow"><div class="t">Ventas y marketing</div><div class="d">312 docs</div></div><div class="chev">›</div></div>
+            <div class="row"><div class="row-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><div class="grow"><div class="t">Políticas internas</div><div class="d">208 docs</div></div><div class="chev">›</div></div>
+            <div class="row"><div class="row-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><div class="grow"><div class="t">Base legal</div><div class="d">300 docs</div></div><div class="chev">›</div></div>
+          </div>
+        </div>
+      </div><div class="sbar"></div></div>
+  </div>
+
+  <div class="cell"><div class="cap"><span class="n">8.1</span> Notificaciones</div>
+    <div class="phone"><div class="pt"><span>9:41</span><span class="dots">▪▪▪ ▮</span></div>
+      <div class="scr">
+        <div class="topbar"><div class="glyph"><img class="logo" src="assets/yachaq-logo-white.png" alt="Yachaq"></div><div class="ttl">Notificaciones</div><div class="spacer"></div><div class="pill">Marcar leídas</div></div>
+        <div style="padding:6px 14px">
+          <div class="sect-lbl">Hoy</div>
+          <div class="list">
+            <div class="row"><div class="row-ico" style="background:rgba(34,180,110,0.14); color:var(--ok); border-color:transparent"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg></div><div class="grow"><div class="t">Tarea completada</div><div class="d">Informe trimestral generado · 09:12</div></div></div>
+            <div class="row"><div class="row-ico brand"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></div><div class="grow"><div class="t">Modelo actualizado</div><div class="d">Claude Sonnet 4.5 disponible · 08:40</div></div></div>
+          </div>
+          <div class="sect-lbl">Ayer</div>
+          <div class="list">
+            <div class="row"><div class="row-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8"/></svg></div><div class="grow"><div class="t">Nuevo dispositivo vinculado</div><div class="d">MacBook Pro · 18:22</div></div></div>
+            <div class="row"><div class="row-ico" style="background:rgba(217,83,79,0.14); color:var(--warn); border-color:transparent"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div><div class="grow"><div class="t">Aviso de seguridad</div><div class="d">Acceso desde ubicación nueva · 14:05</div></div></div>
+          </div>
+        </div>
+      </div><div class="sbar"></div></div>
+  </div>
+
+  <div class="cell"><div class="cap"><span class="n">9.1</span> Agenda</div>
+    <div class="phone"><div class="pt"><span>9:41</span><span class="dots">▪▪▪ ▮</span></div>
+      <div class="scr">
+        <div class="topbar"><div class="glyph"><img class="logo" src="assets/yachaq-logo-white.png" alt="Yachaq"></div><div class="ttl">Tareas programadas</div><div class="spacer"></div><div class="iconbtn brand"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div></div>
+        <div style="padding:6px 14px">
+          <div class="seg" style="margin-bottom:13px"><div class="on">Activas</div><div>Completadas</div><div>Todas</div></div>
+          <div class="list">
+            <div class="row"><div class="row-ico brand"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></div><div class="grow"><div class="t">Informe diario de ventas</div><div class="d">Cada día · 08:00 · próximo en 2 h</div></div><div class="toggle on"></div></div>
+            <div class="row"><div class="row-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></div><div class="grow"><div class="t">Backup de conocimiento</div><div class="d">Semanal · Lunes 02:00</div></div><div class="toggle on"></div></div>
+            <div class="row"><div class="row-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></div><div class="grow"><div class="t">Resumen semanal</div><div class="d">Viernes 17:00</div></div><div class="toggle"></div></div>
+          </div>
+          <div style="margin-top:13px"><div class="btn pri">+ Nueva tarea programada</div></div>
+        </div>
+      </div><div class="sbar"></div></div>
+  </div>
+
+</div></div>
+
+<!-- ============================================================= -->
+<div class="sec">
+  <h2>10 · Dispositivos · 11 · Seguridad · 12 · Exportar</h2>
+  <p class="desc">Dispositivos vinculados, seguridad/biometría y exportación de datos.</p>
+</div>
+<div class="sec"><div class="rail">
+
+  <div class="cell"><div class="cap"><span class="n">10.1</span> Dispositivos</div>
+    <div class="phone"><div class="pt"><span>9:41</span><span class="dots">▪▪▪ ▮</span></div>
+      <div class="scr">
+        <div class="topbar"><div class="iconbtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div><div class="ttl">Dispositivos</div></div>
+        <div style="padding:6px 14px">
+          <div class="pill brand" style="margin-bottom:12px"><span class="dot"></span>3 dispositivos vinculados</div>
+          <div class="list">
+            <div class="row"><div class="row-ico brand"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="2" width="16" height="20" rx="2.5"/><path d="M10 18h4"/></svg></div><div class="grow"><div class="t">Samsung Galaxy S10e</div><div class="d">Este dispositivo · Android 11</div></div><div class="chip">● Actual</div></div>
+            <div class="row"><div class="row-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8"/></svg></div><div class="grow"><div class="t">MacBook Pro</div><div class="d">macOS · activo hace 2 h</div></div><div class="chev">⋮</div></div>
+            <div class="row"><div class="row-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></div><div class="grow"><div class="t">iPad Air</div><div class="d">iPadOS · activo ayer</div></div><div class="chev">⋮</div></div>
+          </div>
+          <div style="margin-top:13px"><div class="btn pri">+ Vincular nuevo dispositivo</div></div>
+        </div>
+      </div><div class="sbar"></div></div>
+  </div>
+
+  <div class="cell"><div class="cap"><span class="n">11.1</span> Seguridad</div>
+    <div class="phone"><div class="pt"><span>9:41</span><span class="dots">▪▪▪ ▮</span></div>
+      <div class="scr">
+        <div class="topbar"><div class="iconbtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div><div class="ttl">Seguridad</div></div>
+        <div style="padding:6px 14px">
+          <div class="hero" style="text-align:center; padding:18px"><div class="row-ico brand" style="width:52px; height:52px; margin:0 auto; border-radius:16px"><svg class="ico" style="width:24px;height:24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3 style="margin-top:10px; font-family:var(--serif)">Protegido</h3><p>Conexión segura y privada · tu clave nunca sale del teléfono</p></div>
+          <div class="sect-lbl">Bloqueo</div>
+          <div class="list">
+            <div class="row"><div class="row-ico brand"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="9" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div><div class="grow"><div class="t">Bloqueo biométrico</div><div class="d">Huella o rostro al abrir la app</div></div><div class="toggle on"></div></div>
+            <div class="row"><div class="row-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div class="grow"><div class="t">Bloqueo automático</div><div class="d">Después de 5 minutos inactivo</div></div><div class="chev">›</div></div>
+          </div>
+          <div class="sect-lbl">Claves y accesos</div>
+          <div class="list">
+            <div class="row"><div class="row-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 2l-2 2m-7.6 7.6a5 5 0 1 1-7.1 7.1 5 5 0 0 1 7.1-7.1z"/></svg></div><div class="grow"><div class="t">Clave segura del dispositivo</div><div class="d">La clave vive en el teléfono y nunca sale de él.</div></div><div class="chip">Seguro</div></div>
+            <div class="row"><div class="row-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><div class="grow"><div class="t">Sesión cifrada</div><div class="d">Tu agente solo habla contigo.</div></div><div class="chip">Seguro</div></div>
+          </div>
+        </div>
+      </div><div class="sbar"></div></div>
+  </div>
+
+  <div class="cell"><div class="cap"><span class="n">12.1</span> Exportar</div>
+    <div class="phone"><div class="pt"><span>9:41</span><span class="dots">▪▪▪ ▮</span></div>
+      <div class="scr">
+        <div class="topbar"><div class="iconbtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></div><div class="ttl">Exportar</div></div>
+        <div style="padding:6px 14px">
+          <div class="hero" style="padding:16px"><div class="kick">Exportar datos</div><h3 style="font-family:var(--serif); font-size:19px">Tus datos, tuyos</h3><p>Descarga tus conversaciones, archivos y configuración cuando quieras.</p></div>
+          <div class="sect-lbl">Qué exportar</div>
+          <div class="list">
+            <div class="row"><div class="row-ico brand"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12a8 8 0 0 1-11.3 7.3L3 21l1.7-6.7A8 8 0 1 1 21 12z"/></svg></div><div class="grow"><div class="t">Conversaciones</div><div class="d">12 chats · Markdown o JSON</div></div><div class="toggle on"></div></div>
+            <div class="row"><div class="row-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div><div class="grow"><div class="t">Archivos</div><div class="d">128 elementos · ZIP</div></div><div class="toggle on"></div></div>
+            <div class="row"><div class="row-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></div><div class="grow"><div class="t">Configuración</div><div class="d">Modelos, preferencias</div></div><div class="toggle"></div></div>
+          </div>
+          <div class="sect-lbl">Formato</div>
+          <div class="seg"><div class="on">ZIP</div><div>JSON</div><div>Markdown</div></div>
+          <div style="margin-top:13px"><div class="btn pri">Exportar y descargar</div></div>
+        </div>
+      </div><div class="sbar"></div></div>
+  </div>
+
+</div></div>
+
+<div class="footnote">
+  <b>18 pantallas · 12 módulos · light + dark.</b> Fusión de tres fuentes: <b>layout</b> de la app Yachaq, <b>componentes y paleta oscura</b> del diseño de referencia (<code>#0b0b0c</code>, tarjetas translúcidas, etiquetas mono, controles segmentados, métricas de modelos) y <b>elegancia tipográfica</b> del sitio yachaq.org (serif Playfair Display para titulares, escala cálida <code>#F04E23</code>/<code>#fef3f0</code>). Logo <b>yachaq de Yachaq</b> aplicado en cada marca.<br>
+  <b>Referencia única antes de codificar:</b> aprueba o corrige aquí y luego replico exacto en Expo + Tauri.
+</div>
+
+<script>
+  function applyLogos(t){
+    var white='assets/yachaq-logo-white.png', ink='assets/yachaq-logo-ink.png';
+    document.querySelectorAll('img.logo').forEach(function(el){
+      var onBrand = el.closest('.hero.brand, .glyph.brand, .btn.dark, .bubble.me, .composer .send');
+      el.src = (t==='dark' || onBrand) ? white : ink;
+    });
+  }
+  function setTheme(t){
+    document.documentElement.dataset.theme = t;
+    document.getElementById('btnDark').classList.toggle('on', t==='dark');
+    document.getElementById('btnLight').classList.toggle('on', t==='light');
+    applyLogos(t);
+  }
+  setTheme('dark');
+</script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yachaq — New chat</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="stage">
+  <div class="screen-label">Screen 05 · <b>Chat</b> — Empty + model-setup gate</div>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="glyphs"><span class="mi sm">signal_cellular_alt</span><span class="mi sm">wifi</span><span class="mi sm">battery_full</span></span>
+    </div>
+    <div class="view">
+      <div class="appbar">
+        <div class="icon-btn"><span class="mi md">menu</span></div>
+        <div class="title" style="font-size:1.15rem">New chat</div>
+        <div class="icon-btn"><span class="mi md">add</span></div>
+      </div>
+
+      <div class="scroll">
+
+        <div class="hero-block" style="margin-top:6px">
+          <div class="eyebrow" style="color:#fff">Ready</div>
+          <div class="hero" style="font-size:2.6rem; margin-top:12px">What are<br>we building?</div>
+        </div>
+
+        <div class="mt16">
+          <div class="card" style="display:flex; align-items:center; gap:12px; border-color:rgba(255,77,0,0.3)">
+            <div class="lead" style="width:38px;height:38px;border-radius:11px;background:rgba(255,77,0,0.12);color:var(--brand);display:grid;place-items:center"><span class="mi md">warning</span></div>
+            <div style="flex:1">
+              <div style="font-weight:700; font-size:0.9rem">No model configured</div>
+              <div class="muted" style="font-size:0.78rem">Add a provider to start chatting.</div>
+            </div>
+          </div>
+          <button class="btn btn-primary mt12">Set up a model  →</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="eyebrow">Suggested</div>
+        <div class="list mt12">
+          <div class="row">
+            <div class="lead"><span class="mi sm">rocket_launch</span></div>
+            <div class="body"><div class="t">Scaffold a new app</div><div class="s">Expo + Tauri, TypeScript</div></div>
+            <div class="chev"><span class="mi sm">chevron_right</span></div>
+          </div>
+          <div class="row">
+            <div class="lead"><span class="mi sm">bug_report</span></div>
+            <div class="body"><div class="t">Debug a failing test</div><div class="s">Trace and patch</div></div>
+            <div class="chev"><span class="mi sm">chevron_right</span></div>
+          </div>
+          <div class="row">
+            <div class="lead"><span class="mi sm">description</span></div>
+            <div class="body"><div class="t">Summarize a repo</div><div class="s">Docs + architecture</div></div>
+            <div class="chev"><span class="mi sm">chevron_right</span></div>
+          </div>
+        </div>
+
+        <div class="mt16 chips">
+          <div class="chip on"><span class="mi sm" style="margin-right:6px">person</span>agent0</div>
+          <div class="chip"><span class="mi sm" style="margin-right:6px">folder</span>default</div>
+          <div class="chip"><span class="mi sm" style="margin-right:6px">tune</span>Controls</div>
+        </div>
+
+      </div>
+
+      <div class="composer">
+        <div class="input">
+          <div class="txt">Message agent0…</div>
+          <div class="icon-btn" style="width:34px;height:34px"><span class="mi sm">add_circle</span></div>
+          <div class="send"><span class="mi md">arrow_upward</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabbar">
+      <div class="tab active"><div class="dot"><span class="mi md">chat_bubble</span></div>Chat</div>
+      <div class="tab"><div class="dot"><span class="mi md">folder_open</span></div>Files</div>
+      <div class="tab"><div class="dot"><span class="mi md">widgets</span></div>Projects</div>
+      <div class="tab"><div class="dot"><span class="mi md">settings</span></div>Settings</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,1170 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yachaq · Desktop + Web UI — Mocks (Nueva interfaz)</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  /* ============ YACHAQ DESKTOP+WEB · v4 — 100% feature coverage ============
+     Benchmark-aligned sidebar (conversation list). Every audited function
+     surfaced: canvas surfaces, Memory, Models/Agents, Plugins/Skills, Tasks,
+     Commands, Notifications, Time Travel, 7-tab Settings. Modern CSS cards. */
+  body { background: var(--ink); padding: 24px 18px 54px; }
+  .dwrap { max-width: 1500px; margin: 0 auto; }
+
+  /* window chrome */
+  .dwin { background: var(--bg); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); }
+  .dbar { height: 42px; display: flex; align-items: center; gap: 9px; padding: 0 15px;
+          border-bottom: 1px solid var(--border); background: var(--bg-elev); position: relative; }
+  .tl { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+  .tl.r { background:#FF5F57 } .tl.y { background:#FEBC2E } .tl.g { background:#28C840 }
+  .dbar .dtitle { position:absolute; left:50%; transform:translateX(-50%);
+                  font-family:var(--display); font-size:.82rem; font-weight:600; color:var(--muted); }
+
+  /* shell */
+  .dshell { display:grid; min-height: 860px; }
+  .cols-2 { grid-template-columns: 264px minmax(0,1fr); }
+  .cols-3 { grid-template-columns: 264px minmax(0,1fr) 344px; }
+
+  /* ================= SIDEBAR ================= */
+  .dside { border-right:1px solid var(--border); background: rgba(255,255,255,0.014);
+           display:flex; flex-direction:column; min-height:0; }
+  .side-top { display:flex; align-items:center; gap:10px; padding:15px 15px 11px; }
+  .side-top .logo { width:29px; height:29px; }
+  .side-top .bn { font-family:var(--hero); font-size:1.2rem; font-weight:700; letter-spacing:-.012em; }
+  .side-top .collapse { margin-left:auto; width:29px; height:29px; border-radius:9px; display:grid; place-items:center; color:var(--muted); cursor:pointer; }
+  .side-top .collapse:hover { background: rgba(255,255,255,0.06); }
+  .side-pad { padding: 0 12px; }
+  .side-new { display:flex; align-items:center; gap:10px; width:100%; padding:10px 13px; border-radius:12px;
+              background: var(--brand); color:#fff; font-family:var(--body); font-size:.89rem; font-weight:600; border:none; cursor:pointer; }
+  .side-new .kbd, .side-find .kbd { margin-left:auto; font-family:var(--mono); font-size:.65rem; opacity:.8;
+                   border:1px solid rgba(255,255,255,.3); border-radius:6px; padding:2px 6px; }
+  .side-find { display:flex; align-items:center; gap:9px; margin:9px 0 3px; padding:9px 12px;
+               border:1px solid var(--border); border-radius:11px; background:var(--card); color:var(--subtle); font-size:.84rem; cursor:text; }
+  .side-find .kbd { border-color: var(--border); color:var(--subtle); }
+
+  .side-sec { margin:13px 12px 4px; font-family:var(--mono); font-size:.59rem; letter-spacing:.17em; text-transform:uppercase; color:var(--subtle); }
+  .side-nav { padding:0 10px; display:flex; flex-direction:column; gap:1px; }
+  .snav { display:flex; align-items:center; gap:10px; padding:7px 11px; border-radius:10px;
+          color:var(--muted); font-family:var(--body); font-size:.86rem; font-weight:550; cursor:pointer;
+          transition: background .16s, color .16s; }
+  .snav:hover { background: rgba(255,255,255,0.05); color: var(--fg); }
+  .snav .ic { width:17px; height:17px; }
+  .snav.active { background: var(--brand-soft); color: var(--fg); box-shadow: inset 2.5px 0 0 var(--brand); }
+  .snav.active .ic { color: var(--brand); }
+
+  .side-list { flex:1; overflow:auto; padding:4px 10px 8px; min-height:0; }
+  .side-list::-webkit-scrollbar { width:7px }
+  .side-list::-webkit-scrollbar-thumb { background:rgba(255,255,255,.10); border-radius:8px }
+  .grp { margin:11px 9px 4px; font-family:var(--mono); font-size:.58rem; letter-spacing:.16em; text-transform:uppercase; color:var(--subtle); }
+  .crow { display:flex; align-items:center; gap:9px; padding:7px 10px; border-radius:9px; color:var(--muted); font-size:.835rem; cursor:pointer; }
+  .crow:hover { background: rgba(255,255,255,0.05); color: var(--fg); }
+  .crow .proj-dot { width:7px; height:7px; border-radius:50%; flex:none; }
+  .crow .ttl { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .crow .act { opacity:0; color:var(--subtle); flex:none; }
+  .crow:hover .act { opacity:1; }
+  .crow.active { background: var(--brand-soft); color: var(--fg); font-weight:600; box-shadow: inset 2.5px 0 0 var(--brand); }
+  .crow .live { width:7px; height:7px; border-radius:50%; background:var(--brand); flex:none; box-shadow:0 0 0 3px rgba(255,77,0,.18); }
+
+  .side-foot { padding:11px 12px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:8px; }
+  .side-mini { display:flex; align-items:center; gap:11px; padding:6px 8px; border-radius:9px; color:var(--muted); font-size:.83rem; cursor:pointer; }
+  .side-mini:hover { background: rgba(255,255,255,0.05); }
+  .side-mini .badge { margin-left:auto; background:var(--brand); color:#fff; font-size:.64rem; font-weight:700; border-radius:999px; padding:1px 7px; }
+  .side-status { display:flex; align-items:center; gap:9px; padding:9px 11px; border:1px solid var(--border); border-radius:12px; background:var(--card); }
+  .side-status .st { width:8px; height:8px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 3px rgba(34,180,110,.18); flex:none; }
+
+  /* ================= CENTER ================= */
+  .dcenter { display:flex; flex-direction:column; min-width:0; }
+  .dcontent { padding: 30px 36px; display:flex; flex-direction:column; min-width:0; }
+  .dcontent.narrow { max-width: 900px; margin: 0 auto; width:100%; }
+  .dhead { display:flex; align-items:center; gap:13px; padding:15px 28px; border-bottom:1px solid var(--border); }
+  .dhead .dt { font-family:var(--display); font-size:1.05rem; font-weight:650; letter-spacing:-.012em; }
+  .dhead .ds { font-size:.755rem; color:var(--muted); margin-top:2px; }
+  .bigtitle { font-family:var(--hero); font-size:1.85rem; font-weight:700; letter-spacing:-.015em; }
+  .bigsub { color:var(--muted); font-size:.92rem; margin-top:5px; }
+
+  .hero { border:1px solid var(--border); border-radius:20px; padding:28px 30px; background:var(--brand); position:relative; overflow:hidden; }
+  .hero .over { font-family:var(--mono); font-size:.66rem; letter-spacing:.19em; text-transform:uppercase; color:rgba(255,255,255,.85); }
+  .hero h2 { font-family:var(--hero); font-size:2.05rem; font-weight:700; letter-spacing:-.015em; color:#fff; margin:11px 0 7px; }
+  .hero p { color:rgba(255,255,255,.92); font-size:.97rem; line-height:1.6; max-width:52ch; }
+  .hero .dots { display:flex; gap:7px; margin-top:18px; }
+  .hero .dots i { width:25px; height:4px; border-radius:3px; background:rgba(255,255,255,.4); }
+  .hero .dots i.on { background:#fff; }
+
+  .dcols { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap:30px; align-items:start; }
+  .grid3 { display:grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap:13px; }
+  .grid2 { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap:13px; }
+
+  /* feature cards */
+  .fcard { border:1px solid var(--border); border-radius:15px; background:var(--card); padding:16px 17px; cursor:pointer;
+           transition: border-color .18s, transform .18s, box-shadow .18s; }
+  .fcard:hover { border-color: rgba(255,255,255,0.2); transform: translateY(-2px); box-shadow: 0 12px 30px rgba(0,0,0,0.22); }
+  .fcard .tile { width:38px; height:38px; border-radius:11px; display:grid; place-items:center; background:var(--brand-soft); color:var(--brand); margin-bottom:11px; }
+  .fcard .t { font-family:var(--display); font-weight:650; font-size:.96rem; }
+  .fcard .s { color:var(--muted); font-size:.82rem; margin-top:3px; line-height:1.5; }
+
+  /* generic cards / rows */
+  .card { border:1px solid var(--border); border-radius:15px; background:var(--card); padding:17px; }
+  .prow { display:flex; align-items:center; gap:11px; padding:11px 0; border-bottom:1px solid var(--border); font-size:.88rem; }
+  .prow:last-child { border-bottom:0; }
+  .prow .grow { flex:1; min-width:0; overflow-wrap:break-word; word-break:normal; }
+  .prow .sub { font-size:.755rem; color:var(--muted); margin-top:2px; }
+  .prow .ic { color:var(--muted); width:18px; height:18px; flex:none; }
+  .sw { width:42px; height:24px; border-radius:999px; background:rgba(255,255,255,.12); position:relative; flex:none; transition:background .22s; }
+  .sw::after { content:''; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#fff; transition:transform .22s cubic-bezier(.4,0,.2,1); }
+  .sw.on { background:var(--ok); } .sw.on::after { transform: translateX(18px); }
+
+  /* collapsible panels */
+  .acc { interpolate-size: allow-keywords; border:1px solid var(--border); border-radius:15px; background:var(--card); overflow:hidden; margin-bottom:12px; transition:border-color .25s, box-shadow .25s; }
+  .acc:hover { border-color: rgba(255,255,255,0.16); }
+  .acc[open] { border-color: rgba(255,255,255,0.20); box-shadow: 0 12px 32px rgba(0,0,0,0.22); }
+  .acc > summary { list-style:none; cursor:pointer; display:flex; align-items:center; gap:11px; padding:13px 16px; user-select:none; }
+  .acc > summary::-webkit-details-marker { display:none; }
+  .acc > summary .t { font-family:var(--display); font-weight:650; font-size:.94rem; overflow-wrap:break-word; }
+  .acc > summary .s { font-size:.75rem; color:var(--muted); margin-top:2px; }
+  .acc > summary .chev { margin-left:auto; color:var(--subtle); flex:none; transition:transform .32s cubic-bezier(.4,0,.2,1); }
+  .acc[open] > summary .chev { transform: rotate(180deg); }
+  .acc ::details-content { height:0; overflow:clip; transition: height .38s cubic-bezier(.4,0,.2,1), content-visibility .38s allow-discrete; }
+  .acc[open] ::details-content { height:auto; }
+  .acc .abody { padding: 2px 16px 16px; }
+
+  /* chat */
+  .dchat { max-width: 720px; width:100%; margin: 0 auto; display:flex; flex-direction:column; gap:15px; flex:1; }
+  .dmsg { max-width: 84%; }
+  .dmsg.me { align-self:flex-end; }
+  .dmsg .b { padding:13px 17px; border-radius:16px; background:var(--card); border:1px solid var(--border); font-size:.97rem; line-height:1.66; overflow-wrap:break-word; word-break:normal; }
+  .dmsg.me .b { background:var(--brand); border-color:var(--brand); color:#fff; }
+  .dmsg .who { display:flex; align-items:center; gap:8px; margin-bottom:7px; }
+  .dmsg .who .logo { width:22px; height:22px; }
+  .dmsg .who .nm { font-size:.76rem; color:var(--muted); }
+  .dtool { display:flex; align-items:center; gap:10px; margin-top:9px; padding:12px 15px; border:1px solid var(--border); border-radius:13px; background:var(--card); font-size:.87rem; }
+  .dtool .ic { color:var(--brand); } .dtool .vd { margin-left:auto; color:var(--subtle); font-size:.77rem; }
+  .dcomposer { display:flex; align-items:center; gap:10px; max-width:720px; width:100%; margin:16px auto 0; padding:8px 8px 8px 16px; border:1px solid var(--border); border-radius:16px; background:var(--card); }
+  .dcomposer .ph { flex:1; color:var(--subtle); font-size:.94rem; }
+  .dcomposer .send { width:40px; height:40px; border-radius:12px; background:var(--brand); color:#fff; display:grid; place-items:center; flex:none; }
+  .chipbar { display:flex; gap:8px; flex-wrap:wrap; margin:0 auto 12px; max-width:720px; width:100%; }
+  .chip { display:inline-flex; align-items:center; gap:6px; padding:6px 11px; border-radius:999px; border:1px solid var(--border); background:var(--card); color:var(--muted); font-size:.78rem; }
+  .chip.on { border-color:var(--brand); color:var(--fg); background:var(--brand-soft); }
+
+  /* steps */
+  .step { display:flex; align-items:center; gap:10px; padding:11px 0; border-bottom:1px solid var(--border); font-size:.86rem; }
+  .step:last-child { border-bottom:0; }
+  .step .n { width:22px; height:22px; border-radius:50%; display:grid; place-items:center; flex:none; font-family:var(--mono); font-size:.66rem; }
+  .step .n.done { background:rgba(34,180,110,.16); color:var(--ok); }
+  .step .n.now { background:var(--brand-soft); color:var(--brand); }
+  .step .n.wait { background:var(--card); color:var(--subtle); border:1px solid var(--border); }
+  .mscreen { border:1px solid var(--border); border-radius:12px; overflow:hidden; background:#0e0e11; margin:8px 0 4px; }
+  .mscreen .bar { display:flex; align-items:center; gap:6px; padding:7px 10px; background:rgba(255,255,255,.05); }
+  .mscreen .bar .d { width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.18); }
+  .mscreen .body { padding:12px 14px; font-family:var(--mono); font-size:.73rem; line-height:1.75; color:var(--muted); }
+  .mscreen .body b { color:var(--ok); font-weight:400; }
+
+  /* memory table */
+  .mtable { border:1px solid var(--border); border-radius:13px; overflow:hidden; }
+  .mtable .h, .mtable .r { display:grid; grid-template-columns: 26px 1.4fr 2.2fr 96px; gap:10px; padding:11px 14px; align-items:center; font-size:.83rem; }
+  .mtable .h { background:rgba(255,255,255,.04); font-family:var(--mono); font-size:.64rem; letter-spacing:.13em; text-transform:uppercase; color:var(--subtle); }
+  .mtable .r { border-top:1px solid var(--border); color:var(--muted); }
+  .mtable .r .t { color:var(--fg); font-weight:550; }
+  .checkbox { width:16px; height:16px; border-radius:4px; border:1.5px solid var(--border); flex:none; }
+  .checkbox.on { background:var(--brand); border-color:var(--brand); }
+
+  /* model preset cards */
+  .pcard { border:1px solid var(--border); border-radius:14px; background:var(--card); padding:15px 16px; }
+  .pcard.sel { border-color:var(--brand); box-shadow:0 0 0 1px var(--brand), 0 12px 30px rgba(255,77,0,.12); }
+  .pcard .pt { font-family:var(--display); font-weight:650; font-size:.98rem; display:flex; align-items:center; gap:9px; }
+  .mfield { display:flex; align-items:center; gap:9px; padding:8px 0; border-bottom:1px solid var(--border); font-size:.82rem; }
+  .mfield:last-child { border-bottom:0; }
+  .mfield .k { color:var(--subtle); width:74px; flex:none; font-family:var(--mono); font-size:.66rem; letter-spacing:.08em; text-transform:uppercase; }
+  .mfield .v { color:var(--fg); }
+  .mfield .v.mono { font-family:var(--mono); font-size:.8rem; }
+
+  /* plugin/skill rows */
+  .lrow { display:flex; align-items:center; gap:12px; padding:12px 14px; border:1px solid var(--border); border-radius:12px; background:var(--card); margin-bottom:9px; }
+  .lrow .tile { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; background:var(--brand-soft); color:var(--brand); flex:none; }
+  .lrow .grow { flex:1; min-width:0; }
+  .lrow .t { font-weight:600; font-size:.92rem; }
+  .lrow .s { font-size:.78rem; color:var(--muted); margin-top:1px; }
+
+  /* task cards */
+  .tcard { border:1px solid var(--border); border-radius:13px; background:var(--card); padding:14px 16px; display:flex; align-items:center; gap:13px; }
+  .tcard .ic { color:var(--brand); }
+  .tcard .grow { flex:1; }
+  .tcard .t { font-weight:600; font-size:.93rem; }
+  .tcard .s { font-size:.79rem; color:var(--muted); margin-top:2px; }
+
+  /* settings card grid */
+  .setgrid { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap:13px; }
+  .setcard { border:1px solid var(--border); border-radius:15px; background:var(--card); padding:17px 18px; cursor:pointer; transition:border-color .18s, transform .18s; }
+  .setcard:hover { border-color: rgba(255,255,255,0.2); transform: translateY(-2px); }
+  .setcard .top { display:flex; align-items:center; gap:12px; }
+  .setcard .tile { width:38px; height:38px; border-radius:11px; display:grid; place-items:center; background:var(--brand-soft); color:var(--brand); flex:none; }
+  .setcard .t { font-family:var(--display); font-weight:650; font-size:1rem; }
+  .setcard .s { color:var(--muted); font-size:.82rem; margin-top:8px; line-height:1.55; }
+  .setnav { display:flex; flex-direction:column; gap:2px; }
+  .setnav .it { display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:10px; color:var(--muted); font-size:.855rem; cursor:pointer; }
+  .setnav .it:hover { background: rgba(255,255,255,0.05); color:var(--fg); }
+  .setnav .it.active { background:var(--brand-soft); color:var(--fg); box-shadow: inset 2.5px 0 0 var(--brand); }
+  .setnav .it .cnt { margin-left:auto; font-family:var(--mono); font-size:.66rem; color:var(--subtle); }
+
+  /* cmdk */
+  .cmdk-scrim { position:absolute; inset:0; background:rgba(0,0,0,.5); backdrop-filter: blur(3px); }
+  .cmdk { position:relative; width:min(620px,92%); margin:64px auto; background:var(--bg-elev); border:1px solid var(--border); border-radius:18px; box-shadow: var(--shadow); overflow:hidden; }
+  .cmdk .field { display:flex; align-items:center; gap:11px; padding:16px 18px; border-bottom:1px solid var(--border); }
+  .cmdk .field .ph { flex:1; color:var(--fg); font-size:1.01rem; }
+  .cmdk .field .cursor { width:2px; height:19px; background:var(--brand); margin-left:-4px; }
+  .cmdk .grp { padding:10px 12px 5px; font-family:var(--mono); font-size:.6rem; letter-spacing:.16em; text-transform:uppercase; color:var(--subtle); }
+  .cmdk .item { display:flex; align-items:center; gap:11px; padding:10px 15px; margin:1px 8px; border-radius:11px; font-size:.9rem; color:var(--muted); }
+  .cmdk .item.sel { background: var(--brand-soft); color: var(--fg); box-shadow: inset 2.5px 0 0 var(--brand); }
+  .cmdk .item .ic { width:17px; height:17px; } .cmdk .item .k { margin-left:auto; font-family:var(--mono); font-size:.67rem; color:var(--subtle); }
+
+  /* login */
+  .login-wrap { min-height:860px; display:grid; place-items:center; padding:40px; }
+  .login-card { width:min(460px,94vw); text-align:center; padding:50px 44px; border-radius:24px; border:1px solid var(--border); background:var(--bg-elev); box-shadow:var(--shadow); }
+  .login-card .logo { width:80px; height:80px; margin:0 auto 18px; }
+  .login-card h1 { font-family:var(--hero); font-size:2.25rem; font-weight:700; letter-spacing:-.015em; }
+  .login-card .lead { color:var(--muted); font-size:.94rem; margin:11px 0 28px; line-height:1.65; }
+  .lfield { text-align:left; margin-bottom:14px; }
+  .lfield .lbl { font-family:var(--mono); font-size:.64rem; letter-spacing:.16em; text-transform:uppercase; color:var(--subtle); margin-bottom:6px; }
+  .lfield .inp { display:flex; align-items:center; gap:10px; padding:13px 15px; border-radius:12px; border:1px solid var(--border); background:var(--card); color:var(--fg); font-size:.94rem; }
+  .lfield .inp .ph { color:var(--subtle); }
+  .login-card .note { margin-top:18px; font-size:.77rem; color:var(--subtle); line-height:1.65; }
+
+  .dctx { border-left:1px solid var(--border); padding:18px 15px; background:rgba(255,255,255,0.014); overflow:auto; }
+  .eyebrow { font-family:var(--mono); font-size:.63rem; letter-spacing:.18em; text-transform:uppercase; color:var(--subtle); }
+  footer { max-width:1500px; margin:24px auto 0; color:var(--muted); font-size:.82rem; }
+
+  /* ============ BOTTOM SLIDE DOCK — somaAgent01 .dock + Yachaq ============
+     Compact glass toggle bar at the bottom of the center column. Whole bar is
+     clickable; options (Memoria · Modelos · Ajustes) slide a panel UP from the
+     bar using grid-rows 0fr→1fr (300ms), the exact somaAgent01 mechanic. */
+  .dock { border:1px solid var(--border); border-radius:18px; overflow:hidden; display:flex; flex-direction:column;
+          background:rgba(12,12,12,0.72); backdrop-filter:blur(22px) saturate(130%); -webkit-backdrop-filter:blur(22px) saturate(130%);
+          box-shadow:0 -12px 40px rgba(0,0,0,0.34); margin:14px auto 6px; width:calc(100% - 40px); max-width:880px; }
+  .dock-bar { order:2; display:flex; align-items:center; gap:10px; min-height:54px; padding:0 11px 0 15px; cursor:pointer; user-select:none;
+              border-top:1px solid rgba(255,255,255,0.06); }
+  .dock-vitals { display:flex; align-items:center; gap:11px; flex:1; min-width:0; overflow:hidden; }
+  .vital { display:inline-flex; align-items:center; gap:5px; font-size:11px; color:var(--muted); white-space:nowrap; }
+  .vital .sdot { width:8px; height:8px; border-radius:50%; flex:none; }
+  .vital .sdot.ok { background:#22c55e; box-shadow:0 0 0 3px rgba(34,197,94,.16); }
+  .vital .sdot.warn { background:#f59e0b; box-shadow:0 0 0 3px rgba(245,158,11,.16); }
+  .vital.ctx-mid { color:#f59e0b; }
+  .vital .mono { font-family:var(--mono); font-variant-numeric:tabular-nums; }
+  .dockopt { display:inline-flex; align-items:center; gap:6px; padding:8px 12px; border-radius:11px; cursor:pointer;
+             font-family:var(--body); font-size:11.5px; font-weight:600; color:var(--muted);
+             border:1px solid transparent; transition:background .18s, color .18s, border-color .18s; }
+  .dockopt .ic { width:17px; height:17px; }
+  .dockopt:hover { background:rgba(255,255,255,0.06); color:var(--fg); }
+  .dockopt.on { background:rgba(255,77,0,0.18); color:#FF7A3D; border-color:rgba(255,77,0,0.32); }
+  .dock-handle { border:0; background:rgba(255,77,0,0.16); color:#FF7A3D; width:36px; height:36px; border-radius:11px;
+                 cursor:pointer; display:inline-flex; align-items:center; justify-content:center; flex:none; }
+  .dock-handle svg { transition: transform .3s ease; }
+  .dock.open .dock-handle svg { transform: rotate(180deg); }
+
+  /* slide-up panel ABOVE the bar (order:1) — grid-rows 0fr→1fr */
+  .dock-panel { order:1; display:grid; grid-template-rows:0fr; transition:grid-template-rows 300ms ease; }
+  .dock.open .dock-panel { grid-template-rows:1fr; }
+  .dock-panel-inner { overflow:hidden; min-height:0; }
+  .dock.open .dock-panel-inner { padding:16px 16px 6px; }
+  .dock-panel-head { display:flex; align-items:center; gap:10px; margin:0 0 12px; }
+  .dock-panel-head .tile { width:32px; height:32px; border-radius:10px; display:grid; place-items:center; background:rgba(255,77,0,0.16); color:#FF7A3D; flex:none; }
+  .dock-panel-head .t { font-family:var(--display); font-weight:650; font-size:.98rem; color:var(--fg); }
+  .dock-panel-head .s { font-size:.72rem; color:var(--muted); margin-top:1px; }
+  .dock-panel-head .x { margin-left:auto; width:28px; height:28px; border-radius:9px; display:grid; place-items:center; color:var(--subtle); cursor:pointer; }
+  .ppanel { display:none; }
+  .kcard { position:relative; padding:11px 13px; border-radius:12px; border:1px solid rgba(255,255,255,0.08); overflow:hidden;
+           background:linear-gradient(160deg, rgba(18,18,18,.88), rgba(10,10,10,.92)); }
+  .kcard::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,#FF4D00,#FF7A3D); }
+  .kcard .kl { font-family:var(--mono); font-size:.56rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#FF7A3D; }
+  .kcard .kv { font-family:var(--display); font-size:1.02rem; font-weight:650; color:#fff; margin-top:3px; }
+  .kcard .kh { font-size:.66rem; color:#7C8797; margin-top:2px; line-height:1.45; }
+  .kgrid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; }
+  .dock-stage { position:relative; min-height:560px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
+                padding:34px 0 30px; background: radial-gradient(120% 80% at 50% 0%, rgba(255,77,0,.05), transparent 60%); }
+  .dock-howto { display:flex; align-items:center; gap:9px; margin:0 auto 18px; padding:9px 15px; border:1px solid rgba(255,77,0,.28);
+                border-radius:999px; background:rgba(255,77,0,.10); color:#FF7A3D; font-family:var(--mono); font-size:.68rem; letter-spacing:.05em; }
+  .dock-howto .ic { width:15px; height:15px; }
+
+  /* footer dock (full-window bottom bar) + open/closed version variants */
+  .dock.footer { width:100%; margin:0; max-width:none; border-radius:0; border-left:0; border-right:0; border-bottom:0;
+                 border-top:1px solid var(--border); box-shadow:0 -12px 40px rgba(0,0,0,0.26); }
+  .dvariant { padding:0 2px; }
+  .dv-lbl { font-family:var(--mono); font-size:.62rem; letter-spacing:.15em; text-transform:uppercase; color:var(--brand);
+            margin:16px 0 9px; display:flex; align-items:center; gap:8px; }
+  .dv-lbl::before { content:''; width:7px; height:7px; border-radius:50%; background:var(--brand); }
+  .dv-sub { color:var(--muted); font-size:.78rem; margin:-4px 0 10px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6h6l2 2.5h10V19H3z"/></symbol>
+<symbol id="i-agent" viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="12" rx="3"/><path d="M12 7V4"/><circle cx="12" cy="3" r="1"/><circle cx="9.5" cy="12.5" r="1.1"/><circle cx="14.5" cy="12.5" r="1.1"/><path d="M9.5 16h5"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M19.1 14.6a1.5 1.5 0 0 0 .3 1.7l.1.1a1.9 1.9 0 1 1-2.7 2.7l-.1-.1a1.5 1.5 0 0 0-1.7-.3 1.5 1.5 0 0 0-.9 1.4v.2a1.9 1.9 0 0 1-3.8 0v-.1a1.5 1.5 0 0 0-1-1.4 1.5 1.5 0 0 0-1.7.3l-.1.1a1.9 1.9 0 1 1-2.7-2.7l.1-.1a1.5 1.5 0 0 0 .3-1.7 1.5 1.5 0 0 0-1.4-.9h-.2a1.9 1.9 0 0 1 0-3.8h.1a1.5 1.5 0 0 0 1.4-1 1.5 1.5 0 0 0-.3-1.7l-.1-.1a1.9 1.9 0 1 1 2.7-2.7l.1.1a1.5 1.5 0 0 0 1.7.3h.1a1.5 1.5 0 0 0 .9-1.4v-.2a1.9 1.9 0 0 1 3.8 0v.1a1.5 1.5 0 0 0 .9 1.4 1.5 1.5 0 0 0 1.7-.3l.1-.1a1.9 1.9 0 1 1 2.7 2.7l-.1.1a1.5 1.5 0 0 0-.3 1.7v.1a1.5 1.5 0 0 0 1.4.9h.2a1.9 1.9 0 0 1 0 3.8h-.1a1.5 1.5 0 0 0-1.4.9z"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+<symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5h3M20 8V5h-3M4 16v3h3M20 16v3h-3"/><path d="M4 12h16"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 9h16M8 3v4M16 3v4"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h9a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h9"/></symbol>
+<symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 5a3 3 0 0 0-3 3 3 3 0 0 0-1 5 3 3 0 0 0 2 5 3 3 0 0 0 5 1V6a3 3 0 0 0-3-1z"/><path d="M15 5a3 3 0 0 1 3 3 3 3 0 0 1 1 5 3 3 0 0 1-2 5 3 3 0 0 1-5 1"/></symbol>
+<symbol id="i-wa" viewBox="0 0 24 24"><path d="M4 20l1.4-4A8 8 0 1 1 8 18.6z"/><path d="M9 10c.5 2 2 3.5 4 4l1-1.2 2 .8-.2 1.6c-2.6.4-5.6-2-6-5l1.6-.4.8 2z"/></symbol>
+<symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v10M7 11l5 5 5-5"/><path d="M5 20h14"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="14" r="4"/><path d="M11 11l8-8 2 2-2 2 2 2-2 2-2-2-2 2"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M9 15l6-6"/><path d="M11 6l1-1a3.5 3.5 0 015 5l-1 1"/><path d="M13 18l-1 1a3.5 3.5 0 01-5-5l1-1"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8-4.2-4.1 5.9-.9z"/></symbol><symbol id="i-logo" viewBox="0 0 1024 1024"><path d="M512 116 C512 322 702 512 908 512 C702 512 512 702 512 908 C512 702 322 512 116 512 C322 512 512 322 512 116 Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-4M4 13a8 8 0 0 0 14 4"/><path d="M20 5v4h-4M4 19v-4h4"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 24 24"><path d="M4 9a13 13 0 0 1 16 0M7 12.5a8 8 0 0 1 10 0M10 16a3.5 3.5 0 0 1 4 0"/><circle cx="12" cy="19" r="1"/></symbol>
+<symbol id="i-batt" viewBox="0 0 24 24"><rect x="3" y="8" width="16" height="8" rx="2"/><path d="M21 11v2"/><rect x="5" y="10" width="11" height="4" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-sig" viewBox="0 0 24 24"><path d="M4 18v-3M9 18v-6M14 18v-9M19 18V6"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L20 8l-4-4L4 16z"/><path d="M14 6l4 4"/></symbol>
+<symbol id="i-term" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M5 8h14M5 16h14"/><circle cx="9" cy="8" r="2.2"/><circle cx="15" cy="16" r="2.2"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2 2.5 12 0 16M12 4c-2.5 2-2.5 12 0 16"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V6M7 9l5-5 5 5"/><path d="M5 20h14"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></symbol>
+<symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M4 13h4l2 2h4l2-2h4"/></symbol>
+<symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></symbol>
+<symbol id="i-face" viewBox="0 0 24 24"><path d="M4 8V5h3M20 8V5h-3M4 16v3h3M20 16v3h-3"/><path d="M9 10h.01M15 10h.01M9 14.5c1.8 1.5 4.2 1.5 6 0"/></symbol>
+</defs></svg>
+<div class="dwrap">
+
+  <!-- ═══════════ D1 · ACCESO ═══════════ -->
+  <section class="frame" id="d-login">
+    <div class="frame-head">
+      <span class="no">D1</span><span class="name">Acceso</span>
+      <span class="badge improve"><span class="d"></span>Propuesta</span>
+      <span class="meta">Misma cuenta que manari.yachaq.ai · todo se sincroniza (R5)</span>
+    </div>
+    <div class="dwin">
+      <div class="dbar"><div class="tl r"></div><div class="tl y"></div><div class="tl g"></div><div class="dtitle">Yachaq</div></div>
+      <div class="login-wrap">
+        <div class="login-card">
+          <img src="assets/yachaq-logo-white.png" class="logo" alt="Yachaq">
+          <h1>Yachaq</h1>
+          <div class="lead">Tu asistente de IA, conectado a tu propio agente.<br>Entra con tu cuenta para sincronizarlo todo.</div>
+          <div class="lfield"><div class="lbl">Tu agente</div><div class="inp"><svg class="ic sm"><use href="#i-globe"/></svg><span>manari.yachaq.ai</span></div></div>
+          <div class="lfield"><div class="lbl">Usuario</div><div class="inp"><svg class="ic sm"><use href="#i-agent"/></svg><span class="ph">Tu usuario</span></div></div>
+          <div class="lfield"><div class="lbl">Contraseña</div><div class="inp"><svg class="ic sm"><use href="#i-lock"/></svg><span class="ph">••••••••••</span></div></div>
+          <button class="btn primary mt8" style="width:100%"><svg class="ic sm"><use href="#i-check"/></svg>Entrar y sincronizar</button>
+          <div class="note">Tus datos viven en tu propio agente. Esta app solo se conecta a él.<br>En el móvil puedes vincular con un código QR en vez de contraseña.</div>
+        </div>
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- ═══════════ D2 · INICIO ═══════════ -->
+  <section class="frame" id="d-home">
+    <div class="frame-head">
+      <span class="no">D2</span><span class="name">Inicio</span>
+      <span class="badge improve"><span class="d"></span>Propuesta</span>
+      <span class="meta">Todas las funciones a un clic · sidebar = lista de conversaciones</span>
+    </div>
+    <div class="dwin">
+      <div class="dbar"><div class="tl r"></div><div class="tl y"></div><div class="tl g"></div><div class="dtitle">Yachaq · Inicio</div></div>
+      <div class="dshell cols-2">
+        <div class="dside">
+          <div class="side-top"><img src="assets/yachaq-logo-white.png" class="logo" alt="Yachaq"><div class="bn">Yachaq</div><div class="collapse"><svg class="ic sm"><use href="#i-chev"/></svg></div></div>
+          <div class="side-pad">
+            <button class="side-new"><svg class="ic sm"><use href="#i-plus"/></svg>Nueva conversación<span class="kbd">⌘⇧O</span></button>
+            <div class="side-find"><svg class="ic xs"><use href="#i-search"/></svg>Buscar o empezar…<span class="kbd">⌘K</span></div>
+          </div>
+          <div class="side-sec">Trabajo</div>
+          <div class="side-nav">
+            <div class="snav active"><svg class="ic"><use href="#i-home"/></svg>Inicio</div>
+            <div class="snav"><svg class="ic"><use href="#i-folder"/></svg>Proyectos</div>
+            <div class="snav"><svg class="ic"><use href="#i-cal"/></svg>Tareas</div>
+          </div>
+          <div class="side-sec">Tu máquina</div>
+          <div class="side-nav">
+            <div class="snav"><svg class="ic"><use href="#i-term"/></svg>Tu máquina</div>
+            <div class="snav"><svg class="ic"><use href="#i-globe"/></svg>Navegador</div>
+            <div class="snav"><svg class="ic"><use href="#i-file"/></svg>Archivos</div>
+            <div class="snav"><svg class="ic"><use href="#i-book"/></svg>Documentos</div>
+          </div>
+          <div class="side-sec">Agente</div>
+          <div class="side-nav">
+            <div class="snav"><svg class="ic"><use href="#i-brain"/></svg>Memoria</div>
+            <div class="snav"><svg class="ic"><use href="#i-agent"/></svg>Modelos y agentes</div>
+            <div class="snav"><svg class="ic"><use href="#i-spark"/></svg>Habilidades y plugins</div>
+          </div>
+          <div class="side-list">
+            <div class="grp">Conversaciones</div>
+            <div class="crow"><span class="proj-dot" style="background:#22B46E"></span><span class="ttl">Informe de ventas Q3</span><svg class="ic xs act"><use href="#i-dots"/></svg></div>
+            <div class="crow"><span class="proj-dot" style="background:#FF4D00"></span><span class="ttl">Interpretación de sueños</span><svg class="ic xs act"><use href="#i-dots"/></svg></div>
+            <div class="crow"><span class="proj-dot" style="background:#3B82F6"></span><span class="ttl">Ideas para el proyecto</span><svg class="ic xs act"><use href="#i-dots"/></svg></div>
+          </div>
+          <div class="side-foot">
+            <div class="side-mini"><svg class="ic"><use href="#i-bell"/></svg>Notificaciones<span class="badge">3</span></div>
+            <div class="side-status"><span class="st"></span><div><div style="font-size:.84rem;font-weight:650">En línea</div><div class="tiny subtle">yachaq-ai · Mac conectada</div></div></div>
+          </div>
+        </div>
+
+        <div class="dcenter">
+          <div class="dcontent narrow">
+            <div class="hero">
+              <div class="over">Buenos días, Andrea</div>
+              <h2>¿Qué hacemos hoy?</h2>
+              <p>Empieza una conversación, pide algo con tu voz o deja que Yachaq trabaje en tu Mac.</p>
+              <div class="dots"><i class="on"></i><i></i><i></i><i></i></div>
+            </div>
+            <div class="eyebrow mt24" style="margin-top:26px">Acciones rápidas</div>
+            <div class="grid3 mt12" style="margin-top:12px">
+              <div class="fcard"><div class="tile"><svg class="ic sm"><use href="#i-chat"/></svg></div><div class="t">Conversaciones</div><div class="s">Pregúntale lo que sea</div></div>
+              <div class="fcard"><div class="tile"><svg class="ic sm"><use href="#i-brain"/></svg></div><div class="t">Memoria</div><div class="s">Contexto y conocimiento guardado</div></div>
+              <div class="fcard"><div class="tile"><svg class="ic sm"><use href="#i-cal"/></svg></div><div class="t">Tareas</div><div class="s">Programa y automatiza trabajos</div></div>
+              <div class="fcard"><div class="tile"><svg class="ic sm"><use href="#i-folder"/></svg></div><div class="t">Archivos</div><div class="s">Busca y gestiona tus archivos</div></div>
+              <div class="fcard"><div class="tile"><svg class="ic sm"><use href="#i-agent"/></svg></div><div class="t">Modelos y agentes</div><div class="s">Modelos, perfiles y capacidades</div></div>
+              <div class="fcard"><div class="tile"><svg class="ic sm"><use href="#i-spark"/></svg></div><div class="t">Plugins</div><div class="s">Amplía con integraciones</div></div>
+            </div>
+            <div class="eyebrow" style="margin-top:26px">Continuar donde lo dejaste</div>
+            <div class="mt12" style="margin-top:12px">
+              <div class="lrow"><div class="tile"><svg class="ic sm"><use href="#i-chat"/></svg></div><div class="grow"><div class="t">Interpretación de sueños</div><div class="s">Claro, lo vemos por partes…</div></div><svg class="ic sm" style="color:var(--subtle)"><use href="#i-chev"/></svg></div>
+              <div class="lrow"><div class="tile"><svg class="ic sm"><use href="#i-chat"/></svg></div><div class="grow"><div class="t">Informe de ventas</div><div class="s">Listo, te dejé el resumen…</div></div><svg class="ic sm" style="color:var(--subtle)"><use href="#i-chev"/></svg></div>
+            </div>
+          </div>
+        </div>
+      </div>
+<div class="dock footer"><div class="dock-bar"><div class="dock-vitals"><span class="vital"><span class="sdot ok"></span>Cerebro</span><span class="vital"><span class="sdot ok"></span>Sinc</span><span class="vital"><span class="sdot warn"></span>Memoria</span><span class="vital ctx-mid"><svg class="ic xs"><use href="#i-more"/></svg><span class="mono">CTX 32%</span></span><span class="vital"><span class="mono" style="color:var(--fg)">mimo-v2.6-pro</span></span></div><div class="dockopt" data-key="mem"><svg class="ic"><use href="#i-brain"/></svg>Memoria</div><div class="dockopt" data-key="mod"><svg class="ic"><use href="#i-agent"/></svg>Modelos</div><div class="dockopt" data-key="set"><svg class="ic"><use href="#i-settings"/></svg>Ajustes</div><button class="dock-handle"><svg class="ic sm"><use href="#i-chev"/></svg></button></div><div class="dock-panel"><div class="dock-panel-inner"><div class="ppanel" data-panel="mem"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-brain"/></svg></div><div><div class="t">Memoria</div><div class="s">El conocimiento que Yachaq usa · 1.284 recuerdos · umbral 0.70</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div class="side-find" style="margin:0 0 10px"><svg class="ic xs"><use href="#i-search"/></svg>Buscar en la memoria…</div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:7px"><div class="chip on">Principal</div><div class="chip">Fragmentos</div><div class="chip">Soluciones</div><div class="chip">Habilidades</div><div class="chip"><svg class="ic xs"><use href="#i-sliders"/></svg>Umbral 0.70</div></div><div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Los ingresos subieron +18% en el trimestre…<div class="sub">ventas · notas</div></div></div><div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Andrea prefiere informes en Markdown…<div class="sub">proyecto · preferencias</div></div></div><div class="prow"><div class="grow">Memoria automática · recordar contexto</div><div class="sw on"></div></div></div><div class="ppanel" data-panel="mod"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-agent"/></svg></div><div><div class="t">Modelos</div><div class="s">Model Presets · mimo-v2.6-pro · contexto 1M</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px"><div class="chip on">Predeterminado</div><div class="chip">Rápido</div></div><div class="kgrid"><div class="kcard"><div class="kl">Principal</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Contexto 1M</div></div><div class="kcard"><div class="kl">Visión</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Imágenes</div></div><div class="kcard"><div class="kl">Utilidad</div><div class="kv">mimo-v2.6</div><div class="kh">Rápido</div></div><div class="kcard"><div class="kl">Embedding</div><div class="kv">text-embed-3</div><div class="kh">Búsqueda</div></div></div></div><div class="ppanel" data-panel="set"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-settings"/></svg></div><div><div class="t">Ajustes</div><div class="s">7 grupos · 27 secciones · sincronizado con tu agente</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div class="prow"><svg class="ic"><use href="#i-edit"/></svg><div class="grow">Tu agente</div><span class="tiny mono">7</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-folder"/></svg><div class="grow">Archivos</div><span class="tiny mono">4</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-spark"/></svg><div class="grow">Habilidades</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-link"/></svg><div class="grow">Servicios externos</div><span class="tiny mono">7</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-more"/></svg><div class="grow">MCP / A2A</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-term"/></svg><div class="grow">Desarrollador · Actualizaciones</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div></div></div></div></div>
+    </div>
+
+    <div class="dvariant"><div class="dv-lbl">Barra inferior · versión abierta</div><div class="dv-sub">La misma barra con el panel «Modelos» deslizado hacia arriba.</div><div class="dock footer open"><div class="dock-bar"><div class="dock-vitals"><span class="vital"><span class="sdot ok"></span>Cerebro</span><span class="vital"><span class="sdot ok"></span>Sinc</span><span class="vital"><span class="sdot warn"></span>Memoria</span><span class="vital ctx-mid"><svg class="ic xs"><use href="#i-more"/></svg><span class="mono">CTX 32%</span></span><span class="vital"><span class="mono" style="color:var(--fg)">mimo-v2.6-pro</span></span></div><div class="dockopt" data-key="mem"><svg class="ic"><use href="#i-brain"/></svg>Memoria</div><div class="dockopt on" data-key="mod"><svg class="ic"><use href="#i-agent"/></svg>Modelos</div><div class="dockopt" data-key="set"><svg class="ic"><use href="#i-settings"/></svg>Ajustes</div><button class="dock-handle"><svg class="ic sm"><use href="#i-chev"/></svg></button></div><div class="dock-panel"><div class="dock-panel-inner"><div class="ppanel" data-panel="mem"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-brain"/></svg></div><div><div class="t">Memoria</div><div class="s">El conocimiento que Yachaq usa · 1.284 recuerdos · umbral 0.70</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div class="side-find" style="margin:0 0 10px"><svg class="ic xs"><use href="#i-search"/></svg>Buscar en la memoria…</div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:7px"><div class="chip on">Principal</div><div class="chip">Fragmentos</div><div class="chip">Soluciones</div><div class="chip">Habilidades</div><div class="chip"><svg class="ic xs"><use href="#i-sliders"/></svg>Umbral 0.70</div></div><div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Los ingresos subieron +18% en el trimestre…<div class="sub">ventas · notas</div></div></div><div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Andrea prefiere informes en Markdown…<div class="sub">proyecto · preferencias</div></div></div><div class="prow"><div class="grow">Memoria automática · recordar contexto</div><div class="sw on"></div></div></div><div class="ppanel" data-panel="mod" style="display:block"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-agent"/></svg></div><div><div class="t">Modelos</div><div class="s">Model Presets · mimo-v2.6-pro · contexto 1M</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px"><div class="chip on">Predeterminado</div><div class="chip">Rápido</div></div><div class="kgrid"><div class="kcard"><div class="kl">Principal</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Contexto 1M</div></div><div class="kcard"><div class="kl">Visión</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Imágenes</div></div><div class="kcard"><div class="kl">Utilidad</div><div class="kv">mimo-v2.6</div><div class="kh">Rápido</div></div><div class="kcard"><div class="kl">Embedding</div><div class="kv">text-embed-3</div><div class="kh">Búsqueda</div></div></div></div><div class="ppanel" data-panel="set"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-settings"/></svg></div><div><div class="t">Ajustes</div><div class="s">7 grupos · 27 secciones · sincronizado con tu agente</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div class="prow"><svg class="ic"><use href="#i-edit"/></svg><div class="grow">Tu agente</div><span class="tiny mono">7</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-folder"/></svg><div class="grow">Archivos</div><span class="tiny mono">4</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-spark"/></svg><div class="grow">Habilidades</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-link"/></svg><div class="grow">Servicios externos</div><span class="tiny mono">7</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-more"/></svg><div class="grow">MCP / A2A</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-term"/></svg><div class="grow">Desarrollador · Actualizaciones</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div></div></div></div></div></div>
+  </section>
+
+  <!-- ═══════════ D3 · CONVERSACIÓN ═══════════ -->
+  <section class="frame" id="d-chat">
+    <div class="frame-head">
+      <span class="no">D3</span><span class="name">Conversación</span>
+      <span class="badge improve"><span class="d"></span>Propuesta</span>
+      <span class="meta">Composer completo (pausar/animar/modelo/goal/contexto) + paneles colapsables</span>
+    </div>
+    <div class="dwin">
+      <div class="dbar"><div class="tl r"></div><div class="tl y"></div><div class="tl g"></div><div class="dtitle">Yachaq · Informe de ventas Q3</div></div>
+      <div class="dshell cols-3">
+        <div class="dside">
+          <div class="side-top"><img src="assets/yachaq-logo-white.png" class="logo" alt="Yachaq"><div class="bn">Yachaq</div><div class="collapse"><svg class="ic sm"><use href="#i-chev"/></svg></div></div>
+          <div class="side-pad">
+            <button class="side-new"><svg class="ic sm"><use href="#i-plus"/></svg>Nueva conversación<span class="kbd">⌘⇧O</span></button>
+            <div class="side-find"><svg class="ic xs"><use href="#i-search"/></svg>Buscar o empezar…<span class="kbd">⌘K</span></div>
+          </div>
+          <div class="side-sec">Trabajo</div>
+          <div class="side-nav">
+            <div class="snav"><svg class="ic"><use href="#i-home"/></svg>Inicio</div>
+            <div class="snav"><svg class="ic"><use href="#i-folder"/></svg>Proyectos</div>
+            <div class="snav"><svg class="ic"><use href="#i-cal"/></svg>Tareas</div>
+          </div>
+          <div class="side-list">
+            <div class="grp">Conversaciones</div>
+            <div class="crow active"><span class="live"></span><span class="ttl">Informe de ventas Q3</span></div>
+            <div class="crow"><span class="proj-dot" style="background:#FF4D00"></span><span class="ttl">Interpretación de sueños</span><svg class="ic xs act"><use href="#i-dots"/></svg></div>
+            <div class="crow"><span class="proj-dot" style="background:#3B82F6"></span><span class="ttl">Ideas para el proyecto</span><svg class="ic xs act"><use href="#i-dots"/></svg></div>
+          </div>
+          <div class="side-foot">
+            <div class="side-mini"><svg class="ic"><use href="#i-bell"/></svg>Notificaciones<span class="badge">3</span></div>
+            <div class="side-status"><span class="st"></span><div><div style="font-size:.84rem;font-weight:650">En línea</div><div class="tiny subtle">yachaq-ai · Mac conectada</div></div></div>
+          </div>
+        </div>
+
+        <div class="dcenter">
+          <div class="dhead">
+            <div><div class="dt">Informe de ventas Q3</div><div class="ds"><span class="proj-dot" style="display:inline-block;margin-right:6px;background:#22B46E"></span>Proyecto Ventas Q3</div></div>
+            <div style="flex:1"></div>
+            <button class="btn ghost sm"><svg class="ic sm"><use href="#i-clock"/></svg>Pausar</button>
+            <button class="btn ghost sm"><svg class="ic sm"><use href="#i-spark"/></svg>Animar</button>
+            <button class="btn ghost sm"><svg class="ic sm"><use href="#i-dots"/></svg></button>
+          </div>
+          <div style="flex:1; overflow:auto; padding:22px 28px; display:flex; flex-direction:column">
+            <div class="dchat">
+              <div class="dmsg me"><div class="b">¿Cómo van las ventas del trimestre comparado con el anterior?</div></div>
+              <div class="dmsg">
+                <div class="who"><img src="assets/yachaq-logo-white.png" class="logo" alt="Yachaq"><div class="nm">Yachaq</div></div>
+                <div class="b">Lo busqué en tus notas y documentos del proyecto.</div>
+                <div class="dtool"><svg class="ic sm"><use href="#i-search"/></svg>Encontré 3 notas sobre ventas<span class="vd">Ver detalles</span></div>
+              </div>
+              <div class="dmsg">
+                <div class="who"><img src="assets/yachaq-logo-white.png" class="logo" alt="Yachaq"><div class="nm">Yachaq</div></div>
+                <div class="b">Los ingresos subieron <b>+18%</b> vs. el trimestre anterior. El producto estrella fue el plan anual, con 340 suscripciones nuevas. ¿Te preparo el informe completo?</div>
+              </div>
+            </div>
+            <div class="chipbar" style="margin-top:14px">
+              <div class="chip on"><svg class="ic xs"><use href="#i-agent"/></svg>mimo-v2.6-pro</div>
+              <div class="chip"><svg class="ic xs"><use href="#i-brain"/></svg>Contexto 32%</div>
+              <div class="chip"><svg class="ic xs"><use href="#i-spark"/></svg>Meta: informe Q3</div>
+              <div class="chip"><svg class="ic xs"><use href="#i-mic"/></svg>Voz</div>
+              <div class="chip"><svg class="ic xs"><use href="#i-more"/></svg>Comandos /</div>
+            </div>
+            <div class="dcomposer">
+              <svg class="ic sm" style="color:var(--subtle)"><use href="#i-plus"/></svg>
+              <div class="ph">Escribe un mensaje…</div>
+              <svg class="ic sm" style="color:var(--subtle)"><use href="#i-mic"/></svg>
+              <div class="send"><svg class="ic sm"><use href="#i-up"/></svg></div>
+            </div>
+          </div>
+          <div class="dock">
+            <div class="dock-bar">
+              <div class="dock-vitals">
+                <span class="vital"><span class="sdot ok"></span>Cerebro</span>
+                <span class="vital"><span class="sdot ok"></span>Sinc</span>
+                <span class="vital"><span class="sdot warn"></span>Memoria</span>
+                <span class="vital ctx-mid"><svg class="ic xs"><use href="#i-more"/></svg><span class="mono">CTX 32%</span></span>
+                <span class="vital"><span class="mono" style="color:var(--fg)">mimo-v2.6-pro</span></span>
+              </div>
+              <div class="dockopt" data-key="mem"><svg class="ic"><use href="#i-brain"/></svg>Memoria</div>
+              <div class="dockopt" data-key="mod"><svg class="ic"><use href="#i-agent"/></svg>Modelos</div>
+              <div class="dockopt" data-key="set"><svg class="ic"><use href="#i-settings"/></svg>Ajustes</div>
+              <button class="dock-handle"><svg class="ic sm"><use href="#i-chev"/></svg></button>
+            </div>
+            <div class="dock-panel"><div class="dock-panel-inner">
+              <div class="ppanel" data-panel="mem">
+              <div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-brain"/></svg></div>
+                <div><div class="t">Memoria</div><div class="s">El conocimiento que Yachaq usa · 1.284 recuerdos</div></div>
+                <div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div>
+              <div class="side-find" style="margin:0 0 10px"><svg class="ic xs"><use href="#i-search"/></svg>Buscar en la memoria…</div>
+              <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:6px"><div class="chip on">Todas</div><div class="chip">Principal</div><div class="chip">Fragmentos</div><div class="chip">Soluciones</div></div>
+              <div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Los ingresos subieron +18% en Q3…</div></div>
+              <div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Andrea prefiere informes en Markdown…</div></div>
+            </div><div class="ppanel" data-panel="mod">
+              <div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-agent"/></svg></div>
+                <div><div class="t">Modelos</div><div class="s">Preajustes · mimo-v2.6-pro · contexto 1M</div></div>
+                <div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div>
+              <div class="kgrid">
+                <div class="kcard"><div class="kl">Principal</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Contexto 1M</div></div>
+                <div class="kcard"><div class="kl">Visión</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Imágenes</div></div>
+                <div class="kcard"><div class="kl">Utilidad</div><div class="kv">mimo-v2.6</div><div class="kh">Rápido</div></div>
+                <div class="kcard"><div class="kl">Embedding</div><div class="kv">text-embed-3</div><div class="kh">Búsqueda</div></div>
+              </div>
+            </div><div class="ppanel" data-panel="set">
+              <div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-settings"/></svg></div>
+                <div><div class="t">Ajustes</div><div class="s">Todo sincronizado con tu agente</div></div>
+                <div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div>
+              <div class="prow"><svg class="ic"><use href="#i-edit"/></svg><div class="grow">Cómo piensa y responde</div><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div>
+              <div class="prow"><svg class="ic"><use href="#i-agent"/></svg><div class="grow">Modelos</div><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div>
+              <div class="prow"><svg class="ic"><use href="#i-mic"/></svg><div class="grow">Voz</div><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div>
+              <div class="prow"><svg class="ic"><use href="#i-folder"/></svg><div class="grow">Espacio de trabajo</div><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div>
+            </div>
+            </div></div>
+          </div>
+        </div>
+
+        <div class="dctx">
+          <details class="acc" open>
+            <summary><svg class="ic sm" style="color:var(--brand)"><use href="#i-term"/></svg><div><div class="t">Tu máquina</div><div class="s">Mac de Andrea · conectada</div></div><svg class="ic xs chev"><use href="#i-chev"/></svg></summary>
+            <div class="abody">
+              <div class="prow"><svg class="ic"><use href="#i-eye"/></svg><div class="grow">Pantalla<div class="sub">Ver y controlar tu Mac</div></div><div class="sw on"></div></div>
+              <div class="prow"><svg class="ic"><use href="#i-term"/></svg><div class="grow">Terminal<div class="sub">Ejecutar programas</div></div><div class="sw on"></div></div>
+              <div class="prow"><svg class="ic"><use href="#i-folder"/></svg><div class="grow">Archivos<div class="sub">Leer y escribir carpetas</div></div><div class="sw on"></div></div>
+              <div class="prow"><svg class="ic"><use href="#i-globe"/></svg><div class="grow">Tu navegador<div class="sub">Navegar y publicar por ti</div></div><div class="sw"></div></div>
+            </div>
+          </details>
+          <details class="acc">
+            <summary><svg class="ic sm" style="color:var(--brand)"><use href="#i-spark"/></svg><div><div class="t">Detalles de la tarea</div><div class="s">Paso a paso · 2 de 4</div></div><svg class="ic xs chev"><use href="#i-chev"/></svg></summary>
+            <div class="abody">
+              <div class="step"><span class="n done">✓</span><div class="grow">Buscar en tus notas</div><span class="tiny subtle">Hecho</span></div>
+              <div class="step"><span class="n done">✓</span><div class="grow">Leer 3 documentos</div><span class="tiny subtle">Hecho</span></div>
+              <div class="step"><span class="n now">3</span><div class="grow">Redactar el resumen</div><span class="tiny" style="color:var(--brand)">En curso</span></div>
+              <div class="step"><span class="n wait">4</span><div class="grow">Crear el informe</div><span class="tiny subtle">En espera</span></div>
+            </div>
+          </details>
+          <details class="acc">
+            <summary><svg class="ic sm" style="color:var(--brand)"><use href="#i-eye"/></svg><div><div class="t">Actividad</div><div class="s">3 acciones hoy · puedes deshacer</div></div><svg class="ic xs chev"><use href="#i-chev"/></svg></summary>
+            <div class="abody">
+              <div class="prow"><svg class="ic"><use href="#i-edit"/></svg><div class="grow">Escribió «resumen-2026.md»<div class="sub">Hace 5 min</div></div><button class="btn ghost xs">Deshacer</button></div>
+              <div class="prow"><svg class="ic"><use href="#i-folder"/></svg><div class="grow">Movió 3 archivos<div class="sub">Ayer · 18:40</div></div><button class="btn ghost xs">Deshacer</button></div>
+            </div>
+          </details>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="dvariant"><div class="dv-lbl">Barra inferior · versión abierta</div><div class="dv-sub">La misma barra con el panel «Ajustes» deslizado hacia arriba.</div><div class="dock footer open"><div class="dock-bar"><div class="dock-vitals"><span class="vital"><span class="sdot ok"></span>Cerebro</span><span class="vital"><span class="sdot ok"></span>Sinc</span><span class="vital"><span class="sdot warn"></span>Memoria</span><span class="vital ctx-mid"><svg class="ic xs"><use href="#i-more"/></svg><span class="mono">CTX 32%</span></span><span class="vital"><span class="mono" style="color:var(--fg)">mimo-v2.6-pro</span></span></div><div class="dockopt" data-key="mem"><svg class="ic"><use href="#i-brain"/></svg>Memoria</div><div class="dockopt" data-key="mod"><svg class="ic"><use href="#i-agent"/></svg>Modelos</div><div class="dockopt on" data-key="set"><svg class="ic"><use href="#i-settings"/></svg>Ajustes</div><button class="dock-handle"><svg class="ic sm"><use href="#i-chev"/></svg></button></div><div class="dock-panel"><div class="dock-panel-inner"><div class="ppanel" data-panel="mem"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-brain"/></svg></div><div><div class="t">Memoria</div><div class="s">El conocimiento que Yachaq usa · 1.284 recuerdos · umbral 0.70</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div class="side-find" style="margin:0 0 10px"><svg class="ic xs"><use href="#i-search"/></svg>Buscar en la memoria…</div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:7px"><div class="chip on">Principal</div><div class="chip">Fragmentos</div><div class="chip">Soluciones</div><div class="chip">Habilidades</div><div class="chip"><svg class="ic xs"><use href="#i-sliders"/></svg>Umbral 0.70</div></div><div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Los ingresos subieron +18% en el trimestre…<div class="sub">ventas · notas</div></div></div><div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Andrea prefiere informes en Markdown…<div class="sub">proyecto · preferencias</div></div></div><div class="prow"><div class="grow">Memoria automática · recordar contexto</div><div class="sw on"></div></div></div><div class="ppanel" data-panel="mod"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-agent"/></svg></div><div><div class="t">Modelos</div><div class="s">Model Presets · mimo-v2.6-pro · contexto 1M</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px"><div class="chip on">Predeterminado</div><div class="chip">Rápido</div></div><div class="kgrid"><div class="kcard"><div class="kl">Principal</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Contexto 1M</div></div><div class="kcard"><div class="kl">Visión</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Imágenes</div></div><div class="kcard"><div class="kl">Utilidad</div><div class="kv">mimo-v2.6</div><div class="kh">Rápido</div></div><div class="kcard"><div class="kl">Embedding</div><div class="kv">text-embed-3</div><div class="kh">Búsqueda</div></div></div></div><div class="ppanel" data-panel="set" style="display:block"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-settings"/></svg></div><div><div class="t">Ajustes</div><div class="s">7 grupos · 27 secciones · sincronizado con tu agente</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div class="prow"><svg class="ic"><use href="#i-edit"/></svg><div class="grow">Tu agente</div><span class="tiny mono">7</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-folder"/></svg><div class="grow">Archivos</div><span class="tiny mono">4</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-spark"/></svg><div class="grow">Habilidades</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-link"/></svg><div class="grow">Servicios externos</div><span class="tiny mono">7</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-more"/></svg><div class="grow">MCP / A2A</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-term"/></svg><div class="grow">Desarrollador · Actualizaciones</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div></div></div></div></div></div>
+  </section>
+
+  <!-- ═══════════ D4 · TU MÁQUINA ═══════════ -->
+  <section class="frame" id="d-machine">
+    <div class="frame-head">
+      <span class="no">D4</span><span class="name">Tu máquina</span>
+      <span class="badge improve"><span class="d"></span>Propuesta</span>
+      <span class="meta">Control total de tu Mac · pantalla · terminal · archivos · navegador · reversible</span>
+    </div>
+    <div class="dwin">
+      <div class="dbar"><div class="tl r"></div><div class="tl y"></div><div class="tl g"></div><div class="dtitle">Yachaq · Tu máquina</div></div>
+      <div class="dshell cols-2">
+        <div class="dside">
+          <div class="side-top"><img src="assets/yachaq-logo-white.png" class="logo" alt="Yachaq"><div class="bn">Yachaq</div><div class="collapse"><svg class="ic sm"><use href="#i-chev"/></svg></div></div>
+          <div class="side-pad"><button class="side-new"><svg class="ic sm"><use href="#i-plus"/></svg>Nueva conversación<span class="kbd">⌘⇧O</span></button>
+            <div class="side-find"><svg class="ic xs"><use href="#i-search"/></svg>Buscar o empezar…<span class="kbd">⌘K</span></div></div>
+          <div class="side-sec">Tu máquina</div>
+          <div class="side-nav">
+            <div class="snav"><svg class="ic"><use href="#i-home"/></svg>Inicio</div>
+            <div class="snav active"><svg class="ic"><use href="#i-term"/></svg>Tu máquina</div>
+            <div class="snav"><svg class="ic"><use href="#i-globe"/></svg>Navegador</div>
+            <div class="snav"><svg class="ic"><use href="#i-file"/></svg>Archivos</div>
+            <div class="snav"><svg class="ic"><use href="#i-book"/></svg>Documentos</div>
+          </div>
+          <div class="side-foot"><div class="side-status"><span class="st"></span><div><div style="font-size:.84rem;font-weight:650">En línea</div><div class="tiny subtle">yachaq-ai · Mac conectada</div></div></div></div>
+        </div>
+        <div class="dcenter">
+          <div class="dcontent narrow">
+            <div style="display:flex;align-items:flex-end;gap:13px">
+              <div><div class="bigtitle">Tu máquina</div><div class="bigsub">Mac de Andrea · conectada de forma segura. Tú decides qué puede hacer Yachaq.</div></div>
+              <div style="flex:1"></div>
+              <button class="btn danger sm"><svg class="ic sm"><use href="#i-lock"/></svg>Desconectar</button>
+            </div>
+            <div class="grid2" style="margin-top:20px">
+              <details class="acc" open>
+                <summary><svg class="ic sm" style="color:var(--brand)"><use href="#i-eye"/></svg><div class="t">Pantalla</div><svg class="ic xs chev"><use href="#i-chev"/></svg></summary>
+                <div class="abody">
+                  <div class="mscreen"><div class="bar"><span class="d"></span><span class="d"></span><span class="d"></span></div>
+                    <div class="body"><b>andrea@Mac-de-Andrea</b> ~ %<br>Yachaq está viendo tu pantalla<br>con tu permiso ✅</div></div>
+                  <div class="prow"><div class="grow">Permitir control (clics y tecleo)</div><div class="sw on"></div></div>
+                </div>
+              </details>
+              <details class="acc" open>
+                <summary><svg class="ic sm" style="color:var(--brand)"><use href="#i-term"/></svg><div class="t">Terminal</div><svg class="ic xs chev"><use href="#i-chev"/></svg></summary>
+                <div class="abody">
+                  <div class="mscreen"><div class="bar"><span class="d"></span><span class="d"></span><span class="d"></span></div>
+                    <div class="body"><b>andrea@Mac-de-Andrea</b> ~ % ls proyectos/<br>ventas-q3&nbsp;&nbsp;informes/&nbsp;&nbsp;notas/<br><b>andrea@Mac-de-Andrea</b> ~ % _</div></div>
+                  <div class="prow"><div class="grow">Permitir ejecutar programas</div><div class="sw on"></div></div>
+                </div>
+              </details>
+              <details class="acc" open>
+                <summary><svg class="ic sm" style="color:var(--brand)"><use href="#i-folder"/></svg><div class="t">Archivos</div><svg class="ic xs chev"><use href="#i-chev"/></svg></summary>
+                <div class="abody">
+                  <div class="prow"><svg class="ic"><use href="#i-folder"/></svg><div class="grow">Documentos</div><span class="pill ok"><span class="dot"></span>Permitido</span></div>
+                  <div class="prow"><svg class="ic"><use href="#i-folder"/></svg><div class="grow">Descargas</div><span class="pill ok"><span class="dot"></span>Permitido</span></div>
+                  <div class="prow"><svg class="ic"><use href="#i-folder"/></svg><div class="grow">proyectos/</div><span class="pill ok"><span class="dot"></span>Permitido</span></div>
+                  <div class="prow"><div class="grow">Permitir escribir cambios</div><div class="sw on"></div></div>
+                </div>
+              </details>
+              <details class="acc">
+                <summary><svg class="ic sm" style="color:var(--brand)"><use href="#i-globe"/></svg><div class="t">Tu navegador</div><svg class="ic xs chev"><use href="#i-chev"/></svg></summary>
+                <div class="abody">
+                  <div class="tiny muted" style="padding:6px 0 8px">Permite a Yachaq navegar en tu Chrome o Safari: leer páginas, rellenar formularios y publicar comentarios por ti.</div>
+                  <div class="prow"><div class="grow">Permitir usar mi navegador</div><div class="sw"></div></div>
+                </div>
+              </details>
+            </div>
+          </div>
+        </div>
+      </div>
+<div class="dock footer"><div class="dock-bar"><div class="dock-vitals"><span class="vital"><span class="sdot ok"></span>Cerebro</span><span class="vital"><span class="sdot ok"></span>Sinc</span><span class="vital"><span class="sdot warn"></span>Memoria</span><span class="vital ctx-mid"><svg class="ic xs"><use href="#i-more"/></svg><span class="mono">CTX 32%</span></span><span class="vital"><span class="mono" style="color:var(--fg)">mimo-v2.6-pro</span></span></div><div class="dockopt" data-key="mem"><svg class="ic"><use href="#i-brain"/></svg>Memoria</div><div class="dockopt" data-key="mod"><svg class="ic"><use href="#i-agent"/></svg>Modelos</div><div class="dockopt" data-key="set"><svg class="ic"><use href="#i-settings"/></svg>Ajustes</div><button class="dock-handle"><svg class="ic sm"><use href="#i-chev"/></svg></button></div><div class="dock-panel"><div class="dock-panel-inner"><div class="ppanel" data-panel="mem"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-brain"/></svg></div><div><div class="t">Memoria</div><div class="s">El conocimiento que Yachaq usa · 1.284 recuerdos · umbral 0.70</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div class="side-find" style="margin:0 0 10px"><svg class="ic xs"><use href="#i-search"/></svg>Buscar en la memoria…</div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:7px"><div class="chip on">Principal</div><div class="chip">Fragmentos</div><div class="chip">Soluciones</div><div class="chip">Habilidades</div><div class="chip"><svg class="ic xs"><use href="#i-sliders"/></svg>Umbral 0.70</div></div><div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Los ingresos subieron +18% en el trimestre…<div class="sub">ventas · notas</div></div></div><div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Andrea prefiere informes en Markdown…<div class="sub">proyecto · preferencias</div></div></div><div class="prow"><div class="grow">Memoria automática · recordar contexto</div><div class="sw on"></div></div></div><div class="ppanel" data-panel="mod"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-agent"/></svg></div><div><div class="t">Modelos</div><div class="s">Model Presets · mimo-v2.6-pro · contexto 1M</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px"><div class="chip on">Predeterminado</div><div class="chip">Rápido</div></div><div class="kgrid"><div class="kcard"><div class="kl">Principal</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Contexto 1M</div></div><div class="kcard"><div class="kl">Visión</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Imágenes</div></div><div class="kcard"><div class="kl">Utilidad</div><div class="kv">mimo-v2.6</div><div class="kh">Rápido</div></div><div class="kcard"><div class="kl">Embedding</div><div class="kv">text-embed-3</div><div class="kh">Búsqueda</div></div></div></div><div class="ppanel" data-panel="set"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-settings"/></svg></div><div><div class="t">Ajustes</div><div class="s">7 grupos · 27 secciones · sincronizado con tu agente</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div class="prow"><svg class="ic"><use href="#i-edit"/></svg><div class="grow">Tu agente</div><span class="tiny mono">7</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-folder"/></svg><div class="grow">Archivos</div><span class="tiny mono">4</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-spark"/></svg><div class="grow">Habilidades</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-link"/></svg><div class="grow">Servicios externos</div><span class="tiny mono">7</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-more"/></svg><div class="grow">MCP / A2A</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-term"/></svg><div class="grow">Desarrollador · Actualizaciones</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div></div></div></div></div>
+    </div>
+
+    <div class="dvariant"><div class="dv-lbl">Barra inferior · versión abierta</div><div class="dv-sub">La misma barra con el panel «Memoria» deslizado hacia arriba.</div><div class="dock footer open"><div class="dock-bar"><div class="dock-vitals"><span class="vital"><span class="sdot ok"></span>Cerebro</span><span class="vital"><span class="sdot ok"></span>Sinc</span><span class="vital"><span class="sdot warn"></span>Memoria</span><span class="vital ctx-mid"><svg class="ic xs"><use href="#i-more"/></svg><span class="mono">CTX 32%</span></span><span class="vital"><span class="mono" style="color:var(--fg)">mimo-v2.6-pro</span></span></div><div class="dockopt on" data-key="mem"><svg class="ic"><use href="#i-brain"/></svg>Memoria</div><div class="dockopt" data-key="mod"><svg class="ic"><use href="#i-agent"/></svg>Modelos</div><div class="dockopt" data-key="set"><svg class="ic"><use href="#i-settings"/></svg>Ajustes</div><button class="dock-handle"><svg class="ic sm"><use href="#i-chev"/></svg></button></div><div class="dock-panel"><div class="dock-panel-inner"><div class="ppanel" data-panel="mem" style="display:block"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-brain"/></svg></div><div><div class="t">Memoria</div><div class="s">El conocimiento que Yachaq usa · 1.284 recuerdos · umbral 0.70</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div class="side-find" style="margin:0 0 10px"><svg class="ic xs"><use href="#i-search"/></svg>Buscar en la memoria…</div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:7px"><div class="chip on">Principal</div><div class="chip">Fragmentos</div><div class="chip">Soluciones</div><div class="chip">Habilidades</div><div class="chip"><svg class="ic xs"><use href="#i-sliders"/></svg>Umbral 0.70</div></div><div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Los ingresos subieron +18% en el trimestre…<div class="sub">ventas · notas</div></div></div><div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Andrea prefiere informes en Markdown…<div class="sub">proyecto · preferencias</div></div></div><div class="prow"><div class="grow">Memoria automática · recordar contexto</div><div class="sw on"></div></div></div><div class="ppanel" data-panel="mod"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-agent"/></svg></div><div><div class="t">Modelos</div><div class="s">Model Presets · mimo-v2.6-pro · contexto 1M</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px"><div class="chip on">Predeterminado</div><div class="chip">Rápido</div></div><div class="kgrid"><div class="kcard"><div class="kl">Principal</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Contexto 1M</div></div><div class="kcard"><div class="kl">Visión</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Imágenes</div></div><div class="kcard"><div class="kl">Utilidad</div><div class="kv">mimo-v2.6</div><div class="kh">Rápido</div></div><div class="kcard"><div class="kl">Embedding</div><div class="kv">text-embed-3</div><div class="kh">Búsqueda</div></div></div></div><div class="ppanel" data-panel="set"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-settings"/></svg></div><div><div class="t">Ajustes</div><div class="s">7 grupos · 27 secciones · sincronizado con tu agente</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div class="prow"><svg class="ic"><use href="#i-edit"/></svg><div class="grow">Tu agente</div><span class="tiny mono">7</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-folder"/></svg><div class="grow">Archivos</div><span class="tiny mono">4</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-spark"/></svg><div class="grow">Habilidades</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-link"/></svg><div class="grow">Servicios externos</div><span class="tiny mono">7</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-more"/></svg><div class="grow">MCP / A2A</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-term"/></svg><div class="grow">Desarrollador · Actualizaciones</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div></div></div></div></div></div>
+  </section>
+
+  <!-- ═══════════ D5 · NAVEGADOR ═══════════ -->
+  <section class="frame" id="d-browser">
+    <div class="frame-head">
+      <span class="no">D5</span><span class="name">Navegador</span>
+      <span class="badge improve"><span class="d"></span>Propuesta</span>
+      <span class="meta">Navegador con tabs · anotar · publicar comentarios · extensiones Chrome</span>
+    </div>
+    <div class="dwin">
+      <div class="dbar"><div class="tl r"></div><div class="tl y"></div><div class="tl g"></div><div class="dtitle">Yachaq · Navegador</div></div>
+      <div class="dshell cols-2">
+        <div class="dside">
+          <div class="side-top"><img src="assets/yachaq-logo-white.png" class="logo" alt="Yachaq"><div class="bn">Yachaq</div><div class="collapse"><svg class="ic sm"><use href="#i-chev"/></svg></div></div>
+          <div class="side-pad"><button class="side-new"><svg class="ic sm"><use href="#i-plus"/></svg>Nueva conversación<span class="kbd">⌘⇧O</span></button>
+            <div class="side-find"><svg class="ic xs"><use href="#i-search"/></svg>Buscar o empezar…<span class="kbd">⌘K</span></div></div>
+          <div class="side-sec">Tu máquina</div>
+          <div class="side-nav">
+            <div class="snav"><svg class="ic"><use href="#i-home"/></svg>Inicio</div>
+            <div class="snav"><svg class="ic"><use href="#i-term"/></svg>Tu máquina</div>
+            <div class="snav active"><svg class="ic"><use href="#i-globe"/></svg>Navegador</div>
+            <div class="snav"><svg class="ic"><use href="#i-file"/></svg>Archivos</div>
+            <div class="snav"><svg class="ic"><use href="#i-book"/></svg>Documentos</div>
+          </div>
+          <div class="side-foot"><div class="side-status"><span class="st"></span><div><div style="font-size:.84rem;font-weight:650">En línea</div><div class="tiny subtle">yachaq-ai</div></div></div></div>
+        </div>
+        <div class="dcenter">
+          <div class="dcontent narrow">
+            <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap">
+              <div class="chip on"><svg class="ic xs"><use href="#i-globe"/></svg>linkedin.com/post</div>
+              <div class="chip"><svg class="ic xs"><use href="#i-plus"/></svg>Nueva pestaña</div>
+              <div style="flex:1"></div>
+              <button class="btn ghost sm"><svg class="ic sm"><use href="#i-back"/></svg></button>
+              <button class="btn ghost sm"><svg class="ic sm"><use href="#i-refresh"/></svg></button>
+              <button class="btn ghost sm"><svg class="ic sm"><use href="#i-edit"/></svg>Anotar</button>
+            </div>
+            <div class="card" style="margin-top:14px;padding:0;overflow:hidden">
+              <div style="display:flex;align-items:center;gap:9px;padding:11px 14px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.03)">
+                <svg class="ic xs" style="color:var(--ok)"><use href="#i-lock"/></svg>
+                <div class="tiny mono" style="flex:1;color:var(--muted)">https://linkedin.com/feed/post/…</div>
+                <svg class="ic xs" style="color:var(--subtle)"><use href="#i-star"/></svg>
+              </div>
+              <div style="padding:22px 26px">
+                <div class="eyebrow">Publicación</div>
+                <div style="font-family:var(--display);font-size:1.15rem;font-weight:650;margin:8px 0 8px">Lanzamos el plan anual 🎉</div>
+                <div style="color:var(--muted);font-size:.92rem;line-height:1.65;max-width:60ch">Gracias a todo el equipo que hizo posible este trimestre récord. El plan anual ya está disponible…</div>
+                <div class="tiny subtle" style="margin-top:14px">Yachaq puede leer esta página y publicar un comentario por ti (lo apruebas antes).</div>
+                <div style="display:flex;gap:9px;margin-top:12px">
+                  <button class="btn primary sm"><svg class="ic sm"><use href="#i-edit"/></svg>Comentar por mí</button>
+                  <button class="btn ghost sm"><svg class="ic sm"><use href="#i-eye"/></svg>Leer resumen</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+<div class="dock footer"><div class="dock-bar"><div class="dock-vitals"><span class="vital"><span class="sdot ok"></span>Cerebro</span><span class="vital"><span class="sdot ok"></span>Sinc</span><span class="vital"><span class="sdot warn"></span>Memoria</span><span class="vital ctx-mid"><svg class="ic xs"><use href="#i-more"/></svg><span class="mono">CTX 32%</span></span><span class="vital"><span class="mono" style="color:var(--fg)">mimo-v2.6-pro</span></span></div><div class="dockopt" data-key="mem"><svg class="ic"><use href="#i-brain"/></svg>Memoria</div><div class="dockopt" data-key="mod"><svg class="ic"><use href="#i-agent"/></svg>Modelos</div><div class="dockopt" data-key="set"><svg class="ic"><use href="#i-settings"/></svg>Ajustes</div><button class="dock-handle"><svg class="ic sm"><use href="#i-chev"/></svg></button></div><div class="dock-panel"><div class="dock-panel-inner"><div class="ppanel" data-panel="mem"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-brain"/></svg></div><div><div class="t">Memoria</div><div class="s">El conocimiento que Yachaq usa · 1.284 recuerdos · umbral 0.70</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div class="side-find" style="margin:0 0 10px"><svg class="ic xs"><use href="#i-search"/></svg>Buscar en la memoria…</div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:7px"><div class="chip on">Principal</div><div class="chip">Fragmentos</div><div class="chip">Soluciones</div><div class="chip">Habilidades</div><div class="chip"><svg class="ic xs"><use href="#i-sliders"/></svg>Umbral 0.70</div></div><div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Los ingresos subieron +18% en el trimestre…<div class="sub">ventas · notas</div></div></div><div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Andrea prefiere informes en Markdown…<div class="sub">proyecto · preferencias</div></div></div><div class="prow"><div class="grow">Memoria automática · recordar contexto</div><div class="sw on"></div></div></div><div class="ppanel" data-panel="mod"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-agent"/></svg></div><div><div class="t">Modelos</div><div class="s">Model Presets · mimo-v2.6-pro · contexto 1M</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px"><div class="chip on">Predeterminado</div><div class="chip">Rápido</div></div><div class="kgrid"><div class="kcard"><div class="kl">Principal</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Contexto 1M</div></div><div class="kcard"><div class="kl">Visión</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Imágenes</div></div><div class="kcard"><div class="kl">Utilidad</div><div class="kv">mimo-v2.6</div><div class="kh">Rápido</div></div><div class="kcard"><div class="kl">Embedding</div><div class="kv">text-embed-3</div><div class="kh">Búsqueda</div></div></div></div><div class="ppanel" data-panel="set"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-settings"/></svg></div><div><div class="t">Ajustes</div><div class="s">7 grupos · 27 secciones · sincronizado con tu agente</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div class="prow"><svg class="ic"><use href="#i-edit"/></svg><div class="grow">Tu agente</div><span class="tiny mono">7</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-folder"/></svg><div class="grow">Archivos</div><span class="tiny mono">4</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-spark"/></svg><div class="grow">Habilidades</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-link"/></svg><div class="grow">Servicios externos</div><span class="tiny mono">7</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-more"/></svg><div class="grow">MCP / A2A</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-term"/></svg><div class="grow">Desarrollador · Actualizaciones</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div></div></div></div></div>
+    </div>
+
+    <div class="dvariant"><div class="dv-lbl">Barra inferior · versión abierta</div><div class="dv-sub">La misma barra con el panel «Modelos» deslizado hacia arriba.</div><div class="dock footer open"><div class="dock-bar"><div class="dock-vitals"><span class="vital"><span class="sdot ok"></span>Cerebro</span><span class="vital"><span class="sdot ok"></span>Sinc</span><span class="vital"><span class="sdot warn"></span>Memoria</span><span class="vital ctx-mid"><svg class="ic xs"><use href="#i-more"/></svg><span class="mono">CTX 32%</span></span><span class="vital"><span class="mono" style="color:var(--fg)">mimo-v2.6-pro</span></span></div><div class="dockopt" data-key="mem"><svg class="ic"><use href="#i-brain"/></svg>Memoria</div><div class="dockopt on" data-key="mod"><svg class="ic"><use href="#i-agent"/></svg>Modelos</div><div class="dockopt" data-key="set"><svg class="ic"><use href="#i-settings"/></svg>Ajustes</div><button class="dock-handle"><svg class="ic sm"><use href="#i-chev"/></svg></button></div><div class="dock-panel"><div class="dock-panel-inner"><div class="ppanel" data-panel="mem"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-brain"/></svg></div><div><div class="t">Memoria</div><div class="s">El conocimiento que Yachaq usa · 1.284 recuerdos · umbral 0.70</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div class="side-find" style="margin:0 0 10px"><svg class="ic xs"><use href="#i-search"/></svg>Buscar en la memoria…</div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:7px"><div class="chip on">Principal</div><div class="chip">Fragmentos</div><div class="chip">Soluciones</div><div class="chip">Habilidades</div><div class="chip"><svg class="ic xs"><use href="#i-sliders"/></svg>Umbral 0.70</div></div><div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Los ingresos subieron +18% en el trimestre…<div class="sub">ventas · notas</div></div></div><div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Andrea prefiere informes en Markdown…<div class="sub">proyecto · preferencias</div></div></div><div class="prow"><div class="grow">Memoria automática · recordar contexto</div><div class="sw on"></div></div></div><div class="ppanel" data-panel="mod" style="display:block"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-agent"/></svg></div><div><div class="t">Modelos</div><div class="s">Model Presets · mimo-v2.6-pro · contexto 1M</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px"><div class="chip on">Predeterminado</div><div class="chip">Rápido</div></div><div class="kgrid"><div class="kcard"><div class="kl">Principal</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Contexto 1M</div></div><div class="kcard"><div class="kl">Visión</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Imágenes</div></div><div class="kcard"><div class="kl">Utilidad</div><div class="kv">mimo-v2.6</div><div class="kh">Rápido</div></div><div class="kcard"><div class="kl">Embedding</div><div class="kv">text-embed-3</div><div class="kh">Búsqueda</div></div></div></div><div class="ppanel" data-panel="set"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-settings"/></svg></div><div><div class="t">Ajustes</div><div class="s">7 grupos · 27 secciones · sincronizado con tu agente</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div class="prow"><svg class="ic"><use href="#i-edit"/></svg><div class="grow">Tu agente</div><span class="tiny mono">7</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-folder"/></svg><div class="grow">Archivos</div><span class="tiny mono">4</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-spark"/></svg><div class="grow">Habilidades</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-link"/></svg><div class="grow">Servicios externos</div><span class="tiny mono">7</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-more"/></svg><div class="grow">MCP / A2A</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-term"/></svg><div class="grow">Desarrollador · Actualizaciones</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div></div></div></div></div></div>
+  </section>
+
+  <!-- ═══════════ D6 · MEMORIA ═══════════ -->
+  <section class="frame" id="d-memory">
+    <div class="frame-head">
+      <span class="no">D6</span><span class="name">Memoria</span>
+      <span class="badge improve"><span class="d"></span>Propuesta</span>
+      <span class="meta">Memory Dashboard · áreas · búsqueda · umbral · editar/borrar · auto-recall</span>
+    </div>
+    <div class="dwin">
+      <div class="dbar"><div class="tl r"></div><div class="tl y"></div><div class="tl g"></div><div class="dtitle">Yachaq · Memoria</div></div>
+      <div class="dshell cols-2">
+        <div class="dside">
+          <div class="side-top"><img src="assets/yachaq-logo-white.png" class="logo" alt="Yachaq"><div class="bn">Yachaq</div><div class="collapse"><svg class="ic sm"><use href="#i-chev"/></svg></div></div>
+          <div class="side-pad"><button class="side-new"><svg class="ic sm"><use href="#i-plus"/></svg>Nueva conversación<span class="kbd">⌘⇧O</span></button>
+            <div class="side-find"><svg class="ic xs"><use href="#i-search"/></svg>Buscar o empezar…<span class="kbd">⌘K</span></div></div>
+          <div class="side-sec">Agente</div>
+          <div class="side-nav">
+            <div class="snav"><svg class="ic"><use href="#i-home"/></svg>Inicio</div>
+            <div class="snav active"><svg class="ic"><use href="#i-brain"/></svg>Memoria</div>
+            <div class="snav"><svg class="ic"><use href="#i-agent"/></svg>Modelos y agentes</div>
+            <div class="snav"><svg class="ic"><use href="#i-spark"/></svg>Habilidades y plugins</div>
+          </div>
+          <div class="side-foot"><div class="side-status"><span class="st"></span><div><div style="font-size:.84rem;font-weight:650">En línea</div><div class="tiny subtle">yachaq-ai</div></div></div></div>
+        </div>
+        <div class="dcenter">
+          <div class="dcontent narrow">
+            <div class="bigtitle">Memoria</div>
+            <div class="bigsub">El conocimiento que Yachaq guarda y usa. Tú lo controlas.</div>
+
+            <div class="card" style="margin-top:18px">
+              <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+                <div class="side-find" style="margin:0;flex:1;min-width:180px"><svg class="ic xs"><use href="#i-search"/></svg>Buscar en el contenido de la memoria…</div>
+                <button class="btn primary sm"><svg class="ic sm"><use href="#i-search"/></svg>Buscar</button>
+                <button class="btn ghost sm">Limpiar</button>
+              </div>
+              <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:12px">
+                <div class="chip on">Todas las áreas</div>
+                <div class="chip">Principal</div>
+                <div class="chip">Fragmentos</div>
+                <div class="chip">Soluciones</div>
+                <div class="chip">Habilidades</div>
+                <div class="chip"><svg class="ic xs"><use href="#i-sliders"/></svg>Umbral 0.70</div>
+              </div>
+              <div style="display:flex;gap:16px;margin-top:12px" class="tiny subtle">
+                <span>Total: <b style="color:var(--fg)">1.284</b></span>
+                <span>Filtradas: <b style="color:var(--fg)">312</b></span>
+                <span>Conocimiento: <b style="color:var(--fg)">208</b></span>
+                <span>Conversación: <b style="color:var(--fg)">104</b></span>
+              </div>
+            </div>
+
+            <div class="mtable" style="margin-top:14px">
+              <div class="h"><span></span><span>Metadatos</span><span>Vista previa</span><span>Acciones</span></div>
+              <div class="r"><div class="checkbox on"></div><div class="t">ventas · notas</div><div>Los ingresos subieron +18% en el trimestre…</div><div><button class="btn ghost xs">Copiar</button> <button class="btn ghost xs">Borrar</button></div></div>
+              <div class="r"><div class="checkbox on"></div><div class="t">proyecto · preferencias</div><div>Andrea prefiere informes en Markdown…</div><div><button class="btn ghost xs">Copiar</button> <button class="btn ghost xs">Borrar</button></div></div>
+              <div class="r"><div class="checkbox"></div><div class="t">solución · email</div><div>Para enviar correos usar la integración…</div><div><button class="btn ghost xs">Copiar</button> <button class="btn ghost xs">Borrar</button></div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;margin-top:12px">
+              <button class="btn ghost sm">Selección: 2</button>
+              <button class="btn ghost sm">Copiar</button>
+              <button class="btn ghost sm">Exportar</button>
+              <button class="btn danger sm"><svg class="ic sm"><use href="#i-trash"/></svg>Borrar seleccionadas</button>
+            </div>
+
+            <details class="acc" style="margin-top:16px">
+              <summary><svg class="ic sm" style="color:var(--brand)"><use href="#i-brain"/></svg><div class="t">Memoria automática</div><svg class="ic xs chev"><use href="#i-chev"/></svg></summary>
+              <div class="abody">
+                <div class="prow"><div class="grow">Recordar contexto automáticamente</div><div class="sw on"></div></div>
+                <div class="prow"><div class="grow">Guardar hechos nuevos automáticamente</div><div class="sw on"></div></div>
+                <div class="prow"><div class="grow">Aislar memoria por proyecto</div><div class="sw on"></div></div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+<div class="dock footer"><div class="dock-bar"><div class="dock-vitals"><span class="vital"><span class="sdot ok"></span>Cerebro</span><span class="vital"><span class="sdot ok"></span>Sinc</span><span class="vital"><span class="sdot warn"></span>Memoria</span><span class="vital ctx-mid"><svg class="ic xs"><use href="#i-more"/></svg><span class="mono">CTX 32%</span></span><span class="vital"><span class="mono" style="color:var(--fg)">mimo-v2.6-pro</span></span></div><div class="dockopt" data-key="mem"><svg class="ic"><use href="#i-brain"/></svg>Memoria</div><div class="dockopt" data-key="mod"><svg class="ic"><use href="#i-agent"/></svg>Modelos</div><div class="dockopt" data-key="set"><svg class="ic"><use href="#i-settings"/></svg>Ajustes</div><button class="dock-handle"><svg class="ic sm"><use href="#i-chev"/></svg></button></div><div class="dock-panel"><div class="dock-panel-inner"><div class="ppanel" data-panel="mem"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-brain"/></svg></div><div><div class="t">Memoria</div><div class="s">El conocimiento que Yachaq usa · 1.284 recuerdos · umbral 0.70</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div class="side-find" style="margin:0 0 10px"><svg class="ic xs"><use href="#i-search"/></svg>Buscar en la memoria…</div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:7px"><div class="chip on">Principal</div><div class="chip">Fragmentos</div><div class="chip">Soluciones</div><div class="chip">Habilidades</div><div class="chip"><svg class="ic xs"><use href="#i-sliders"/></svg>Umbral 0.70</div></div><div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Los ingresos subieron +18% en el trimestre…<div class="sub">ventas · notas</div></div></div><div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Andrea prefiere informes en Markdown…<div class="sub">proyecto · preferencias</div></div></div><div class="prow"><div class="grow">Memoria automática · recordar contexto</div><div class="sw on"></div></div></div><div class="ppanel" data-panel="mod"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-agent"/></svg></div><div><div class="t">Modelos</div><div class="s">Model Presets · mimo-v2.6-pro · contexto 1M</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px"><div class="chip on">Predeterminado</div><div class="chip">Rápido</div></div><div class="kgrid"><div class="kcard"><div class="kl">Principal</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Contexto 1M</div></div><div class="kcard"><div class="kl">Visión</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Imágenes</div></div><div class="kcard"><div class="kl">Utilidad</div><div class="kv">mimo-v2.6</div><div class="kh">Rápido</div></div><div class="kcard"><div class="kl">Embedding</div><div class="kv">text-embed-3</div><div class="kh">Búsqueda</div></div></div></div><div class="ppanel" data-panel="set"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-settings"/></svg></div><div><div class="t">Ajustes</div><div class="s">7 grupos · 27 secciones · sincronizado con tu agente</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div class="prow"><svg class="ic"><use href="#i-edit"/></svg><div class="grow">Tu agente</div><span class="tiny mono">7</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-folder"/></svg><div class="grow">Archivos</div><span class="tiny mono">4</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-spark"/></svg><div class="grow">Habilidades</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-link"/></svg><div class="grow">Servicios externos</div><span class="tiny mono">7</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-more"/></svg><div class="grow">MCP / A2A</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-term"/></svg><div class="grow">Desarrollador · Actualizaciones</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div></div></div></div></div>
+    </div>
+
+    <div class="dvariant"><div class="dv-lbl">Barra inferior · versión abierta</div><div class="dv-sub">La misma barra con el panel «Memoria» deslizado hacia arriba.</div><div class="dock footer open"><div class="dock-bar"><div class="dock-vitals"><span class="vital"><span class="sdot ok"></span>Cerebro</span><span class="vital"><span class="sdot ok"></span>Sinc</span><span class="vital"><span class="sdot warn"></span>Memoria</span><span class="vital ctx-mid"><svg class="ic xs"><use href="#i-more"/></svg><span class="mono">CTX 32%</span></span><span class="vital"><span class="mono" style="color:var(--fg)">mimo-v2.6-pro</span></span></div><div class="dockopt on" data-key="mem"><svg class="ic"><use href="#i-brain"/></svg>Memoria</div><div class="dockopt" data-key="mod"><svg class="ic"><use href="#i-agent"/></svg>Modelos</div><div class="dockopt" data-key="set"><svg class="ic"><use href="#i-settings"/></svg>Ajustes</div><button class="dock-handle"><svg class="ic sm"><use href="#i-chev"/></svg></button></div><div class="dock-panel"><div class="dock-panel-inner"><div class="ppanel" data-panel="mem" style="display:block"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-brain"/></svg></div><div><div class="t">Memoria</div><div class="s">El conocimiento que Yachaq usa · 1.284 recuerdos · umbral 0.70</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div class="side-find" style="margin:0 0 10px"><svg class="ic xs"><use href="#i-search"/></svg>Buscar en la memoria…</div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:7px"><div class="chip on">Principal</div><div class="chip">Fragmentos</div><div class="chip">Soluciones</div><div class="chip">Habilidades</div><div class="chip"><svg class="ic xs"><use href="#i-sliders"/></svg>Umbral 0.70</div></div><div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Los ingresos subieron +18% en el trimestre…<div class="sub">ventas · notas</div></div></div><div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Andrea prefiere informes en Markdown…<div class="sub">proyecto · preferencias</div></div></div><div class="prow"><div class="grow">Memoria automática · recordar contexto</div><div class="sw on"></div></div></div><div class="ppanel" data-panel="mod"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-agent"/></svg></div><div><div class="t">Modelos</div><div class="s">Model Presets · mimo-v2.6-pro · contexto 1M</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px"><div class="chip on">Predeterminado</div><div class="chip">Rápido</div></div><div class="kgrid"><div class="kcard"><div class="kl">Principal</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Contexto 1M</div></div><div class="kcard"><div class="kl">Visión</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Imágenes</div></div><div class="kcard"><div class="kl">Utilidad</div><div class="kv">mimo-v2.6</div><div class="kh">Rápido</div></div><div class="kcard"><div class="kl">Embedding</div><div class="kv">text-embed-3</div><div class="kh">Búsqueda</div></div></div></div><div class="ppanel" data-panel="set"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-settings"/></svg></div><div><div class="t">Ajustes</div><div class="s">7 grupos · 27 secciones · sincronizado con tu agente</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div class="prow"><svg class="ic"><use href="#i-edit"/></svg><div class="grow">Tu agente</div><span class="tiny mono">7</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-folder"/></svg><div class="grow">Archivos</div><span class="tiny mono">4</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-spark"/></svg><div class="grow">Habilidades</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-link"/></svg><div class="grow">Servicios externos</div><span class="tiny mono">7</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-more"/></svg><div class="grow">MCP / A2A</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-term"/></svg><div class="grow">Desarrollador · Actualizaciones</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div></div></div></div></div></div>
+  </section>
+
+  <!-- ═══════════ D7 · MODELOS Y AGENTES ═══════════ -->
+  <section class="frame" id="d-models">
+    <div class="frame-head">
+      <span class="no">D7</span><span class="name">Modelos y agentes</span>
+      <span class="badge improve"><span class="d"></span>Propuesta</span>
+      <span class="meta">Model Presets (Main/Vision/Utility/Embedding) + perfiles de agente + capacidades</span>
+    </div>
+    <div class="dwin">
+      <div class="dbar"><div class="tl r"></div><div class="tl y"></div><div class="tl g"></div><div class="dtitle">Yachaq · Modelos y agentes</div></div>
+      <div class="dshell cols-2">
+        <div class="dside">
+          <div class="side-top"><img src="assets/yachaq-logo-white.png" class="logo" alt="Yachaq"><div class="bn">Yachaq</div><div class="collapse"><svg class="ic sm"><use href="#i-chev"/></svg></div></div>
+          <div class="side-pad"><button class="side-new"><svg class="ic sm"><use href="#i-plus"/></svg>Nueva conversación<span class="kbd">⌘⇧O</span></button>
+            <div class="side-find"><svg class="ic xs"><use href="#i-search"/></svg>Buscar o empezar…<span class="kbd">⌘K</span></div></div>
+          <div class="side-sec">Agente</div>
+          <div class="side-nav">
+            <div class="snav"><svg class="ic"><use href="#i-home"/></svg>Inicio</div>
+            <div class="snav"><svg class="ic"><use href="#i-brain"/></svg>Memoria</div>
+            <div class="snav active"><svg class="ic"><use href="#i-agent"/></svg>Modelos y agentes</div>
+            <div class="snav"><svg class="ic"><use href="#i-spark"/></svg>Habilidades y plugins</div>
+          </div>
+          <div class="side-foot"><div class="side-status"><span class="st"></span><div><div style="font-size:.84rem;font-weight:650">En línea</div><div class="tiny subtle">yachaq-ai</div></div></div></div>
+        </div>
+        <div class="dcenter">
+          <div class="dcontent narrow">
+            <div style="display:flex;align-items:flex-end;gap:12px">
+              <div><div class="bigtitle">Modelos y agentes</div><div class="bigsub">Elige cómo piensa tu agente y qué puede hacer.</div></div>
+              <div style="flex:1"></div>
+              <button class="btn ghost sm"><svg class="ic sm"><use href="#i-key"/></svg>API Keys</button>
+              <button class="btn primary sm"><svg class="ic sm"><use href="#i-plus"/></svg>Añadir modelo</button>
+            </div>
+
+            <div class="eyebrow" style="margin-top:22px">Preajustes de modelo</div>
+            <div class="grid2" style="margin-top:11px">
+              <div class="pcard sel">
+                <div class="pt"><svg class="ic sm" style="color:var(--brand)"><use href="#i-check"/></svg>Predeterminado<span class="pill ok" style="margin-left:auto"><span class="dot"></span>Activo</span></div>
+                <div style="margin-top:11px">
+                  <div class="mfield"><span class="k">Principal</span><span class="v mono">mimo-v2.6-pro · 1M</span></div>
+                  <div class="mfield"><span class="k">Visión</span><span class="v mono">mimo-v2.6-pro</span></div>
+                  <div class="mfield"><span class="k">Utilidad</span><span class="v mono">mimo-v2.6-pro</span></div>
+                  <div class="mfield"><span class="k">Embedding</span><span class="v mono">text-embed-3</span></div>
+                </div>
+              </div>
+              <div class="pcard">
+                <div class="pt"><svg class="ic sm" style="color:var(--muted)"><use href="#i-agent"/></svg>Rápido</div>
+                <div style="margin-top:11px">
+                  <div class="mfield"><span class="k">Principal</span><span class="v mono">mimo-v2.6</span></div>
+                  <div class="mfield"><span class="k">Visión</span><span class="v mono">—</span></div>
+                  <div class="mfield"><span class="k">Utilidad</span><span class="v mono">mimo-v2.6</span></div>
+                  <div class="mfield"><span class="k">Embedding</span><span class="v mono">text-embed-3</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="eyebrow" style="margin-top:22px">Perfiles de agente</div>
+            <div style="margin-top:11px">
+              <div class="lrow"><div class="tile"><svg class="ic sm"><use href="#i-agent"/></svg></div><div class="grow"><div class="t">yachaq-ai</div><div class="s">Perfil principal · modelo Predeterminado</div></div><button class="btn ghost sm">Editar</button></div>
+              <div class="lrow"><div class="tile"><svg class="ic sm"><use href="#i-spark"/></svg></div><div class="grow"><div class="t">Investigador</div><div class="s">Búsqueda profunda · informes</div></div><button class="btn ghost sm">Editar</button></div>
+            </div>
+
+            <details class="acc" style="margin-top:16px" open>
+              <summary><svg class="ic sm" style="color:var(--brand)"><use href="#i-shield"/></svg><div class="t">Capacidades del agente</div><svg class="ic xs chev"><use href="#i-chev"/></svg></summary>
+              <div class="abody">
+                <div class="prow"><div class="grow">Herramientas<div class="sub">Permitir por defecto</div></div><div class="sw on"></div></div>
+                <div class="prow"><div class="grow">Habilidades<div class="sub">Permitir por defecto</div></div><div class="sw on"></div></div>
+                <div class="prow"><div class="grow">Conexiones MCP<div class="sub">Permitir por defecto</div></div><div class="sw"></div></div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+<div class="dock footer"><div class="dock-bar"><div class="dock-vitals"><span class="vital"><span class="sdot ok"></span>Cerebro</span><span class="vital"><span class="sdot ok"></span>Sinc</span><span class="vital"><span class="sdot warn"></span>Memoria</span><span class="vital ctx-mid"><svg class="ic xs"><use href="#i-more"/></svg><span class="mono">CTX 32%</span></span><span class="vital"><span class="mono" style="color:var(--fg)">mimo-v2.6-pro</span></span></div><div class="dockopt" data-key="mem"><svg class="ic"><use href="#i-brain"/></svg>Memoria</div><div class="dockopt" data-key="mod"><svg class="ic"><use href="#i-agent"/></svg>Modelos</div><div class="dockopt" data-key="set"><svg class="ic"><use href="#i-settings"/></svg>Ajustes</div><button class="dock-handle"><svg class="ic sm"><use href="#i-chev"/></svg></button></div><div class="dock-panel"><div class="dock-panel-inner"><div class="ppanel" data-panel="mem"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-brain"/></svg></div><div><div class="t">Memoria</div><div class="s">El conocimiento que Yachaq usa · 1.284 recuerdos · umbral 0.70</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div class="side-find" style="margin:0 0 10px"><svg class="ic xs"><use href="#i-search"/></svg>Buscar en la memoria…</div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:7px"><div class="chip on">Principal</div><div class="chip">Fragmentos</div><div class="chip">Soluciones</div><div class="chip">Habilidades</div><div class="chip"><svg class="ic xs"><use href="#i-sliders"/></svg>Umbral 0.70</div></div><div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Los ingresos subieron +18% en el trimestre…<div class="sub">ventas · notas</div></div></div><div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Andrea prefiere informes en Markdown…<div class="sub">proyecto · preferencias</div></div></div><div class="prow"><div class="grow">Memoria automática · recordar contexto</div><div class="sw on"></div></div></div><div class="ppanel" data-panel="mod"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-agent"/></svg></div><div><div class="t">Modelos</div><div class="s">Model Presets · mimo-v2.6-pro · contexto 1M</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px"><div class="chip on">Predeterminado</div><div class="chip">Rápido</div></div><div class="kgrid"><div class="kcard"><div class="kl">Principal</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Contexto 1M</div></div><div class="kcard"><div class="kl">Visión</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Imágenes</div></div><div class="kcard"><div class="kl">Utilidad</div><div class="kv">mimo-v2.6</div><div class="kh">Rápido</div></div><div class="kcard"><div class="kl">Embedding</div><div class="kv">text-embed-3</div><div class="kh">Búsqueda</div></div></div></div><div class="ppanel" data-panel="set"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-settings"/></svg></div><div><div class="t">Ajustes</div><div class="s">7 grupos · 27 secciones · sincronizado con tu agente</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div class="prow"><svg class="ic"><use href="#i-edit"/></svg><div class="grow">Tu agente</div><span class="tiny mono">7</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-folder"/></svg><div class="grow">Archivos</div><span class="tiny mono">4</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-spark"/></svg><div class="grow">Habilidades</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-link"/></svg><div class="grow">Servicios externos</div><span class="tiny mono">7</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-more"/></svg><div class="grow">MCP / A2A</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-term"/></svg><div class="grow">Desarrollador · Actualizaciones</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div></div></div></div></div>
+    </div>
+
+    <div class="dvariant"><div class="dv-lbl">Barra inferior · versión abierta</div><div class="dv-sub">La misma barra con el panel «Modelos» deslizado hacia arriba.</div><div class="dock footer open"><div class="dock-bar"><div class="dock-vitals"><span class="vital"><span class="sdot ok"></span>Cerebro</span><span class="vital"><span class="sdot ok"></span>Sinc</span><span class="vital"><span class="sdot warn"></span>Memoria</span><span class="vital ctx-mid"><svg class="ic xs"><use href="#i-more"/></svg><span class="mono">CTX 32%</span></span><span class="vital"><span class="mono" style="color:var(--fg)">mimo-v2.6-pro</span></span></div><div class="dockopt" data-key="mem"><svg class="ic"><use href="#i-brain"/></svg>Memoria</div><div class="dockopt on" data-key="mod"><svg class="ic"><use href="#i-agent"/></svg>Modelos</div><div class="dockopt" data-key="set"><svg class="ic"><use href="#i-settings"/></svg>Ajustes</div><button class="dock-handle"><svg class="ic sm"><use href="#i-chev"/></svg></button></div><div class="dock-panel"><div class="dock-panel-inner"><div class="ppanel" data-panel="mem"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-brain"/></svg></div><div><div class="t">Memoria</div><div class="s">El conocimiento que Yachaq usa · 1.284 recuerdos · umbral 0.70</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div class="side-find" style="margin:0 0 10px"><svg class="ic xs"><use href="#i-search"/></svg>Buscar en la memoria…</div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:7px"><div class="chip on">Principal</div><div class="chip">Fragmentos</div><div class="chip">Soluciones</div><div class="chip">Habilidades</div><div class="chip"><svg class="ic xs"><use href="#i-sliders"/></svg>Umbral 0.70</div></div><div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Los ingresos subieron +18% en el trimestre…<div class="sub">ventas · notas</div></div></div><div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Andrea prefiere informes en Markdown…<div class="sub">proyecto · preferencias</div></div></div><div class="prow"><div class="grow">Memoria automática · recordar contexto</div><div class="sw on"></div></div></div><div class="ppanel" data-panel="mod" style="display:block"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-agent"/></svg></div><div><div class="t">Modelos</div><div class="s">Model Presets · mimo-v2.6-pro · contexto 1M</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px"><div class="chip on">Predeterminado</div><div class="chip">Rápido</div></div><div class="kgrid"><div class="kcard"><div class="kl">Principal</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Contexto 1M</div></div><div class="kcard"><div class="kl">Visión</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Imágenes</div></div><div class="kcard"><div class="kl">Utilidad</div><div class="kv">mimo-v2.6</div><div class="kh">Rápido</div></div><div class="kcard"><div class="kl">Embedding</div><div class="kv">text-embed-3</div><div class="kh">Búsqueda</div></div></div></div><div class="ppanel" data-panel="set"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-settings"/></svg></div><div><div class="t">Ajustes</div><div class="s">7 grupos · 27 secciones · sincronizado con tu agente</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div class="prow"><svg class="ic"><use href="#i-edit"/></svg><div class="grow">Tu agente</div><span class="tiny mono">7</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-folder"/></svg><div class="grow">Archivos</div><span class="tiny mono">4</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-spark"/></svg><div class="grow">Habilidades</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-link"/></svg><div class="grow">Servicios externos</div><span class="tiny mono">7</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-more"/></svg><div class="grow">MCP / A2A</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-term"/></svg><div class="grow">Desarrollador · Actualizaciones</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div></div></div></div></div></div>
+  </section>
+
+  <!-- ═══════════ D8 · HABILIDADES Y PLUGINS ═══════════ -->
+  <section class="frame" id="d-plugins">
+    <div class="frame-head">
+      <span class="no">D8</span><span class="name">Habilidades y plugins</span>
+      <span class="badge improve"><span class="d"></span>Propuesta</span>
+      <span class="meta">Catálogo de skills + gestión de plugins (instalar/escanear/validar)</span>
+    </div>
+    <div class="dwin">
+      <div class="dbar"><div class="tl r"></div><div class="tl y"></div><div class="tl g"></div><div class="dtitle">Yachaq · Habilidades y plugins</div></div>
+      <div class="dshell cols-2">
+        <div class="dside">
+          <div class="side-top"><img src="assets/yachaq-logo-white.png" class="logo" alt="Yachaq"><div class="bn">Yachaq</div><div class="collapse"><svg class="ic sm"><use href="#i-chev"/></svg></div></div>
+          <div class="side-pad"><button class="side-new"><svg class="ic sm"><use href="#i-plus"/></svg>Nueva conversación<span class="kbd">⌘⇧O</span></button>
+            <div class="side-find"><svg class="ic xs"><use href="#i-search"/></svg>Buscar o empezar…<span class="kbd">⌘K</span></div></div>
+          <div class="side-sec">Agente</div>
+          <div class="side-nav">
+            <div class="snav"><svg class="ic"><use href="#i-home"/></svg>Inicio</div>
+            <div class="snav"><svg class="ic"><use href="#i-brain"/></svg>Memoria</div>
+            <div class="snav"><svg class="ic"><use href="#i-agent"/></svg>Modelos y agentes</div>
+            <div class="snav active"><svg class="ic"><use href="#i-spark"/></svg>Habilidades y plugins</div>
+          </div>
+          <div class="side-foot"><div class="side-status"><span class="st"></span><div><div style="font-size:.84rem;font-weight:650">En línea</div><div class="tiny subtle">yachaq-ai</div></div></div></div>
+        </div>
+        <div class="dcenter">
+          <div class="dcontent narrow">
+            <div style="display:flex;align-items:flex-end;gap:12px">
+              <div><div class="bigtitle">Habilidades y plugins</div><div class="bigsub">25 habilidades · 48 plugins instalados.</div></div>
+              <div style="flex:1"></div>
+              <button class="btn ghost sm"><svg class="ic sm"><use href="#i-scan"/></svg>Escanear</button>
+              <button class="btn primary sm"><svg class="ic sm"><use href="#i-upload"/></svg>Instalar</button>
+            </div>
+            <div class="eyebrow" style="margin-top:22px">Habilidades cargadas</div>
+            <div style="margin-top:11px">
+              <div class="lrow"><div class="tile"><svg class="ic sm"><use href="#i-spark"/></svg></div><div class="grow"><div class="t">browser-form-workflows</div><div class="s">Rellenar formularios y publicar comentarios</div></div><button class="btn ghost sm"><svg class="ic sm"><use href="#i-eye"/></svg></button></div>
+              <div class="lrow"><div class="tile"><svg class="ic sm"><use href="#i-spark"/></svg></div><div class="grow"><div class="t">linux-desktop</div><div class="s">Controlar el escritorio Linux del agente</div></div><button class="btn ghost sm"><svg class="ic sm"><use href="#i-eye"/></svg></button></div>
+            </div>
+            <div class="eyebrow" style="margin-top:22px">Plugins</div>
+            <div style="margin-top:11px">
+              <div class="lrow"><div class="tile"><svg class="ic sm"><use href="#i-brain"/></svg></div><div class="grow"><div class="t">_memory</div><div class="s">Memoria y conocimiento · activo</div></div><span class="pill ok"><span class="dot"></span>Activo</span><button class="btn ghost sm">Config</button></div>
+              <div class="lrow"><div class="tile"><svg class="ic sm"><use href="#i-globe"/></svg></div><div class="grow"><div class="t">_browser</div><div class="s">Navegador y comentarios · activo</div></div><span class="pill ok"><span class="dot"></span>Activo</span><button class="btn ghost sm">Config</button></div>
+              <div class="lrow"><div class="tile"><svg class="ic sm"><use href="#i-term"/></svg></div><div class="grow"><div class="t">_desktop</div><div class="s">Escritorio Linux del agente · activo</div></div><span class="pill ok"><span class="dot"></span>Activo</span><button class="btn ghost sm">Config</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+<div class="dock footer"><div class="dock-bar"><div class="dock-vitals"><span class="vital"><span class="sdot ok"></span>Cerebro</span><span class="vital"><span class="sdot ok"></span>Sinc</span><span class="vital"><span class="sdot warn"></span>Memoria</span><span class="vital ctx-mid"><svg class="ic xs"><use href="#i-more"/></svg><span class="mono">CTX 32%</span></span><span class="vital"><span class="mono" style="color:var(--fg)">mimo-v2.6-pro</span></span></div><div class="dockopt" data-key="mem"><svg class="ic"><use href="#i-brain"/></svg>Memoria</div><div class="dockopt" data-key="mod"><svg class="ic"><use href="#i-agent"/></svg>Modelos</div><div class="dockopt" data-key="set"><svg class="ic"><use href="#i-settings"/></svg>Ajustes</div><button class="dock-handle"><svg class="ic sm"><use href="#i-chev"/></svg></button></div><div class="dock-panel"><div class="dock-panel-inner"><div class="ppanel" data-panel="mem"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-brain"/></svg></div><div><div class="t">Memoria</div><div class="s">El conocimiento que Yachaq usa · 1.284 recuerdos · umbral 0.70</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div class="side-find" style="margin:0 0 10px"><svg class="ic xs"><use href="#i-search"/></svg>Buscar en la memoria…</div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:7px"><div class="chip on">Principal</div><div class="chip">Fragmentos</div><div class="chip">Soluciones</div><div class="chip">Habilidades</div><div class="chip"><svg class="ic xs"><use href="#i-sliders"/></svg>Umbral 0.70</div></div><div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Los ingresos subieron +18% en el trimestre…<div class="sub">ventas · notas</div></div></div><div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Andrea prefiere informes en Markdown…<div class="sub">proyecto · preferencias</div></div></div><div class="prow"><div class="grow">Memoria automática · recordar contexto</div><div class="sw on"></div></div></div><div class="ppanel" data-panel="mod"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-agent"/></svg></div><div><div class="t">Modelos</div><div class="s">Model Presets · mimo-v2.6-pro · contexto 1M</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px"><div class="chip on">Predeterminado</div><div class="chip">Rápido</div></div><div class="kgrid"><div class="kcard"><div class="kl">Principal</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Contexto 1M</div></div><div class="kcard"><div class="kl">Visión</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Imágenes</div></div><div class="kcard"><div class="kl">Utilidad</div><div class="kv">mimo-v2.6</div><div class="kh">Rápido</div></div><div class="kcard"><div class="kl">Embedding</div><div class="kv">text-embed-3</div><div class="kh">Búsqueda</div></div></div></div><div class="ppanel" data-panel="set"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-settings"/></svg></div><div><div class="t">Ajustes</div><div class="s">7 grupos · 27 secciones · sincronizado con tu agente</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div class="prow"><svg class="ic"><use href="#i-edit"/></svg><div class="grow">Tu agente</div><span class="tiny mono">7</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-folder"/></svg><div class="grow">Archivos</div><span class="tiny mono">4</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-spark"/></svg><div class="grow">Habilidades</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-link"/></svg><div class="grow">Servicios externos</div><span class="tiny mono">7</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-more"/></svg><div class="grow">MCP / A2A</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-term"/></svg><div class="grow">Desarrollador · Actualizaciones</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div></div></div></div></div>
+    </div>
+
+    <div class="dvariant"><div class="dv-lbl">Barra inferior · versión abierta</div><div class="dv-sub">La misma barra con el panel «Ajustes» deslizado hacia arriba.</div><div class="dock footer open"><div class="dock-bar"><div class="dock-vitals"><span class="vital"><span class="sdot ok"></span>Cerebro</span><span class="vital"><span class="sdot ok"></span>Sinc</span><span class="vital"><span class="sdot warn"></span>Memoria</span><span class="vital ctx-mid"><svg class="ic xs"><use href="#i-more"/></svg><span class="mono">CTX 32%</span></span><span class="vital"><span class="mono" style="color:var(--fg)">mimo-v2.6-pro</span></span></div><div class="dockopt" data-key="mem"><svg class="ic"><use href="#i-brain"/></svg>Memoria</div><div class="dockopt" data-key="mod"><svg class="ic"><use href="#i-agent"/></svg>Modelos</div><div class="dockopt on" data-key="set"><svg class="ic"><use href="#i-settings"/></svg>Ajustes</div><button class="dock-handle"><svg class="ic sm"><use href="#i-chev"/></svg></button></div><div class="dock-panel"><div class="dock-panel-inner"><div class="ppanel" data-panel="mem"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-brain"/></svg></div><div><div class="t">Memoria</div><div class="s">El conocimiento que Yachaq usa · 1.284 recuerdos · umbral 0.70</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div class="side-find" style="margin:0 0 10px"><svg class="ic xs"><use href="#i-search"/></svg>Buscar en la memoria…</div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:7px"><div class="chip on">Principal</div><div class="chip">Fragmentos</div><div class="chip">Soluciones</div><div class="chip">Habilidades</div><div class="chip"><svg class="ic xs"><use href="#i-sliders"/></svg>Umbral 0.70</div></div><div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Los ingresos subieron +18% en el trimestre…<div class="sub">ventas · notas</div></div></div><div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Andrea prefiere informes en Markdown…<div class="sub">proyecto · preferencias</div></div></div><div class="prow"><div class="grow">Memoria automática · recordar contexto</div><div class="sw on"></div></div></div><div class="ppanel" data-panel="mod"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-agent"/></svg></div><div><div class="t">Modelos</div><div class="s">Model Presets · mimo-v2.6-pro · contexto 1M</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px"><div class="chip on">Predeterminado</div><div class="chip">Rápido</div></div><div class="kgrid"><div class="kcard"><div class="kl">Principal</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Contexto 1M</div></div><div class="kcard"><div class="kl">Visión</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Imágenes</div></div><div class="kcard"><div class="kl">Utilidad</div><div class="kv">mimo-v2.6</div><div class="kh">Rápido</div></div><div class="kcard"><div class="kl">Embedding</div><div class="kv">text-embed-3</div><div class="kh">Búsqueda</div></div></div></div><div class="ppanel" data-panel="set" style="display:block"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-settings"/></svg></div><div><div class="t">Ajustes</div><div class="s">7 grupos · 27 secciones · sincronizado con tu agente</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div class="prow"><svg class="ic"><use href="#i-edit"/></svg><div class="grow">Tu agente</div><span class="tiny mono">7</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-folder"/></svg><div class="grow">Archivos</div><span class="tiny mono">4</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-spark"/></svg><div class="grow">Habilidades</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-link"/></svg><div class="grow">Servicios externos</div><span class="tiny mono">7</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-more"/></svg><div class="grow">MCP / A2A</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-term"/></svg><div class="grow">Desarrollador · Actualizaciones</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div></div></div></div></div></div>
+  </section>
+
+  <!-- ═══════════ D9 · TAREAS ═══════════ -->
+  <section class="frame" id="d-tasks">
+    <div class="frame-head">
+      <span class="no">D9</span><span class="name">Tareas</span>
+      <span class="badge improve"><span class="d"></span>Propuesta</span>
+      <span class="meta">Scheduler · programar (cron/horarios) · ejecutar · historial</span>
+    </div>
+    <div class="dwin">
+      <div class="dbar"><div class="tl r"></div><div class="tl y"></div><div class="tl g"></div><div class="dtitle">Yachaq · Tareas</div></div>
+      <div class="dshell cols-2">
+        <div class="dside">
+          <div class="side-top"><img src="assets/yachaq-logo-white.png" class="logo" alt="Yachaq"><div class="bn">Yachaq</div><div class="collapse"><svg class="ic sm"><use href="#i-chev"/></svg></div></div>
+          <div class="side-pad"><button class="side-new"><svg class="ic sm"><use href="#i-plus"/></svg>Nueva conversación<span class="kbd">⌘⇧O</span></button>
+            <div class="side-find"><svg class="ic xs"><use href="#i-search"/></svg>Buscar o empezar…<span class="kbd">⌘K</span></div></div>
+          <div class="side-sec">Trabajo</div>
+          <div class="side-nav">
+            <div class="snav"><svg class="ic"><use href="#i-home"/></svg>Inicio</div>
+            <div class="snav"><svg class="ic"><use href="#i-folder"/></svg>Proyectos</div>
+            <div class="snav active"><svg class="ic"><use href="#i-cal"/></svg>Tareas</div>
+          </div>
+          <div class="side-foot"><div class="side-status"><span class="st"></span><div><div style="font-size:.84rem;font-weight:650">En línea</div><div class="tiny subtle">yachaq-ai</div></div></div></div>
+        </div>
+        <div class="dcenter">
+          <div class="dcontent narrow">
+            <div style="display:flex;align-items:flex-end;gap:12px">
+              <div><div class="bigtitle">Tareas</div><div class="bigsub">Programa y automatiza trabajos para tu agente.</div></div>
+              <div style="flex:1"></div>
+              <button class="btn primary sm"><svg class="ic sm"><use href="#i-plus"/></svg>Nueva tarea</button>
+            </div>
+            <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:16px">
+              <div class="chip on">Todas</div><div class="chip">Programadas</div><div class="chip">Manuales</div><div class="chip">Con horario</div>
+            </div>
+            <div style="margin-top:14px;display:flex;flex-direction:column;gap:10px">
+              <div class="tcard"><svg class="ic"><use href="#i-cal"/></svg><div class="grow"><div class="t">Informe semanal de ventas</div><div class="s">Programada · cada lunes 09:00 · proyecto Ventas Q3</div></div><span class="pill ok"><span class="dot"></span>Activa</span><button class="btn ghost sm">Ejecutar</button><button class="btn ghost sm"><svg class="ic sm"><use href="#i-dots"/></svg></button></div>
+              <div class="tcard"><svg class="ic"><use href="#i-clock"/></svg><div class="grow"><div class="t">Limpiar carpeta Descargas</div><div class="s">Manual · última ejecución hace 2 días</div></div><span class="pill"><span class="dot"></span>Inactiva</span><button class="btn ghost sm">Ejecutar</button><button class="btn ghost sm"><svg class="ic sm"><use href="#i-dots"/></svg></button></div>
+            </div>
+            <div class="eyebrow" style="margin-top:22px">Historial de ejecuciones</div>
+            <div class="card" style="margin-top:11px">
+              <div class="step"><span class="n done">✓</span><div class="grow">Informe semanal de ventas</div><span class="tiny subtle">Hoy · 09:00 · 42 s</span></div>
+              <div class="step"><span class="n done">✓</span><div class="grow">Respaldo de proyectos</div><span class="tiny subtle">Ayer · 18:00 · 1 min</span></div>
+              <div class="step"><span class="n wait">…</span><div class="grow">Limpiar carpeta Descargas</div><span class="tiny subtle">Cancelada</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+<div class="dock footer"><div class="dock-bar"><div class="dock-vitals"><span class="vital"><span class="sdot ok"></span>Cerebro</span><span class="vital"><span class="sdot ok"></span>Sinc</span><span class="vital"><span class="sdot warn"></span>Memoria</span><span class="vital ctx-mid"><svg class="ic xs"><use href="#i-more"/></svg><span class="mono">CTX 32%</span></span><span class="vital"><span class="mono" style="color:var(--fg)">mimo-v2.6-pro</span></span></div><div class="dockopt" data-key="mem"><svg class="ic"><use href="#i-brain"/></svg>Memoria</div><div class="dockopt" data-key="mod"><svg class="ic"><use href="#i-agent"/></svg>Modelos</div><div class="dockopt" data-key="set"><svg class="ic"><use href="#i-settings"/></svg>Ajustes</div><button class="dock-handle"><svg class="ic sm"><use href="#i-chev"/></svg></button></div><div class="dock-panel"><div class="dock-panel-inner"><div class="ppanel" data-panel="mem"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-brain"/></svg></div><div><div class="t">Memoria</div><div class="s">El conocimiento que Yachaq usa · 1.284 recuerdos · umbral 0.70</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div class="side-find" style="margin:0 0 10px"><svg class="ic xs"><use href="#i-search"/></svg>Buscar en la memoria…</div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:7px"><div class="chip on">Principal</div><div class="chip">Fragmentos</div><div class="chip">Soluciones</div><div class="chip">Habilidades</div><div class="chip"><svg class="ic xs"><use href="#i-sliders"/></svg>Umbral 0.70</div></div><div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Los ingresos subieron +18% en el trimestre…<div class="sub">ventas · notas</div></div></div><div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Andrea prefiere informes en Markdown…<div class="sub">proyecto · preferencias</div></div></div><div class="prow"><div class="grow">Memoria automática · recordar contexto</div><div class="sw on"></div></div></div><div class="ppanel" data-panel="mod"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-agent"/></svg></div><div><div class="t">Modelos</div><div class="s">Model Presets · mimo-v2.6-pro · contexto 1M</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px"><div class="chip on">Predeterminado</div><div class="chip">Rápido</div></div><div class="kgrid"><div class="kcard"><div class="kl">Principal</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Contexto 1M</div></div><div class="kcard"><div class="kl">Visión</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Imágenes</div></div><div class="kcard"><div class="kl">Utilidad</div><div class="kv">mimo-v2.6</div><div class="kh">Rápido</div></div><div class="kcard"><div class="kl">Embedding</div><div class="kv">text-embed-3</div><div class="kh">Búsqueda</div></div></div></div><div class="ppanel" data-panel="set"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-settings"/></svg></div><div><div class="t">Ajustes</div><div class="s">7 grupos · 27 secciones · sincronizado con tu agente</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div class="prow"><svg class="ic"><use href="#i-edit"/></svg><div class="grow">Tu agente</div><span class="tiny mono">7</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-folder"/></svg><div class="grow">Archivos</div><span class="tiny mono">4</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-spark"/></svg><div class="grow">Habilidades</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-link"/></svg><div class="grow">Servicios externos</div><span class="tiny mono">7</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-more"/></svg><div class="grow">MCP / A2A</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-term"/></svg><div class="grow">Desarrollador · Actualizaciones</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div></div></div></div></div>
+    </div>
+
+    <div class="dvariant"><div class="dv-lbl">Barra inferior · versión abierta</div><div class="dv-sub">La misma barra con el panel «Memoria» deslizado hacia arriba.</div><div class="dock footer open"><div class="dock-bar"><div class="dock-vitals"><span class="vital"><span class="sdot ok"></span>Cerebro</span><span class="vital"><span class="sdot ok"></span>Sinc</span><span class="vital"><span class="sdot warn"></span>Memoria</span><span class="vital ctx-mid"><svg class="ic xs"><use href="#i-more"/></svg><span class="mono">CTX 32%</span></span><span class="vital"><span class="mono" style="color:var(--fg)">mimo-v2.6-pro</span></span></div><div class="dockopt on" data-key="mem"><svg class="ic"><use href="#i-brain"/></svg>Memoria</div><div class="dockopt" data-key="mod"><svg class="ic"><use href="#i-agent"/></svg>Modelos</div><div class="dockopt" data-key="set"><svg class="ic"><use href="#i-settings"/></svg>Ajustes</div><button class="dock-handle"><svg class="ic sm"><use href="#i-chev"/></svg></button></div><div class="dock-panel"><div class="dock-panel-inner"><div class="ppanel" data-panel="mem" style="display:block"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-brain"/></svg></div><div><div class="t">Memoria</div><div class="s">El conocimiento que Yachaq usa · 1.284 recuerdos · umbral 0.70</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div class="side-find" style="margin:0 0 10px"><svg class="ic xs"><use href="#i-search"/></svg>Buscar en la memoria…</div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:7px"><div class="chip on">Principal</div><div class="chip">Fragmentos</div><div class="chip">Soluciones</div><div class="chip">Habilidades</div><div class="chip"><svg class="ic xs"><use href="#i-sliders"/></svg>Umbral 0.70</div></div><div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Los ingresos subieron +18% en el trimestre…<div class="sub">ventas · notas</div></div></div><div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Andrea prefiere informes en Markdown…<div class="sub">proyecto · preferencias</div></div></div><div class="prow"><div class="grow">Memoria automática · recordar contexto</div><div class="sw on"></div></div></div><div class="ppanel" data-panel="mod"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-agent"/></svg></div><div><div class="t">Modelos</div><div class="s">Model Presets · mimo-v2.6-pro · contexto 1M</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px"><div class="chip on">Predeterminado</div><div class="chip">Rápido</div></div><div class="kgrid"><div class="kcard"><div class="kl">Principal</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Contexto 1M</div></div><div class="kcard"><div class="kl">Visión</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Imágenes</div></div><div class="kcard"><div class="kl">Utilidad</div><div class="kv">mimo-v2.6</div><div class="kh">Rápido</div></div><div class="kcard"><div class="kl">Embedding</div><div class="kv">text-embed-3</div><div class="kh">Búsqueda</div></div></div></div><div class="ppanel" data-panel="set"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-settings"/></svg></div><div><div class="t">Ajustes</div><div class="s">7 grupos · 27 secciones · sincronizado con tu agente</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div class="prow"><svg class="ic"><use href="#i-edit"/></svg><div class="grow">Tu agente</div><span class="tiny mono">7</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-folder"/></svg><div class="grow">Archivos</div><span class="tiny mono">4</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-spark"/></svg><div class="grow">Habilidades</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-link"/></svg><div class="grow">Servicios externos</div><span class="tiny mono">7</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-more"/></svg><div class="grow">MCP / A2A</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-term"/></svg><div class="grow">Desarrollador · Actualizaciones</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div></div></div></div></div></div>
+  </section>
+
+  <!-- ═══════════ D10 · AJUSTES (cards) ═══════════ -->
+  <section class="frame" id="d-settings">
+    <div class="frame-head">
+      <span class="no">D10</span><span class="name">Ajustes</span>
+      <span class="badge improve"><span class="d"></span>Propuesta</span>
+      <span class="meta">7 grupos reales · cards modernas · búsqueda · avanzado aparte</span>
+    </div>
+    <div class="dwin">
+      <div class="dbar"><div class="tl r"></div><div class="tl y"></div><div class="tl g"></div><div class="dtitle">Yachaq · Ajustes</div></div>
+      <div class="dshell cols-2">
+        <div class="dside">
+          <div class="side-top"><img src="assets/yachaq-logo-white.png" class="logo" alt="Yachaq"><div class="bn">Yachaq</div><div class="collapse"><svg class="ic sm"><use href="#i-chev"/></svg></div></div>
+          <div class="side-pad"><div class="side-find"><svg class="ic xs"><use href="#i-search"/></svg>Buscar un ajuste…</div></div>
+          <div class="side-sec" style="margin-top:12px">Ajustes</div>
+          <div class="side-nav setnav">
+            <div class="it active"><svg class="ic"><use href="#i-agent"/></svg>Tu agente<span class="cnt">7</span></div>
+            <div class="it"><svg class="ic"><use href="#i-folder"/></svg>Archivos<span class="cnt">4</span></div>
+            <div class="it"><svg class="ic"><use href="#i-spark"/></svg>Habilidades<span class="cnt">3</span></div>
+            <div class="it"><svg class="ic"><use href="#i-link"/></svg>Servicios externos<span class="cnt">7</span></div>
+            <div class="it"><svg class="ic"><use href="#i-more"/></svg>MCP / A2A<span class="cnt">3</span></div>
+            <div class="it"><svg class="ic"><use href="#i-term"/></svg>Desarrollador<span class="cnt">1</span></div>
+            <div class="it"><svg class="ic"><use href="#i-refresh"/></svg>Actualizaciones<span class="cnt">2</span></div>
+          </div>
+          <div class="side-foot"><div class="side-status"><span class="st"></span><div><div style="font-size:.84rem;font-weight:650">En línea</div><div class="tiny subtle">yachaq-ai</div></div></div></div>
+        </div>
+        <div class="dcenter">
+          <div class="dcontent narrow">
+            <div class="bigtitle">Tu agente</div>
+            <div class="bigsub">Todo sincronizado con tu agente.</div>
+            <div class="setgrid" style="margin-top:18px">
+              <div class="setcard"><div class="top"><div class="tile"><svg class="ic sm"><use href="#i-edit"/></svg></div><div class="t">Cómo piensa y responde</div></div><div class="s">Instrucciones, tono y perfil del agente.</div></div>
+              <div class="setcard"><div class="top"><div class="tile"><svg class="ic sm"><use href="#i-agent"/></svg></div><div class="t">Modelos</div></div><div class="s">Preajustes · mimo-v2.6-pro · contexto 1M.</div></div>
+              <div class="setcard"><div class="top"><div class="tile"><svg class="ic sm"><use href="#i-mic"/></svg></div><div class="t">Voz</div></div><div class="s">Hablar (TTS) y escuchar (Whisper).</div></div>
+              <div class="setcard"><div class="top"><div class="tile"><svg class="ic sm"><use href="#i-folder"/></svg></div><div class="t">Espacio de trabajo</div></div><div class="s">Ruta, límites y estructura de archivos.</div></div>
+              <div class="setcard"><div class="top"><div class="tile"><svg class="ic sm"><use href="#i-globe"/></svg></div><div class="t">Idioma y hora</div></div><div class="s">Zona horaria y formato de 12/24 h.</div></div>
+              <div class="setcard"><div class="top"><div class="tile"><svg class="ic sm"><use href="#i-sliders"/></svg></div><div class="t">Interfaz</div></div><div class="s">Qué controles se muestran en móvil/escritorio.</div></div>
+            </div>
+            <div class="eyebrow" style="margin-top:22px">Avanzado</div>
+            <div class="card" style="margin-top:11px">
+              <div class="prow"><svg class="ic"><use href="#i-spark"/></svg><div class="grow">Plugins del agente</div><span class="tiny mono">48</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div>
+              <div class="prow"><svg class="ic"><use href="#i-link"/></svg><div class="grow">Control remoto (túnel + QR)</div><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div>
+              <div class="prow"><svg class="ic"><use href="#i-refresh"/></svg><div class="grow">Copia de seguridad y restaurar</div><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div>
+              <div class="prow"><svg class="ic"><use href="#i-more"/></svg><div class="grow">Servidores MCP / A2A</div><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div>
+            </div>
+          </div>
+        </div>
+      </div>
+<div class="dock footer"><div class="dock-bar"><div class="dock-vitals"><span class="vital"><span class="sdot ok"></span>Cerebro</span><span class="vital"><span class="sdot ok"></span>Sinc</span><span class="vital"><span class="sdot warn"></span>Memoria</span><span class="vital ctx-mid"><svg class="ic xs"><use href="#i-more"/></svg><span class="mono">CTX 32%</span></span><span class="vital"><span class="mono" style="color:var(--fg)">mimo-v2.6-pro</span></span></div><div class="dockopt" data-key="mem"><svg class="ic"><use href="#i-brain"/></svg>Memoria</div><div class="dockopt" data-key="mod"><svg class="ic"><use href="#i-agent"/></svg>Modelos</div><div class="dockopt" data-key="set"><svg class="ic"><use href="#i-settings"/></svg>Ajustes</div><button class="dock-handle"><svg class="ic sm"><use href="#i-chev"/></svg></button></div><div class="dock-panel"><div class="dock-panel-inner"><div class="ppanel" data-panel="mem"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-brain"/></svg></div><div><div class="t">Memoria</div><div class="s">El conocimiento que Yachaq usa · 1.284 recuerdos · umbral 0.70</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div class="side-find" style="margin:0 0 10px"><svg class="ic xs"><use href="#i-search"/></svg>Buscar en la memoria…</div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:7px"><div class="chip on">Principal</div><div class="chip">Fragmentos</div><div class="chip">Soluciones</div><div class="chip">Habilidades</div><div class="chip"><svg class="ic xs"><use href="#i-sliders"/></svg>Umbral 0.70</div></div><div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Los ingresos subieron +18% en el trimestre…<div class="sub">ventas · notas</div></div></div><div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Andrea prefiere informes en Markdown…<div class="sub">proyecto · preferencias</div></div></div><div class="prow"><div class="grow">Memoria automática · recordar contexto</div><div class="sw on"></div></div></div><div class="ppanel" data-panel="mod"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-agent"/></svg></div><div><div class="t">Modelos</div><div class="s">Model Presets · mimo-v2.6-pro · contexto 1M</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px"><div class="chip on">Predeterminado</div><div class="chip">Rápido</div></div><div class="kgrid"><div class="kcard"><div class="kl">Principal</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Contexto 1M</div></div><div class="kcard"><div class="kl">Visión</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Imágenes</div></div><div class="kcard"><div class="kl">Utilidad</div><div class="kv">mimo-v2.6</div><div class="kh">Rápido</div></div><div class="kcard"><div class="kl">Embedding</div><div class="kv">text-embed-3</div><div class="kh">Búsqueda</div></div></div></div><div class="ppanel" data-panel="set"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-settings"/></svg></div><div><div class="t">Ajustes</div><div class="s">7 grupos · 27 secciones · sincronizado con tu agente</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div class="prow"><svg class="ic"><use href="#i-edit"/></svg><div class="grow">Tu agente</div><span class="tiny mono">7</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-folder"/></svg><div class="grow">Archivos</div><span class="tiny mono">4</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-spark"/></svg><div class="grow">Habilidades</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-link"/></svg><div class="grow">Servicios externos</div><span class="tiny mono">7</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-more"/></svg><div class="grow">MCP / A2A</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-term"/></svg><div class="grow">Desarrollador · Actualizaciones</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div></div></div></div></div>
+    </div>
+
+    <div class="dvariant"><div class="dv-lbl">Barra inferior · versión abierta</div><div class="dv-sub">La misma barra con el panel «Ajustes» deslizado hacia arriba.</div><div class="dock footer open"><div class="dock-bar"><div class="dock-vitals"><span class="vital"><span class="sdot ok"></span>Cerebro</span><span class="vital"><span class="sdot ok"></span>Sinc</span><span class="vital"><span class="sdot warn"></span>Memoria</span><span class="vital ctx-mid"><svg class="ic xs"><use href="#i-more"/></svg><span class="mono">CTX 32%</span></span><span class="vital"><span class="mono" style="color:var(--fg)">mimo-v2.6-pro</span></span></div><div class="dockopt" data-key="mem"><svg class="ic"><use href="#i-brain"/></svg>Memoria</div><div class="dockopt" data-key="mod"><svg class="ic"><use href="#i-agent"/></svg>Modelos</div><div class="dockopt on" data-key="set"><svg class="ic"><use href="#i-settings"/></svg>Ajustes</div><button class="dock-handle"><svg class="ic sm"><use href="#i-chev"/></svg></button></div><div class="dock-panel"><div class="dock-panel-inner"><div class="ppanel" data-panel="mem"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-brain"/></svg></div><div><div class="t">Memoria</div><div class="s">El conocimiento que Yachaq usa · 1.284 recuerdos · umbral 0.70</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div class="side-find" style="margin:0 0 10px"><svg class="ic xs"><use href="#i-search"/></svg>Buscar en la memoria…</div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:7px"><div class="chip on">Principal</div><div class="chip">Fragmentos</div><div class="chip">Soluciones</div><div class="chip">Habilidades</div><div class="chip"><svg class="ic xs"><use href="#i-sliders"/></svg>Umbral 0.70</div></div><div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Los ingresos subieron +18% en el trimestre…<div class="sub">ventas · notas</div></div></div><div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Andrea prefiere informes en Markdown…<div class="sub">proyecto · preferencias</div></div></div><div class="prow"><div class="grow">Memoria automática · recordar contexto</div><div class="sw on"></div></div></div><div class="ppanel" data-panel="mod"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-agent"/></svg></div><div><div class="t">Modelos</div><div class="s">Model Presets · mimo-v2.6-pro · contexto 1M</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px"><div class="chip on">Predeterminado</div><div class="chip">Rápido</div></div><div class="kgrid"><div class="kcard"><div class="kl">Principal</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Contexto 1M</div></div><div class="kcard"><div class="kl">Visión</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Imágenes</div></div><div class="kcard"><div class="kl">Utilidad</div><div class="kv">mimo-v2.6</div><div class="kh">Rápido</div></div><div class="kcard"><div class="kl">Embedding</div><div class="kv">text-embed-3</div><div class="kh">Búsqueda</div></div></div></div><div class="ppanel" data-panel="set" style="display:block"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-settings"/></svg></div><div><div class="t">Ajustes</div><div class="s">7 grupos · 27 secciones · sincronizado con tu agente</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div class="prow"><svg class="ic"><use href="#i-edit"/></svg><div class="grow">Tu agente</div><span class="tiny mono">7</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-folder"/></svg><div class="grow">Archivos</div><span class="tiny mono">4</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-spark"/></svg><div class="grow">Habilidades</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-link"/></svg><div class="grow">Servicios externos</div><span class="tiny mono">7</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-more"/></svg><div class="grow">MCP / A2A</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-term"/></svg><div class="grow">Desarrollador · Actualizaciones</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div></div></div></div></div></div>
+  </section>
+
+  <!-- ═══════════ D11 · PALETA ⌘K ═══════════ -->
+  <section class="frame" id="d-cmdk">
+    <div class="frame-head">
+      <span class="no">D11</span><span class="name">Paleta de comandos</span>
+      <span class="badge improve"><span class="d"></span>Propuesta</span>
+      <span class="meta">⌘K · conversaciones · archivos · memoria · acciones en un solo lugar</span>
+    </div>
+    <div class="dwin" style="position:relative">
+      <div class="dbar"><div class="tl r"></div><div class="tl y"></div><div class="tl g"></div><div class="dtitle">Yachaq</div></div>
+      <div style="position:relative; min-height:540px">
+        <div class="cmdk-scrim"></div>
+        <div class="cmdk">
+          <div class="field"><svg class="ic sm" style="color:var(--brand)"><use href="#i-search"/></svg><div class="ph">bus</div><div class="cursor"></div>
+            <span class="kbd" style="font-family:var(--mono);font-size:.67rem;color:var(--subtle);border:1px solid var(--border);border-radius:6px;padding:2px 6px">esc</span></div>
+          <div class="grp">Conversaciones</div>
+          <div class="item sel"><svg class="ic"><use href="#i-chat"/></svg>Infor<b style="color:var(--brand);font-weight:650">me</b> de ventas Q3<span class="k">↵</span></div>
+          <div class="grp">Archivos</div>
+          <div class="item"><svg class="ic"><use href="#i-file"/></svg>ventas-q3.xlsx</div>
+          <div class="grp">Memoria</div>
+          <div class="item"><svg class="ic"><use href="#i-brain"/></svg>preferencias de informes de Andrea</div>
+          <div class="grp">Acciones</div>
+          <div class="item"><svg class="ic"><use href="#i-plus"/></svg>Nueva conversación<span class="k">⌘⇧O</span></div>
+          <div class="item"><svg class="ic"><use href="#i-term"/></svg>Pedir algo en tu Mac</div>
+        </div>
+      </div>
+<div class="dock footer"><div class="dock-bar"><div class="dock-vitals"><span class="vital"><span class="sdot ok"></span>Cerebro</span><span class="vital"><span class="sdot ok"></span>Sinc</span><span class="vital"><span class="sdot warn"></span>Memoria</span><span class="vital ctx-mid"><svg class="ic xs"><use href="#i-more"/></svg><span class="mono">CTX 32%</span></span><span class="vital"><span class="mono" style="color:var(--fg)">mimo-v2.6-pro</span></span></div><div class="dockopt" data-key="mem"><svg class="ic"><use href="#i-brain"/></svg>Memoria</div><div class="dockopt" data-key="mod"><svg class="ic"><use href="#i-agent"/></svg>Modelos</div><div class="dockopt" data-key="set"><svg class="ic"><use href="#i-settings"/></svg>Ajustes</div><button class="dock-handle"><svg class="ic sm"><use href="#i-chev"/></svg></button></div><div class="dock-panel"><div class="dock-panel-inner"><div class="ppanel" data-panel="mem"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-brain"/></svg></div><div><div class="t">Memoria</div><div class="s">El conocimiento que Yachaq usa · 1.284 recuerdos · umbral 0.70</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div class="side-find" style="margin:0 0 10px"><svg class="ic xs"><use href="#i-search"/></svg>Buscar en la memoria…</div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:7px"><div class="chip on">Principal</div><div class="chip">Fragmentos</div><div class="chip">Soluciones</div><div class="chip">Habilidades</div><div class="chip"><svg class="ic xs"><use href="#i-sliders"/></svg>Umbral 0.70</div></div><div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Los ingresos subieron +18% en el trimestre…<div class="sub">ventas · notas</div></div></div><div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Andrea prefiere informes en Markdown…<div class="sub">proyecto · preferencias</div></div></div><div class="prow"><div class="grow">Memoria automática · recordar contexto</div><div class="sw on"></div></div></div><div class="ppanel" data-panel="mod"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-agent"/></svg></div><div><div class="t">Modelos</div><div class="s">Model Presets · mimo-v2.6-pro · contexto 1M</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px"><div class="chip on">Predeterminado</div><div class="chip">Rápido</div></div><div class="kgrid"><div class="kcard"><div class="kl">Principal</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Contexto 1M</div></div><div class="kcard"><div class="kl">Visión</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Imágenes</div></div><div class="kcard"><div class="kl">Utilidad</div><div class="kv">mimo-v2.6</div><div class="kh">Rápido</div></div><div class="kcard"><div class="kl">Embedding</div><div class="kv">text-embed-3</div><div class="kh">Búsqueda</div></div></div></div><div class="ppanel" data-panel="set"><div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-settings"/></svg></div><div><div class="t">Ajustes</div><div class="s">7 grupos · 27 secciones · sincronizado con tu agente</div></div><div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div><div class="prow"><svg class="ic"><use href="#i-edit"/></svg><div class="grow">Tu agente</div><span class="tiny mono">7</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-folder"/></svg><div class="grow">Archivos</div><span class="tiny mono">4</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-spark"/></svg><div class="grow">Habilidades</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-link"/></svg><div class="grow">Servicios externos</div><span class="tiny mono">7</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-more"/></svg><div class="grow">MCP / A2A</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div><div class="prow"><svg class="ic"><use href="#i-term"/></svg><div class="grow">Desarrollador · Actualizaciones</div><span class="tiny mono">3</span><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div></div></div></div></div>
+    </div>
+
+  </section>
+
+  <!-- ═══════════ D12 · BARRA INFERIOR DESLIZANTE ═══════════ -->
+  <section class="frame" id="d-dock">
+    <div class="frame-head">
+      <span class="no">D12</span><span class="name">Barra inferior deslizante</span>
+      <span class="badge improve"><span class="d"></span>Propuesta</span>
+      <span class="meta">Toca la barra o una opción — Memoria · Modelos · Ajustes suben en un panel</span>
+    </div>
+    <div class="dwin">
+      <div class="dbar"><div class="tl r"></div><div class="tl y"></div><div class="tl g"></div><div class="dtitle">Yachaq</div></div>
+      <div class="dock-stage">
+        <div class="dock-howto"><svg class="ic"><use href="#i-spark"/></svg>Toca la barra o una opción — el panel se desliza hacia arriba</div>
+        <div class="dock">
+          <div class="dock-bar">
+            <div class="dock-vitals">
+              <span class="vital"><span class="sdot ok"></span>Cerebro</span>
+              <span class="vital"><span class="sdot ok"></span>Sinc</span>
+              <span class="vital"><span class="sdot warn"></span>Memoria</span>
+              <span class="vital ctx-mid"><svg class="ic xs"><use href="#i-more"/></svg><span class="mono">CTX 32%</span></span>
+              <span class="vital"><span class="mono" style="color:var(--fg)">mimo-v2.6-pro</span></span>
+            </div>
+            <div class="dockopt" data-key="mem"><svg class="ic"><use href="#i-brain"/></svg>Memoria</div>
+            <div class="dockopt" data-key="mod"><svg class="ic"><use href="#i-agent"/></svg>Modelos</div>
+            <div class="dockopt" data-key="set"><svg class="ic"><use href="#i-settings"/></svg>Ajustes</div>
+            <button class="dock-handle"><svg class="ic sm"><use href="#i-chev"/></svg></button>
+          </div>
+          <div class="dock-panel"><div class="dock-panel-inner">
+            <div class="ppanel" data-panel="mem">
+              <div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-brain"/></svg></div>
+                <div><div class="t">Memoria</div><div class="s">El conocimiento que Yachaq usa · 1.284 recuerdos</div></div>
+                <div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div>
+              <div class="side-find" style="margin:0 0 10px"><svg class="ic xs"><use href="#i-search"/></svg>Buscar en la memoria…</div>
+              <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:6px"><div class="chip on">Todas</div><div class="chip">Principal</div><div class="chip">Fragmentos</div><div class="chip">Soluciones</div></div>
+              <div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Los ingresos subieron +18% en Q3…</div></div>
+              <div class="prow"><svg class="ic"><use href="#i-brain"/></svg><div class="grow">Andrea prefiere informes en Markdown…</div></div>
+            </div><div class="ppanel" data-panel="mod">
+              <div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-agent"/></svg></div>
+                <div><div class="t">Modelos</div><div class="s">Preajustes · mimo-v2.6-pro · contexto 1M</div></div>
+                <div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div>
+              <div class="kgrid">
+                <div class="kcard"><div class="kl">Principal</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Contexto 1M</div></div>
+                <div class="kcard"><div class="kl">Visión</div><div class="kv">mimo-v2.6-pro</div><div class="kh">Imágenes</div></div>
+                <div class="kcard"><div class="kl">Utilidad</div><div class="kv">mimo-v2.6</div><div class="kh">Rápido</div></div>
+                <div class="kcard"><div class="kl">Embedding</div><div class="kv">text-embed-3</div><div class="kh">Búsqueda</div></div>
+              </div>
+            </div><div class="ppanel" data-panel="set">
+              <div class="dock-panel-head"><div class="tile"><svg class="ic sm"><use href="#i-settings"/></svg></div>
+                <div><div class="t">Ajustes</div><div class="s">Todo sincronizado con tu agente</div></div>
+                <div class="x pclose"><svg class="ic xs"><use href="#i-x"/></svg></div></div>
+              <div class="prow"><svg class="ic"><use href="#i-edit"/></svg><div class="grow">Cómo piensa y responde</div><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div>
+              <div class="prow"><svg class="ic"><use href="#i-agent"/></svg><div class="grow">Modelos</div><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div>
+              <div class="prow"><svg class="ic"><use href="#i-mic"/></svg><div class="grow">Voz</div><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div>
+              <div class="prow"><svg class="ic"><use href="#i-folder"/></svg><div class="grow">Espacio de trabajo</div><svg class="ic xs" style="color:var(--subtle)"><use href="#i-chev"/></svg></div>
+            </div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="mono" style="letter-spacing:.18em;text-transform:uppercase;color:var(--brand);font-size:.7rem">Yachaq · Desktop + Web UI v4</div>
+    <p style="margin-top:8px;max-width:84ch">Nueva interfaz de escritorio y web — mismos componentes que la app móvil, distribuida como los mejores agentes del mundo.
+      <b>100% de las funciones auditadas presentes:</b> superficies del canvas (Tu máquina · Navegador · Archivos · Documentos), Memoria, Modelos y agentes,
+      Habilidades y plugins, Tareas, Ajustes (7 grupos reales), paleta ⌘K. Paneles colapsables modernos · una sola UI para escritorio y web.</p>
+    <p class="tiny subtle" style="margin-top:10px">Yachaq · Desktop + Web · es-EC / en · Brand #FF4D00</p>
+  </footer>
+</div>
+<script>
+(function(){
+  function initDock(dock){
+    var opts = dock.querySelectorAll('.dockopt');
+    var panels = dock.querySelectorAll('.ppanel');
+    var active = null;
+    function render(){
+      dock.classList.toggle('open', !!active);
+      Array.prototype.forEach.call(opts, function(o){ o.classList.toggle('on', o.dataset.key === active); });
+      Array.prototype.forEach.call(panels, function(pn){ pn.style.display = (pn.dataset.panel === active) ? '' : 'none'; });
+    }
+    Array.prototype.forEach.call(opts, function(o){
+      o.addEventListener('click', function(e){ e.stopPropagation(); active = (active === o.dataset.key) ? null : o.dataset.key; render(); });
+    });
+    var handle = dock.querySelector('.dock-handle');
+    if(handle) handle.addEventListener('click', function(e){ e.stopPropagation(); active = active ? null : 'mem'; render(); });
+    var bar = dock.querySelector('.dock-bar');
+    if(bar) bar.addEventListener('click', function(){ active = active ? null : 'mem'; render(); });
+    Array.prototype.forEach.call(dock.querySelectorAll('.pclose'), function(x){
+      x.addEventListener('click', function(e){ e.stopPropagation(); active = null; render(); });
+    });
+    render();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.dock'), initDock);
+})();
+</script>
+</body>
+</html>

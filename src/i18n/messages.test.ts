@@ -11,7 +11,7 @@ import { join } from 'path';
 
 import { describe, expect, it } from '@jest/globals';
 
-import { en, es, type MessageKey } from './messages';
+import { en, es, homeGreetingKey, type MessageKey } from './messages';
 
 const SRC = join(__dirname, '..');
 
@@ -48,6 +48,27 @@ describe('messages.ts ES + EN twins', () => {
     for (const value of Object.values(en)) {
       expect(typeof value).toBe('string');
       expect(value.trim().length).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('homeGreetingKey follows the device clock', () => {
+  it('maps each hour to the matching greeting key', () => {
+    const at = (hour: number) => homeGreetingKey(new Date(2026, 0, 1, hour));
+    expect(at(0)).toBe('home.greeting.evening');
+    expect(at(5)).toBe('home.greeting.morning');
+    expect(at(11)).toBe('home.greeting.morning');
+    expect(at(12)).toBe('home.greeting.afternoon');
+    expect(at(18)).toBe('home.greeting.afternoon');
+    expect(at(19)).toBe('home.greeting.evening');
+    expect(at(23)).toBe('home.greeting.evening');
+  });
+
+  it('returns keys that exist as ES + EN twins', () => {
+    for (const hour of [3, 12, 22]) {
+      const key = homeGreetingKey(new Date(2026, 0, 1, hour));
+      expect(es[key].trim().length).toBeGreaterThan(0);
+      expect(en[key].trim().length).toBeGreaterThan(0);
     }
   });
 });
