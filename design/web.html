@@ -346,6 +346,35 @@
            opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; max-width:80vw; }
   .toast.show { opacity:1; transform:translate(-50%,0); }
   .toast b { color:var(--brand); }
+
+  /* ═════════════ v6 · panel superpuesto + humo sutil ═════════════ */
+  .dwin:has(> .dock.footer), .bwin:has(> .dock.footer) { position:relative; padding-bottom:54px; }
+  .dwin:has(> .dock.footer) > .dock.footer,
+  .bwin:has(> .dock.footer) > .dock.footer { position:absolute; left:0; right:0; bottom:0; z-index:60; }
+
+  .agent-scrim { position:absolute; inset:0; z-index:50; overflow:hidden; opacity:0; pointer-events:none;
+                 background:rgba(5,5,5,.58); backdrop-filter:blur(5px) saturate(90%);
+                 -webkit-backdrop-filter:blur(5px) saturate(90%); transition:opacity .3s ease; }
+  .dwin.scrim-on > .agent-scrim, .bwin.scrim-on > .agent-scrim { opacity:1; pointer-events:auto; }
+  .agent-scrim::before { content:''; position:absolute; inset:-12%; pointer-events:none;
+    background:radial-gradient(55% 42% at 50% 100%, rgba(255,77,0,.18), transparent 72%),
+               radial-gradient(38% 30% at 18% 82%, rgba(255,122,61,.12), transparent 70%);
+    filter:blur(20px); animation:yachaq-smoke 8s ease-in-out infinite alternate; }
+  @keyframes yachaq-smoke {
+    from { transform:translate3d(-2%,1%,0) scale(1); opacity:.55; }
+    to   { transform:translate3d(3%,-2%,0) scale(1.08); opacity:.95; }
+  }
+  .dock.open .dock-panel { background:linear-gradient(180deg, rgba(20,20,24,.94), rgba(10,10,12,.97));
+    backdrop-filter:blur(18px) saturate(140%); -webkit-backdrop-filter:blur(18px) saturate(140%);
+    box-shadow:0 -18px 50px rgba(0,0,0,.55); }
+  .dock-panel-inner { position:relative; }
+  .dock-panel-inner::before { content:''; position:absolute; inset:-16% -8%; pointer-events:none; z-index:0;
+    background:radial-gradient(50% 60% at 50% 100%, rgba(255,77,0,.16), transparent 72%);
+    filter:blur(22px); animation:yachaq-smoke 7s ease-in-out infinite alternate-reverse; }
+  .dock-panel-inner > * { position:relative; z-index:1; }
+  @media (prefers-reduced-motion: reduce) {
+    .agent-scrim::before, .dock-panel-inner::before { animation:none; }
+  }
 </style>
 </head>
 <body>
@@ -869,6 +898,13 @@
 (function(){
   /* ── dock (closed + open variants) ─────────────────────────────────────── */
   function initDock(dock){
+    var parent = dock.parentElement;
+    var win = parent && (parent.classList.contains('dwin') || parent.classList.contains('bwin')) ? parent : null;
+    var scrim = null;
+    if (win) {
+      scrim = win.querySelector('.agent-scrim');
+      if (!scrim) { scrim = document.createElement('div'); scrim.className = 'agent-scrim'; win.insertBefore(scrim, dock); }
+    }
     var opts = dock.querySelectorAll('.dockopt');
     var panels = dock.querySelectorAll('.ppanel');
     var active = null;
@@ -880,6 +916,7 @@
     });
     function render(){
       dock.classList.toggle('open', !!active);
+      if (win) win.classList.toggle('scrim-on', !!active);
       Array.prototype.forEach.call(opts, function(o){ o.classList.toggle('on', o.dataset.key === active); });
       Array.prototype.forEach.call(panels, function(pn){ pn.style.display = (pn.dataset.panel === active) ? 'block' : 'none'; });
     }
@@ -891,6 +928,7 @@
         toast(o.textContent.trim() + (active ? ' · abierto' : ' · cerrado'));
       });
     });
+    if (scrim) scrim.addEventListener('click', function(){ active = null; render(); });
     var handle = dock.querySelector('.dock-handle');
     if(handle) handle.addEventListener('click', function(e){ e.stopPropagation(); active = active ? null : 'mem'; render(); });
     var bar = dock.querySelector('.dock-bar');
@@ -1015,6 +1053,12 @@
       var id = PREFIX + 'cmdk';
       var t = document.getElementById(id);
       if (t) { t.scrollIntoView({behavior:'smooth', block:'start'}); toast('Paleta de comandos'); }
+    }
+    if (e.key === 'Escape') {
+      Array.prototype.forEach.call(document.querySelectorAll('.dock.open'), function(d){
+        var x = d.querySelector('.ppanel[style*="block"] .pclose');
+        if (x) x.click();
+      });
     }
   });
 })();
